@@ -15,7 +15,7 @@ C:/Users/Oswald/Documents/GitHub/LeSoCo
 -logFile
 Logs/AssetImportWorker0.log
 -srvPort
-50723
+56881
 Successfully changed project path to: C:/Users/Oswald/Documents/GitHub/LeSoCo
 C:/Users/Oswald/Documents/GitHub/LeSoCo
 [UnityMemory] Configuration Parameters - Can be set up in boot.config
@@ -49,12 +49,12 @@ C:/Users/Oswald/Documents/GitHub/LeSoCo
     "memorysetup-temp-allocator-size-cloud-worker=32768"
     "memorysetup-temp-allocator-size-gi-baking-worker=262144"
     "memorysetup-temp-allocator-size-gfx=262144"
-Player connection [24844] Host "[IP] 169.254.83.107 [Port] 0 [Flags] 2 [Guid] 779332607 [EditorId] 779332607 [Version] 1048832 [Id] WindowsEditor(7,Apollo) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" joined multi-casting on [225.0.0.222:54997]...
+Player connection [21444] Host "[IP] 169.254.83.107 [Port] 0 [Flags] 2 [Guid] 1339730842 [EditorId] 1339730842 [Version] 1048832 [Id] WindowsEditor(7,Apollo) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" joined multi-casting on [225.0.0.222:54997]...
 
-Player connection [24844] Host "[IP] 169.254.83.107 [Port] 0 [Flags] 2 [Guid] 779332607 [EditorId] 779332607 [Version] 1048832 [Id] WindowsEditor(7,Apollo) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" joined alternative multi-casting on [225.0.0.222:34997]...
+Player connection [21444] Host "[IP] 169.254.83.107 [Port] 0 [Flags] 2 [Guid] 1339730842 [EditorId] 1339730842 [Version] 1048832 [Id] WindowsEditor(7,Apollo) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" joined alternative multi-casting on [225.0.0.222:34997]...
 
 [Physics::Module] Initialized MultithreadedJobDispatcher with 23 workers.
-Library Redirect Path: Library/Refreshing native plugins compatible for Editor in 656.30 ms, found 8 plugins.
+Library Redirect Path: Library/Refreshing native plugins compatible for Editor in 10.66 ms, found 8 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
 Initialize engine version: 2023.1.22f1 (c1416845ad01)
 [Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/2023.1.22f1/Editor/Data/Resources/UnitySubsystems
@@ -70,7 +70,7 @@ Initialize mono
 Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/2023.1.22f1/Editor/Data/Managed'
 Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/2023.1.22f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
 Mono config path = 'C:/Program Files/Unity/Hub/Editor/2023.1.22f1/Editor/Data/MonoBleedingEdge/etc'
-Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56768
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56604
 Begin MonoManager ReloadAssembly
 C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
 C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
@@ -84,41 +84,41 @@ C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
 C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
 Registering precompiled unity dll's ...
 Register platform support module: C:/Program Files/Unity/Hub/Editor/2023.1.22f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
-Registered in 0.001698 seconds.
-- Loaded All Assemblies, in  0.263 seconds
+Registered in 0.001655 seconds.
+- Loaded All Assemblies, in  0.251 seconds
 Native extension for WindowsStandalone target not found
 Mono: successfully reloaded assembly
 C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
 C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-- Finished resetting the current domain, in  0.216 seconds
-Domain Reload Profiling: 478ms
-	BeginReloadAssembly (96ms)
+- Finished resetting the current domain, in  0.186 seconds
+Domain Reload Profiling: 436ms
+	BeginReloadAssembly (82ms)
 		ExecutionOrderSort (0ms)
 		DisableScriptedObjects (0ms)
 		BackupInstance (0ms)
 		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (0ms)
-	RebuildCommonClasses (22ms)
+		CreateAndSetChildDomain (1ms)
+	RebuildCommonClasses (23ms)
 	RebuildNativeTypeToScriptingClass (7ms)
-	initialDomainReloadingComplete (33ms)
-	LoadAllAssembliesAndSetupDomain (104ms)
-		LoadAssemblies (95ms)
+	initialDomainReloadingComplete (32ms)
+	LoadAllAssembliesAndSetupDomain (106ms)
+		LoadAssemblies (80ms)
 		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (101ms)
-			TypeCache.Refresh (100ms)
-				TypeCache.ScanAssembly (92ms)
+		AnalyzeDomain (104ms)
+			TypeCache.Refresh (103ms)
+				TypeCache.ScanAssembly (94ms)
 			ScanForSourceGeneratedMonoScriptInfo (0ms)
 			ResolveRequiredComponents (0ms)
-	FinalizeReload (216ms)
+	FinalizeReload (186ms)
 		ReleaseScriptCaches (0ms)
 		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (184ms)
+		SetupLoadedEditorAssemblies (156ms)
 			LogAssemblyErrors (0ms)
-			InitializePlatformSupportModulesInManaged (6ms)
+			InitializePlatformSupportModulesInManaged (5ms)
 			SetLoadedEditorAssemblies (3ms)
 			BeforeProcessingInitializeOnLoad (5ms)
-			ProcessInitializeOnLoadAttributes (118ms)
-			ProcessInitializeOnLoadMethodAttributes (52ms)
+			ProcessInitializeOnLoadAttributes (110ms)
+			ProcessInitializeOnLoadMethodAttributes (32ms)
 			AfterProcessingInitializeOnLoad (0ms)
 			EditorAssembliesLoaded (0ms)
 		ExecutionOrderSort2 (0ms)
@@ -144,8 +144,8 @@ C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
 Symbol file LoadedFromMemory doesn't match image C:\Users\Oswald\Documents\GitHub\LeSoCo\Library\PackageCache\com.unity.visualscripting@1.8.0\Editor\VisualScripting.Core\Dependencies\YamlDotNet\Unity.VisualScripting.YamlDotNet.dll
 Symbol file LoadedFromMemory doesn't match image C:\Users\Oswald\Documents\GitHub\LeSoCo\Library\PackageCache\com.unity.visualscripting@1.8.0\Editor\VisualScripting.Core\Dependencies\DotNetZip\Unity.VisualScripting.IonicZip.dll
 Symbol file LoadedFromMemory is not a mono symbol file
-- Loaded All Assemblies, in  3.233 seconds
-Refreshing native plugins compatible for Editor in 7.21 ms, found 8 plugins.
+- Loaded All Assemblies, in  0.679 seconds
+Refreshing native plugins compatible for Editor in 4.66 ms, found 8 plugins.
 Native extension for WindowsStandalone target not found
 Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
 Package Manager log level set to [2]
@@ -156,367 +156,47 @@ Package Manager log level set to [2]
 [MODES] ModeService[none].LoadModes
 [MODES] Loading mode Default (0) for mode-current-id-Gerald_CC4_ConvAI
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  2.009 seconds
-Domain Reload Profiling: 5235ms
-	BeginReloadAssembly (468ms)
-		ExecutionOrderSort (0ms)
-		DisableScriptedObjects (9ms)
-		BackupInstance (0ms)
-		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (49ms)
-	RebuildCommonClasses (54ms)
-	RebuildNativeTypeToScriptingClass (17ms)
-	initialDomainReloadingComplete (71ms)
-	LoadAllAssembliesAndSetupDomain (2615ms)
-		LoadAssemblies (2135ms)
-		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (607ms)
-			TypeCache.Refresh (559ms)
-				TypeCache.ScanAssembly (535ms)
-			ScanForSourceGeneratedMonoScriptInfo (34ms)
-			ResolveRequiredComponents (14ms)
-	FinalizeReload (2009ms)
-		ReleaseScriptCaches (0ms)
-		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (990ms)
-			LogAssemblyErrors (0ms)
-			InitializePlatformSupportModulesInManaged (8ms)
-			SetLoadedEditorAssemblies (4ms)
-			BeforeProcessingInitializeOnLoad (147ms)
-			ProcessInitializeOnLoadAttributes (714ms)
-			ProcessInitializeOnLoadMethodAttributes (105ms)
-			AfterProcessingInitializeOnLoad (11ms)
-			EditorAssembliesLoaded (0ms)
-		ExecutionOrderSort2 (0ms)
-		AwakeInstancesAfterBackupRestoration (12ms)
-Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
-Refreshing native plugins compatible for Editor in 13.47 ms, found 8 plugins.
-Preloading 0 native plugins for Editor in 0.00 ms.
-Unloading 7005 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 120 unused Assets / (15.6 MB). Loaded Objects now: 7512.
-Memory consumption went from 312.9 MB to 297.3 MB.
-Total: 10.208800 ms (FindLiveObjects: 1.118900 ms CreateObjectMapping: 0.590500 ms MarkObjects: 5.605100 ms  DeleteObjects: 2.893300 ms)
-
-AssetImportParameters requested are different than current active one (requested -> active):
-  custom:video-decoder-webm-vp8: 9c59270c3fd7afecdb556c50c9e8de78 -> 
-  custom:SearchIndexIgnoredProperties: e643bd26f0fe6173181afceb89e7c659 -> 
-  custom:audio-encoder-webm-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
-  custom:audio-decoder-ogg-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
-  custom:video-encoder-webm-vp8: eb34c28f22e8b96e1ab97ce403110664 -> 
-  custom:framework-win-MediaFoundation: 216162199b28c13a410421893ffa2e32 -> 
-  custom:video-decoder-ogg-theora: a1e56fd34408186e4bbccfd4996cb3dc -> 
-  custom:container-muxer-webm: aa71ff27fc2769a1b78a27578f13a17b -> 
-  custom:AudioImporter_EditorPlatform: d09bf68614088b80899f8185d706f6e7 -> 
-  custom:container-demuxer-ogg: 62fdf1f143b41e24485cea50d1cbac27 -> 
-  custom:video-codec-MediaFoundation-h265: 746d11721c4dcdbdad8f713fa42b33f4 -> 
-  custom:CustomObjectIndexerAttribute: a3ef5dd2817f97addfee359851a9dba5 -> 
-  custom:container-demuxer-webm: 4f35f7cbe854078d1ac9338744f61a02 -> 
-========================================================================
-Received Import Request.
-  Time since last request: 27761.396363 seconds.
-  path: Assets/CC4_Characters/CC4_DummyM_poses/Animations/CC4_Dummy_muscle/CC4_Dummy_muscle_Imported_2762200743424_TempMotion.anim
-  artifactKey: Guid(05e4d9d1cc97470459772c91e7b6180f) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
-Start importing Assets/CC4_Characters/CC4_DummyM_poses/Animations/CC4_Dummy_muscle/CC4_Dummy_muscle_Imported_2762200743424_TempMotion.anim using Guid(05e4d9d1cc97470459772c91e7b6180f) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'eacb5f58609f94d811f24c0c5ef88e56') in 0.040117 seconds
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 1
-========================================================================
-Received Prepare
-Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
-Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
-Begin MonoManager ReloadAssembly
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-Symbol file LoadedFromMemory doesn't match image C:\Users\Oswald\Documents\GitHub\LeSoCo\Library\PackageCache\com.unity.visualscripting@1.8.0\Editor\VisualScripting.Core\Dependencies\YamlDotNet\Unity.VisualScripting.YamlDotNet.dll
-Symbol file LoadedFromMemory doesn't match image C:\Users\Oswald\Documents\GitHub\LeSoCo\Library\PackageCache\com.unity.visualscripting@1.8.0\Editor\VisualScripting.Core\Dependencies\DotNetZip\Unity.VisualScripting.IonicZip.dll
-Symbol file LoadedFromMemory is not a mono symbol file
-- Loaded All Assemblies, in  0.708 seconds
-Refreshing native plugins compatible for Editor in 7.76 ms, found 8 plugins.
-Native extension for WindowsStandalone target not found
-Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
-[Package Manager] Failed to launch server process. Reason: Unity was launched with the -noUpm command-line argument
-[Package Manager] Unable to send message (not connected to server process).
-[Package Manager] Cannot connect to Unity Package Manager local server
-Error saving file Library/StateCache/LayerSettings/9e/9ecc5c3c162a7aba29bafa64c8b94b7c.json. Error: System.IO.IOException: Sharing violation on path C:\Users\Oswald\Documents\GitHub\LeSoCo\Library\StateCache\LayerSettings\9e\9ecc5c3c162a7aba29bafa64c8b94b7c.json
-  at System.IO.FileStream..ctor (System.String path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.Int32 bufferSize, System.Boolean anonymous, System.IO.FileOptions options) [0x0019e] in <cb3602b5bf2148caa08db7780ec02b19>:0 
-  at System.IO.FileStream..ctor (System.String path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.Int32 bufferSize, System.IO.FileOptions options) [0x00000] in <cb3602b5bf2148caa08db7780ec02b19>:0 
-  at (wrapper remoting-invoke-with-check) System.IO.FileStream..ctor(string,System.IO.FileMode,System.IO.FileAccess,System.IO.FileShare,int,System.IO.FileOptions)
-  at System.IO.StreamWriter..ctor (System.String path, System.Boolean append, System.Text.Encoding encoding, System.Int32 bufferSize) [0x00055] in <cb3602b5bf2148caa08db7780ec02b19>:0 
-  at System.IO.StreamWriter..ctor (System.String path, System.Boolean append, System.Text.Encoding encoding) [0x00000] in <cb3602b5bf2148caa08db7780ec02b19>:0 
-  at (wrapper remoting-invoke-with-check) System.IO.StreamWriter..ctor(string,bool,System.Text.Encoding)
-  at System.IO.File.WriteAllText (System.String path, System.String contents, System.Text.Encoding encoding) [0x00034] in <cb3602b5bf2148caa08db7780ec02b19>:0 
-  at UnityEditor.StateCache`1[T].SetState (UnityEngine.Hash128 key, T obj) [0x0004b] in <376f43f3329c444db4613258b017d5db>:0 
-UnityEngine.StackTraceUtility:ExtractStackTrace ()
-UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
-UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
-UnityEngine.Logger:Log (UnityEngine.LogType,object)
-UnityEngine.Debug:LogError (object)
-UnityEditor.StateCache`1<UnityEditor.Tools/LayerSettings>:SetState (UnityEngine.Hash128,UnityEditor.Tools/LayerSettings)
-UnityEditor.Tools:set_lockedLayers (int)
-UnityEditor.Tools:OnEnable ()
-UnityEngine.ScriptableObject:CreateInstance (System.Type)
-UnityEngine.ScriptableObject:CreateInstance<UnityEditor.Tools> ()
-UnityEditor.Tools:get_get ()
-UnityEditor.Tools:get_visibleLayers ()
-UnityEditor.Animations.Rigging.BoneRendererUtils:.cctor () (at ./Library/PackageCache/com.unity.animation.rigging@1.2.1/Editor/Utils/BoneRendererUtils.cs:121)
-System.Runtime.CompilerServices.RuntimeHelpers:RunClassConstructor (System.RuntimeTypeHandle)
-UnityEditor.EditorAssemblies:ProcessInitializeOnLoadAttributes (System.Type[])
-
-(Filename: ./Library/PackageCache/com.unity.animation.rigging@1.2.1/Editor/Utils/BoneRendererUtils.cs Line: 121)
-
-[MODES] ModeService[none].Initialize
-[MODES] ModeService[none].LoadModes
-[MODES] Loading mode Default (0) for mode-current-id-Gerald_CC4_ConvAI
-Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  1.388 seconds
-Domain Reload Profiling: 2094ms
-	BeginReloadAssembly (200ms)
-		ExecutionOrderSort (0ms)
-		DisableScriptedObjects (5ms)
-		BackupInstance (0ms)
-		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (41ms)
-	RebuildCommonClasses (24ms)
-	RebuildNativeTypeToScriptingClass (8ms)
-	initialDomainReloadingComplete (18ms)
-	LoadAllAssembliesAndSetupDomain (456ms)
-		LoadAssemblies (284ms)
-		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (275ms)
-			TypeCache.Refresh (248ms)
-				TypeCache.ScanAssembly (237ms)
-			ScanForSourceGeneratedMonoScriptInfo (9ms)
-			ResolveRequiredComponents (16ms)
-	FinalizeReload (1389ms)
-		ReleaseScriptCaches (0ms)
-		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (895ms)
-			LogAssemblyErrors (0ms)
-			InitializePlatformSupportModulesInManaged (8ms)
-			SetLoadedEditorAssemblies (5ms)
-			BeforeProcessingInitializeOnLoad (149ms)
-			ProcessInitializeOnLoadAttributes (624ms)
-			ProcessInitializeOnLoadMethodAttributes (103ms)
-			AfterProcessingInitializeOnLoad (6ms)
-			EditorAssembliesLoaded (0ms)
-		ExecutionOrderSort2 (0ms)
-		AwakeInstancesAfterBackupRestoration (19ms)
-Refreshing native plugins compatible for Editor in 8.45 ms, found 8 plugins.
-Preloading 0 native plugins for Editor in 0.00 ms.
-Unloading 6796 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 80 unused Assets / (15.6 MB). Loaded Objects now: 7520.
-Memory consumption went from 273.5 MB to 258.0 MB.
-Total: 8.049700 ms (FindLiveObjects: 0.543900 ms CreateObjectMapping: 0.214400 ms MarkObjects: 5.082500 ms  DeleteObjects: 2.207400 ms)
-
-Prepare: number of updated asset objects reloaded= 0
-AssetImportParameters requested are different than current active one (requested -> active):
-  custom:video-decoder-webm-vp8: 9c59270c3fd7afecdb556c50c9e8de78 -> 
-  custom:SearchIndexIgnoredProperties: e643bd26f0fe6173181afceb89e7c659 -> 
-  custom:audio-encoder-webm-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
-  custom:audio-decoder-ogg-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
-  custom:video-encoder-webm-vp8: eb34c28f22e8b96e1ab97ce403110664 -> 
-  custom:framework-win-MediaFoundation: 216162199b28c13a410421893ffa2e32 -> 
-  custom:video-decoder-ogg-theora: a1e56fd34408186e4bbccfd4996cb3dc -> 
-  custom:container-muxer-webm: aa71ff27fc2769a1b78a27578f13a17b -> 
-  custom:AudioImporter_EditorPlatform: d09bf68614088b80899f8185d706f6e7 -> 
-  custom:container-demuxer-ogg: 62fdf1f143b41e24485cea50d1cbac27 -> 
-  custom:video-codec-MediaFoundation-h265: 746d11721c4dcdbdad8f713fa42b33f4 -> 
-  custom:CustomObjectIndexerAttribute: a3ef5dd2817f97addfee359851a9dba5 -> 
-  custom:container-demuxer-webm: 4f35f7cbe854078d1ac9338744f61a02 -> 
-========================================================================
-Received Prepare
-Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
-Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
-Begin MonoManager ReloadAssembly
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-Symbol file LoadedFromMemory doesn't match image C:\Users\Oswald\Documents\GitHub\LeSoCo\Library\PackageCache\com.unity.visualscripting@1.8.0\Editor\VisualScripting.Core\Dependencies\YamlDotNet\Unity.VisualScripting.YamlDotNet.dll
-Symbol file LoadedFromMemory doesn't match image C:\Users\Oswald\Documents\GitHub\LeSoCo\Library\PackageCache\com.unity.visualscripting@1.8.0\Editor\VisualScripting.Core\Dependencies\DotNetZip\Unity.VisualScripting.IonicZip.dll
-Symbol file LoadedFromMemory is not a mono symbol file
-- Loaded All Assemblies, in  0.518 seconds
-Refreshing native plugins compatible for Editor in 3.44 ms, found 8 plugins.
-Native extension for WindowsStandalone target not found
-Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
-[Package Manager] Failed to launch server process. Reason: Unity was launched with the -noUpm command-line argument
-[Package Manager] Unable to send message (not connected to server process).
-[Package Manager] Cannot connect to Unity Package Manager local server
-Error saving file Library/StateCache/LayerSettings/9e/9ecc5c3c162a7aba29bafa64c8b94b7c.json. Error: System.IO.IOException: Sharing violation on path C:\Users\Oswald\Documents\GitHub\LeSoCo\Library\StateCache\LayerSettings\9e\9ecc5c3c162a7aba29bafa64c8b94b7c.json
-  at System.IO.FileStream..ctor (System.String path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.Int32 bufferSize, System.Boolean anonymous, System.IO.FileOptions options) [0x0019e] in <cb3602b5bf2148caa08db7780ec02b19>:0 
-  at System.IO.FileStream..ctor (System.String path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.Int32 bufferSize, System.IO.FileOptions options) [0x00000] in <cb3602b5bf2148caa08db7780ec02b19>:0 
-  at (wrapper remoting-invoke-with-check) System.IO.FileStream..ctor(string,System.IO.FileMode,System.IO.FileAccess,System.IO.FileShare,int,System.IO.FileOptions)
-  at System.IO.StreamWriter..ctor (System.String path, System.Boolean append, System.Text.Encoding encoding, System.Int32 bufferSize) [0x00055] in <cb3602b5bf2148caa08db7780ec02b19>:0 
-  at System.IO.StreamWriter..ctor (System.String path, System.Boolean append, System.Text.Encoding encoding) [0x00000] in <cb3602b5bf2148caa08db7780ec02b19>:0 
-  at (wrapper remoting-invoke-with-check) System.IO.StreamWriter..ctor(string,bool,System.Text.Encoding)
-  at System.IO.File.WriteAllText (System.String path, System.String contents, System.Text.Encoding encoding) [0x00034] in <cb3602b5bf2148caa08db7780ec02b19>:0 
-  at UnityEditor.StateCache`1[T].SetState (UnityEngine.Hash128 key, T obj) [0x0004b] in <376f43f3329c444db4613258b017d5db>:0 
-UnityEngine.StackTraceUtility:ExtractStackTrace ()
-UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
-UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
-UnityEngine.Logger:Log (UnityEngine.LogType,object)
-UnityEngine.Debug:LogError (object)
-UnityEditor.StateCache`1<UnityEditor.Tools/LayerSettings>:SetState (UnityEngine.Hash128,UnityEditor.Tools/LayerSettings)
-UnityEditor.Tools:set_lockedLayers (int)
-UnityEditor.Tools:OnEnable ()
-UnityEngine.ScriptableObject:CreateInstance (System.Type)
-UnityEngine.ScriptableObject:CreateInstance<UnityEditor.Tools> ()
-UnityEditor.Tools:get_get ()
-UnityEditor.Tools:get_visibleLayers ()
-UnityEditor.Animations.Rigging.BoneRendererUtils:.cctor () (at ./Library/PackageCache/com.unity.animation.rigging@1.2.1/Editor/Utils/BoneRendererUtils.cs:121)
-System.Runtime.CompilerServices.RuntimeHelpers:RunClassConstructor (System.RuntimeTypeHandle)
-UnityEditor.EditorAssemblies:ProcessInitializeOnLoadAttributes (System.Type[])
-
-(Filename: ./Library/PackageCache/com.unity.animation.rigging@1.2.1/Editor/Utils/BoneRendererUtils.cs Line: 121)
-
-[MODES] ModeService[none].Initialize
-[MODES] ModeService[none].LoadModes
-[MODES] Loading mode Default (0) for mode-current-id-Gerald_CC4_ConvAI
-Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.812 seconds
-Domain Reload Profiling: 1328ms
-	BeginReloadAssembly (122ms)
+- Finished resetting the current domain, in  0.553 seconds
+Domain Reload Profiling: 1230ms
+	BeginReloadAssembly (188ms)
 		ExecutionOrderSort (0ms)
 		DisableScriptedObjects (3ms)
 		BackupInstance (0ms)
 		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (32ms)
-	RebuildCommonClasses (21ms)
-	RebuildNativeTypeToScriptingClass (8ms)
-	initialDomainReloadingComplete (17ms)
-	LoadAllAssembliesAndSetupDomain (348ms)
-		LoadAssemblies (202ms)
+		CreateAndSetChildDomain (19ms)
+	RebuildCommonClasses (22ms)
+	RebuildNativeTypeToScriptingClass (7ms)
+	initialDomainReloadingComplete (25ms)
+	LoadAllAssembliesAndSetupDomain (435ms)
+		LoadAssemblies (234ms)
 		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (202ms)
-			TypeCache.Refresh (194ms)
-				TypeCache.ScanAssembly (186ms)
-			ScanForSourceGeneratedMonoScriptInfo (0ms)
+		AnalyzeDomain (260ms)
+			TypeCache.Refresh (231ms)
+				TypeCache.ScanAssembly (222ms)
+			ScanForSourceGeneratedMonoScriptInfo (20ms)
 			ResolveRequiredComponents (8ms)
-	FinalizeReload (813ms)
+	FinalizeReload (553ms)
 		ReleaseScriptCaches (0ms)
 		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (451ms)
-			LogAssemblyErrors (0ms)
-			InitializePlatformSupportModulesInManaged (4ms)
-			SetLoadedEditorAssemblies (3ms)
-			BeforeProcessingInitializeOnLoad (71ms)
-			ProcessInitializeOnLoadAttributes (328ms)
-			ProcessInitializeOnLoadMethodAttributes (41ms)
-			AfterProcessingInitializeOnLoad (3ms)
-			EditorAssembliesLoaded (0ms)
-		ExecutionOrderSort2 (0ms)
-		AwakeInstancesAfterBackupRestoration (11ms)
-Refreshing native plugins compatible for Editor in 4.73 ms, found 8 plugins.
-Preloading 0 native plugins for Editor in 0.00 ms.
-Unloading 6795 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 80 unused Assets / (15.6 MB). Loaded Objects now: 7526.
-Memory consumption went from 275.4 MB to 259.7 MB.
-Total: 6.115200 ms (FindLiveObjects: 0.421700 ms CreateObjectMapping: 0.209400 ms MarkObjects: 3.746800 ms  DeleteObjects: 1.736500 ms)
-
-Prepare: number of updated asset objects reloaded= 0
-AssetImportParameters requested are different than current active one (requested -> active):
-  custom:video-decoder-webm-vp8: 9c59270c3fd7afecdb556c50c9e8de78 -> 
-  custom:SearchIndexIgnoredProperties: e643bd26f0fe6173181afceb89e7c659 -> 
-  custom:audio-encoder-webm-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
-  custom:audio-decoder-ogg-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
-  custom:video-encoder-webm-vp8: eb34c28f22e8b96e1ab97ce403110664 -> 
-  custom:framework-win-MediaFoundation: 216162199b28c13a410421893ffa2e32 -> 
-  custom:video-decoder-ogg-theora: a1e56fd34408186e4bbccfd4996cb3dc -> 
-  custom:container-muxer-webm: aa71ff27fc2769a1b78a27578f13a17b -> 
-  custom:AudioImporter_EditorPlatform: d09bf68614088b80899f8185d706f6e7 -> 
-  custom:container-demuxer-ogg: 62fdf1f143b41e24485cea50d1cbac27 -> 
-  custom:video-codec-MediaFoundation-h265: 746d11721c4dcdbdad8f713fa42b33f4 -> 
-  custom:CustomObjectIndexerAttribute: a3ef5dd2817f97addfee359851a9dba5 -> 
-  custom:container-demuxer-webm: 4f35f7cbe854078d1ac9338744f61a02 -> 
-========================================================================
-Received Prepare
-Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
-Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
-Begin MonoManager ReloadAssembly
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-Symbol file LoadedFromMemory doesn't match image C:\Users\Oswald\Documents\GitHub\LeSoCo\Library\PackageCache\com.unity.visualscripting@1.8.0\Editor\VisualScripting.Core\Dependencies\YamlDotNet\Unity.VisualScripting.YamlDotNet.dll
-Symbol file LoadedFromMemory doesn't match image C:\Users\Oswald\Documents\GitHub\LeSoCo\Library\PackageCache\com.unity.visualscripting@1.8.0\Editor\VisualScripting.Core\Dependencies\DotNetZip\Unity.VisualScripting.IonicZip.dll
-Symbol file LoadedFromMemory is not a mono symbol file
-- Loaded All Assemblies, in  0.536 seconds
-Refreshing native plugins compatible for Editor in 3.52 ms, found 8 plugins.
-Native extension for WindowsStandalone target not found
-Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
-[Package Manager] Failed to launch server process. Reason: Unity was launched with the -noUpm command-line argument
-[Package Manager] Unable to send message (not connected to server process).
-[Package Manager] Cannot connect to Unity Package Manager local server
-[MODES] ModeService[none].Initialize
-[MODES] ModeService[none].LoadModes
-[MODES] Loading mode Default (0) for mode-current-id-Gerald_CC4_ConvAI
-Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.754 seconds
-Domain Reload Profiling: 1287ms
-	BeginReloadAssembly (127ms)
-		ExecutionOrderSort (0ms)
-		DisableScriptedObjects (3ms)
-		BackupInstance (0ms)
-		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (38ms)
-	RebuildCommonClasses (21ms)
-	RebuildNativeTypeToScriptingClass (8ms)
-	initialDomainReloadingComplete (18ms)
-	LoadAllAssembliesAndSetupDomain (359ms)
-		LoadAssemblies (206ms)
-		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (208ms)
-			TypeCache.Refresh (200ms)
-				TypeCache.ScanAssembly (191ms)
-			ScanForSourceGeneratedMonoScriptInfo (0ms)
-			ResolveRequiredComponents (8ms)
-	FinalizeReload (754ms)
-		ReleaseScriptCaches (0ms)
-		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (414ms)
+		SetupLoadedEditorAssemblies (416ms)
 			LogAssemblyErrors (0ms)
 			InitializePlatformSupportModulesInManaged (4ms)
 			SetLoadedEditorAssemblies (2ms)
-			BeforeProcessingInitializeOnLoad (66ms)
-			ProcessInitializeOnLoadAttributes (299ms)
-			ProcessInitializeOnLoadMethodAttributes (39ms)
-			AfterProcessingInitializeOnLoad (4ms)
+			BeforeProcessingInitializeOnLoad (67ms)
+			ProcessInitializeOnLoadAttributes (311ms)
+			ProcessInitializeOnLoadMethodAttributes (31ms)
+			AfterProcessingInitializeOnLoad (2ms)
 			EditorAssembliesLoaded (0ms)
 		ExecutionOrderSort2 (0ms)
-		AwakeInstancesAfterBackupRestoration (11ms)
-Refreshing native plugins compatible for Editor in 4.01 ms, found 8 plugins.
+		AwakeInstancesAfterBackupRestoration (4ms)
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.02 seconds
+Refreshing native plugins compatible for Editor in 3.67 ms, found 8 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Unloading 6795 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 80 unused Assets / (15.6 MB). Loaded Objects now: 7532.
-Memory consumption went from 277.2 MB to 261.7 MB.
-Total: 5.737000 ms (FindLiveObjects: 0.288400 ms CreateObjectMapping: 0.126200 ms MarkObjects: 3.654000 ms  DeleteObjects: 1.667400 ms)
+Unloading 7005 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 120 unused Assets / (15.5 MB). Loaded Objects now: 7512.
+Memory consumption went from 314.7 MB to 299.2 MB.
+Total: 5.132900 ms (FindLiveObjects: 0.294400 ms CreateObjectMapping: 0.139100 ms MarkObjects: 3.465300 ms  DeleteObjects: 1.233400 ms)
 
-Prepare: number of updated asset objects reloaded= 0
 AssetImportParameters requested are different than current active one (requested -> active):
   custom:video-decoder-webm-vp8: 9c59270c3fd7afecdb556c50c9e8de78 -> 
   custom:SearchIndexIgnoredProperties: e643bd26f0fe6173181afceb89e7c659 -> 
@@ -533,44 +213,124 @@ AssetImportParameters requested are different than current active one (requested
   custom:container-demuxer-webm: 4f35f7cbe854078d1ac9338744f61a02 -> 
 ========================================================================
 Received Import Request.
-  Time since last request: 379.256805 seconds.
-  path: Assets/CC4_Characters/CC4_DummyM_poses/Animations/Gerald_NPC_Animations/Mocopi_Rec_in_Unity/Recordings/temp_AnCtrl_Generic_to_Humanoid.controller
-  artifactKey: Guid(aa7932d037625d04c9ee27097adfd097) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
-Start importing Assets/CC4_Characters/CC4_DummyM_poses/Animations/Gerald_NPC_Animations/Mocopi_Rec_in_Unity/Recordings/temp_AnCtrl_Generic_to_Humanoid.controller using Guid(aa7932d037625d04c9ee27097adfd097) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'fd063314797a600df328687d67b1ce48') in 0.346999 seconds
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 4
-========================================================================
-Received Import Request.
-  Time since last request: 1.099750 seconds.
-  path: Assets/BodyCTRL and Derivatives_conv/Digital Human Hub Concept Assessment_17Apr26.md
-  artifactKey: Guid(69fc948f62e61b1499d8752342985972) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
-Start importing Assets/BodyCTRL and Derivatives_conv/Digital Human Hub Concept Assessment_17Apr26.md using Guid(69fc948f62e61b1499d8752342985972) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'ac05b75534cb8a1f1d1e0ab04af5736a') in 0.001888 seconds
-Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 1
-========================================================================
-Received Import Request.
-  Time since last request: 0.335240 seconds.
-  path: Assets/CC4_Characters/CC4_DummyM_poses/Animations/Gerald_NPC_Animations/Mocopi_Rec_in_Unity/Generic-to-Humanoid
-  artifactKey: Guid(a67d0775c94a59244833396e5e759b63) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
-Start importing Assets/CC4_Characters/CC4_DummyM_poses/Animations/Gerald_NPC_Animations/Mocopi_Rec_in_Unity/Generic-to-Humanoid using Guid(a67d0775c94a59244833396e5e759b63) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '8bd14ce814bd76694f5ca3e0e1e6f8c7') in 0.000432 seconds
+  Time since last request: 29650.435916 seconds.
+  path: Assets/CC4_Characters/CC4_mocopi_rehab21
+  artifactKey: Guid(a639e83dd52d77c4e9e8b2f7f0404d33) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/CC4_Characters/CC4_mocopi_rehab21 using Guid(a639e83dd52d77c4e9e8b2f7f0404d33) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'c2fdff43f6cca4bf112953ce836ec526') in 0.001511 seconds
 Number of updated asset objects reloaded before import = 0
 Number of asset objects unloaded after import = 0
 ========================================================================
 Received Import Request.
-  Time since last request: 0.542668 seconds.
-  path: Assets/CC4_Characters/CC4_DummyM_poses/Animations/Gerald_NPC_Animations/Mocopi_Rec_in_Unity/Generic-to-Humanoid/mcp_Gerald_work_hungry.anim
-  artifactKey: Guid(4c23bff4909fcfb49a36ad6c9b2b53d7) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
-Start importing Assets/CC4_Characters/CC4_DummyM_poses/Animations/Gerald_NPC_Animations/Mocopi_Rec_in_Unity/Generic-to-Humanoid/mcp_Gerald_work_hungry.anim using Guid(4c23bff4909fcfb49a36ad6c9b2b53d7) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'e54a277613cf21fdc7a1259c34ec97d6') in 0.032547 seconds
+  Time since last request: 6.019313 seconds.
+  path: Assets/CC4_Characters/TSA_Instructor
+  artifactKey: Guid(b86b8c62924b6e9429825a66c53d046e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/CC4_Characters/TSA_Instructor using Guid(b86b8c62924b6e9429825a66c53d046e) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '317972bf83f00f8190ae86eb4a6a3cd8') in 0.000447 seconds
 Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 1
+Number of asset objects unloaded after import = 0
 ========================================================================
 Received Import Request.
-  Time since last request: 1.544223 seconds.
-  path: Assets/CC4_Characters/CC4_DummyM_poses/Animations/Gerald_NPC_Animations/Mocopi_Rec_in_Unity/Generic-to-Humanoid/mcp_humanoid_convert.fbx
-  artifactKey: Guid(af52ef5cb449c6d42ac0fdbedb391301) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
-Start importing Assets/CC4_Characters/CC4_DummyM_poses/Animations/Gerald_NPC_Animations/Mocopi_Rec_in_Unity/Generic-to-Humanoid/mcp_humanoid_convert.fbx using Guid(af52ef5cb449c6d42ac0fdbedb391301) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'ccd82954eaf517c54e7624026c22c909') in 2.233978 seconds
+  Time since last request: 34.947017 seconds.
+  path: Assets/CC4_Characters/CC4_DummyM_poses/Prefabs/CC4_Dummy_M.prefab
+  artifactKey: Guid(6aa886cbe2f76e445a1ea31a94e74c34) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/CC4_Characters/CC4_DummyM_poses/Prefabs/CC4_Dummy_M.prefab using Guid(6aa886cbe2f76e445a1ea31a94e74c34) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'a80b4916df4c9196c3de3d801c64b62e') in 0.274909 seconds
 Number of updated asset objects reloaded before import = 0
-Number of asset objects unloaded after import = 294
+Number of asset objects unloaded after import = 446
+========================================================================
+Received Import Request.
+  Time since last request: 46.622412 seconds.
+  path: Assets/CC4_Characters/CC4_DummyM_poses/textures/CC4_Dummy_muscle
+  artifactKey: Guid(6bbde75e59d10424380787484ac876ae) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/CC4_Characters/CC4_DummyM_poses/textures/CC4_Dummy_muscle using Guid(6bbde75e59d10424380787484ac876ae) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '720b53e7ad0e4a2e9debe4fb9af27fe4') in 0.000701 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 0.658317 seconds.
+  path: Assets/CC4_Characters/CC4_DummyM_poses/textures/CC4_Dummy_muscle/Motion_Dummy_Male
+  artifactKey: Guid(bf5f189df4d66584dad1e2ce69e7dce5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/CC4_Characters/CC4_DummyM_poses/textures/CC4_Dummy_muscle/Motion_Dummy_Male using Guid(bf5f189df4d66584dad1e2ce69e7dce5) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '7c8147513151938eab7a97b784d6ab63') in 0.000461 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 0.664264 seconds.
+  path: Assets/CC4_Characters/CC4_DummyM_poses/textures/CC4_Dummy_muscle/Motion_Dummy_Male/Motion_Dummy_Male
+  artifactKey: Guid(d829c9dc2f221d44b85ab9917826abd9) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/CC4_Characters/CC4_DummyM_poses/textures/CC4_Dummy_muscle/Motion_Dummy_Male/Motion_Dummy_Male using Guid(d829c9dc2f221d44b85ab9917826abd9) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '8f91fee9f973e610fe0fc59b65327d19') in 0.000456 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 0.758454 seconds.
+  path: Assets/CC4_Characters/CC4_DummyM_poses/textures/CC4_Dummy_muscle/Motion_Dummy_Male/Motion_Dummy_Male/Motion_Dummy_Male
+  artifactKey: Guid(534172b263ac9524d86fa9dd1d8ca179) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/CC4_Characters/CC4_DummyM_poses/textures/CC4_Dummy_muscle/Motion_Dummy_Male/Motion_Dummy_Male/Motion_Dummy_Male using Guid(534172b263ac9524d86fa9dd1d8ca179) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '5d280e60bf14967632bfd58030a47d3b') in 0.000385 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 3.186095 seconds.
+  path: Assets/CC4_Characters/CC4_DummyM_poses/textures/CC4_Dummy_muscle/CC4_Dummy_muscle
+  artifactKey: Guid(bf78197f42e6e2f4e923eed2bc710c50) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/CC4_Characters/CC4_DummyM_poses/textures/CC4_Dummy_muscle/CC4_Dummy_muscle using Guid(bf78197f42e6e2f4e923eed2bc710c50) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '8cfc90e174f482a86668d896adb7f05c') in 0.000467 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 0.562307 seconds.
+  path: Assets/CC4_Characters/CC4_DummyM_poses/textures/CC4_Dummy_muscle/CC4_Dummy_muscle/CC_Base_Body
+  artifactKey: Guid(4d2ffd962ca84874da41005d113f6828) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/CC4_Characters/CC4_DummyM_poses/textures/CC4_Dummy_muscle/CC4_Dummy_muscle/CC_Base_Body using Guid(4d2ffd962ca84874da41005d113f6828) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'dd61cd3d710c5e7fc2e4d0b77c515f9e') in 0.000508 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 14.213625 seconds.
+  path: Assets/CC4_Characters/CC4_DummyM_poses/Prefabs
+  artifactKey: Guid(99e60b99fb9222b41af10fe3d22db42c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/CC4_Characters/CC4_DummyM_poses/Prefabs using Guid(99e60b99fb9222b41af10fe3d22db42c) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'f840a450fe92aaebc93df1fe53b2f280') in 0.000428 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 2.068811 seconds.
+  path: Assets/CC4_Characters/CC4_DummyM_poses/Baked
+  artifactKey: Guid(108df85d42d25484a9c3fd1f52795d88) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/CC4_Characters/CC4_DummyM_poses/Baked using Guid(108df85d42d25484a9c3fd1f52795d88) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '5dc3ab4de0a92752a94c8f2f6fe98002') in 0.000453 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 0.626994 seconds.
+  path: Assets/CC4_Characters/CC4_DummyM_poses/Baked/CC4_Dummy_muscle
+  artifactKey: Guid(122f81f41d544af4d8175af85c5d8ec6) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/CC4_Characters/CC4_DummyM_poses/Baked/CC4_Dummy_muscle using Guid(122f81f41d544af4d8175af85c5d8ec6) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '48e3aad93886363711a11876174d5476') in 0.000645 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 0.774514 seconds.
+  path: Assets/CC4_Characters/CC4_DummyM_poses/Baked/CC4_Dummy_muscle/Materials
+  artifactKey: Guid(da961eed304d4db43a186c0b1411b8c1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/CC4_Characters/CC4_DummyM_poses/Baked/CC4_Dummy_muscle/Materials using Guid(da961eed304d4db43a186c0b1411b8c1) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: 'a3986109cbff928cdc8c1f88736f2800') in 0.000449 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 1.970229 seconds.
+  path: Assets/CC4_Characters/CC4_DummyM_poses/Baked/CC4_Dummy_muscle/Textures
+  artifactKey: Guid(0845eddf7f27a174285361b922c7f512) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/CC4_Characters/CC4_DummyM_poses/Baked/CC4_Dummy_muscle/Textures using Guid(0845eddf7f27a174285361b922c7f512) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '877e057cf0ccedda97a3812dadd96778') in 0.000445 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 69.347460 seconds.
+  path: Assets/CC4_Characters/CC4_DummyM_poses/Animations/Gerald_NPC_Animations/Mocopi_Rec_in_Unity/mxm_dummy_mcp_humanoid_convert.fbx
+  artifactKey: Guid(f12a610e4735a7943b85d3edc49f5600) Importer(815301076,1909f56bfc062723c751e8b465ee728b)
+Start importing Assets/CC4_Characters/CC4_DummyM_poses/Animations/Gerald_NPC_Animations/Mocopi_Rec_in_Unity/mxm_dummy_mcp_humanoid_convert.fbx using Guid(f12a610e4735a7943b85d3edc49f5600) Importer(815301076,1909f56bfc062723c751e8b465ee728b)  -> (artifact id: '8582e6848faf30d1956e120d092c113f') in 0.087815 seconds
+Number of updated asset objects reloaded before import = 0
+Number of asset objects unloaded after import = 148
 ========================================================================
 Received Prepare
 Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
@@ -591,8 +351,8 @@ C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
 Symbol file LoadedFromMemory doesn't match image C:\Users\Oswald\Documents\GitHub\LeSoCo\Library\PackageCache\com.unity.visualscripting@1.8.0\Editor\VisualScripting.Core\Dependencies\YamlDotNet\Unity.VisualScripting.YamlDotNet.dll
 Symbol file LoadedFromMemory doesn't match image C:\Users\Oswald\Documents\GitHub\LeSoCo\Library\PackageCache\com.unity.visualscripting@1.8.0\Editor\VisualScripting.Core\Dependencies\DotNetZip\Unity.VisualScripting.IonicZip.dll
 Symbol file LoadedFromMemory is not a mono symbol file
-- Loaded All Assemblies, in  1.303 seconds
-Refreshing native plugins compatible for Editor in 9.14 ms, found 8 plugins.
+- Loaded All Assemblies, in  0.555 seconds
+Refreshing native plugins compatible for Editor in 3.97 ms, found 8 plugins.
 Native extension for WindowsStandalone target not found
 Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
 [Package Manager] Failed to launch server process. Reason: Unity was launched with the -noUpm command-line argument
@@ -602,217 +362,45 @@ Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will n
 [MODES] ModeService[none].LoadModes
 [MODES] Loading mode Default (0) for mode-current-id-Gerald_CC4_ConvAI
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  1.850 seconds
-Domain Reload Profiling: 3146ms
-	BeginReloadAssembly (304ms)
+- Finished resetting the current domain, in  1.323 seconds
+Domain Reload Profiling: 1876ms
+	BeginReloadAssembly (157ms)
 		ExecutionOrderSort (0ms)
-		DisableScriptedObjects (27ms)
+		DisableScriptedObjects (7ms)
 		BackupInstance (0ms)
 		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (105ms)
-	RebuildCommonClasses (53ms)
-	RebuildNativeTypeToScriptingClass (26ms)
-	initialDomainReloadingComplete (40ms)
-	LoadAllAssembliesAndSetupDomain (873ms)
-		LoadAssemblies (469ms)
-		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (511ms)
-			TypeCache.Refresh (483ms)
-				TypeCache.ScanAssembly (453ms)
-			ScanForSourceGeneratedMonoScriptInfo (8ms)
-			ResolveRequiredComponents (18ms)
-	FinalizeReload (1851ms)
-		ReleaseScriptCaches (0ms)
-		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (811ms)
-			LogAssemblyErrors (0ms)
-			InitializePlatformSupportModulesInManaged (6ms)
-			SetLoadedEditorAssemblies (3ms)
-			BeforeProcessingInitializeOnLoad (136ms)
-			ProcessInitializeOnLoadAttributes (583ms)
-			ProcessInitializeOnLoadMethodAttributes (77ms)
-			AfterProcessingInitializeOnLoad (7ms)
-			EditorAssembliesLoaded (0ms)
-		ExecutionOrderSort2 (0ms)
-		AwakeInstancesAfterBackupRestoration (22ms)
-Refreshing native plugins compatible for Editor in 9.71 ms, found 8 plugins.
-Preloading 0 native plugins for Editor in 0.00 ms.
-Unloading 6795 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 80 unused Assets / (15.6 MB). Loaded Objects now: 7626.
-Memory consumption went from 288.3 MB to 272.8 MB.
-Total: 8.164200 ms (FindLiveObjects: 0.605300 ms CreateObjectMapping: 0.207600 ms MarkObjects: 5.212300 ms  DeleteObjects: 2.137800 ms)
-
-Prepare: number of updated asset objects reloaded= 0
-AssetImportParameters requested are different than current active one (requested -> active):
-  custom:video-decoder-webm-vp8: 9c59270c3fd7afecdb556c50c9e8de78 -> 
-  custom:SearchIndexIgnoredProperties: e643bd26f0fe6173181afceb89e7c659 -> 
-  custom:audio-encoder-webm-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
-  custom:audio-decoder-ogg-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
-  custom:video-encoder-webm-vp8: eb34c28f22e8b96e1ab97ce403110664 -> 
-  custom:framework-win-MediaFoundation: 216162199b28c13a410421893ffa2e32 -> 
-  custom:video-decoder-ogg-theora: a1e56fd34408186e4bbccfd4996cb3dc -> 
-  custom:container-muxer-webm: aa71ff27fc2769a1b78a27578f13a17b -> 
-  custom:AudioImporter_EditorPlatform: d09bf68614088b80899f8185d706f6e7 -> 
-  custom:container-demuxer-ogg: 62fdf1f143b41e24485cea50d1cbac27 -> 
-  custom:video-codec-MediaFoundation-h265: 746d11721c4dcdbdad8f713fa42b33f4 -> 
-  custom:CustomObjectIndexerAttribute: a3ef5dd2817f97addfee359851a9dba5 -> 
-  custom:container-demuxer-webm: 4f35f7cbe854078d1ac9338744f61a02 -> 
-========================================================================
-Received Prepare
-Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
-Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
-Begin MonoManager ReloadAssembly
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-Symbol file LoadedFromMemory doesn't match image C:\Users\Oswald\Documents\GitHub\LeSoCo\Library\PackageCache\com.unity.visualscripting@1.8.0\Editor\VisualScripting.Core\Dependencies\YamlDotNet\Unity.VisualScripting.YamlDotNet.dll
-Symbol file LoadedFromMemory doesn't match image C:\Users\Oswald\Documents\GitHub\LeSoCo\Library\PackageCache\com.unity.visualscripting@1.8.0\Editor\VisualScripting.Core\Dependencies\DotNetZip\Unity.VisualScripting.IonicZip.dll
-Symbol file LoadedFromMemory is not a mono symbol file
-- Loaded All Assemblies, in  0.523 seconds
-Refreshing native plugins compatible for Editor in 3.25 ms, found 8 plugins.
-Native extension for WindowsStandalone target not found
-Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
-[Package Manager] Failed to launch server process. Reason: Unity was launched with the -noUpm command-line argument
-[Package Manager] Unable to send message (not connected to server process).
-[Package Manager] Cannot connect to Unity Package Manager local server
-[MODES] ModeService[none].Initialize
-[MODES] ModeService[none].LoadModes
-[MODES] Loading mode Default (0) for mode-current-id-Gerald_CC4_ConvAI
-Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.785 seconds
-Domain Reload Profiling: 1306ms
-	BeginReloadAssembly (122ms)
-		ExecutionOrderSort (0ms)
-		DisableScriptedObjects (3ms)
-		BackupInstance (0ms)
-		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (31ms)
-	RebuildCommonClasses (21ms)
+		CreateAndSetChildDomain (42ms)
+	RebuildCommonClasses (20ms)
 	RebuildNativeTypeToScriptingClass (8ms)
-	initialDomainReloadingComplete (18ms)
-	LoadAllAssembliesAndSetupDomain (353ms)
-		LoadAssemblies (204ms)
+	initialDomainReloadingComplete (17ms)
+	LoadAllAssembliesAndSetupDomain (351ms)
+		LoadAssemblies (220ms)
 		RebuildTransferFunctionScriptingTraits (0ms)
 		AnalyzeDomain (205ms)
-			TypeCache.Refresh (198ms)
-				TypeCache.ScanAssembly (189ms)
+			TypeCache.Refresh (197ms)
+				TypeCache.ScanAssembly (188ms)
 			ScanForSourceGeneratedMonoScriptInfo (0ms)
-			ResolveRequiredComponents (7ms)
-	FinalizeReload (785ms)
+			ResolveRequiredComponents (8ms)
+	FinalizeReload (1324ms)
 		ReleaseScriptCaches (0ms)
 		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (440ms)
+		SetupLoadedEditorAssemblies (801ms)
 			LogAssemblyErrors (0ms)
-			InitializePlatformSupportModulesInManaged (4ms)
-			SetLoadedEditorAssemblies (2ms)
-			BeforeProcessingInitializeOnLoad (63ms)
-			ProcessInitializeOnLoadAttributes (325ms)
-			ProcessInitializeOnLoadMethodAttributes (43ms)
-			AfterProcessingInitializeOnLoad (3ms)
+			InitializePlatformSupportModulesInManaged (7ms)
+			SetLoadedEditorAssemblies (3ms)
+			BeforeProcessingInitializeOnLoad (126ms)
+			ProcessInitializeOnLoadAttributes (583ms)
+			ProcessInitializeOnLoadMethodAttributes (76ms)
+			AfterProcessingInitializeOnLoad (6ms)
 			EditorAssembliesLoaded (0ms)
 		ExecutionOrderSort2 (0ms)
-		AwakeInstancesAfterBackupRestoration (13ms)
-Refreshing native plugins compatible for Editor in 4.24 ms, found 8 plugins.
+		AwakeInstancesAfterBackupRestoration (18ms)
+Refreshing native plugins compatible for Editor in 7.28 ms, found 8 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Unloading 6795 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 80 unused Assets / (15.6 MB). Loaded Objects now: 7632.
-Memory consumption went from 290.2 MB to 274.6 MB.
-Total: 5.653500 ms (FindLiveObjects: 0.307200 ms CreateObjectMapping: 0.141000 ms MarkObjects: 3.486700 ms  DeleteObjects: 1.717500 ms)
-
-Prepare: number of updated asset objects reloaded= 0
-AssetImportParameters requested are different than current active one (requested -> active):
-  custom:video-decoder-webm-vp8: 9c59270c3fd7afecdb556c50c9e8de78 -> 
-  custom:SearchIndexIgnoredProperties: e643bd26f0fe6173181afceb89e7c659 -> 
-  custom:audio-encoder-webm-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
-  custom:audio-decoder-ogg-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
-  custom:video-encoder-webm-vp8: eb34c28f22e8b96e1ab97ce403110664 -> 
-  custom:framework-win-MediaFoundation: 216162199b28c13a410421893ffa2e32 -> 
-  custom:video-decoder-ogg-theora: a1e56fd34408186e4bbccfd4996cb3dc -> 
-  custom:container-muxer-webm: aa71ff27fc2769a1b78a27578f13a17b -> 
-  custom:AudioImporter_EditorPlatform: d09bf68614088b80899f8185d706f6e7 -> 
-  custom:container-demuxer-ogg: 62fdf1f143b41e24485cea50d1cbac27 -> 
-  custom:video-codec-MediaFoundation-h265: 746d11721c4dcdbdad8f713fa42b33f4 -> 
-  custom:CustomObjectIndexerAttribute: a3ef5dd2817f97addfee359851a9dba5 -> 
-  custom:container-demuxer-webm: 4f35f7cbe854078d1ac9338744f61a02 -> 
-========================================================================
-Received Prepare
-Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
-Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
-Begin MonoManager ReloadAssembly
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-C:\build\output\Unity-Technologies\mono\mono\metadata\icall.c:1842:
-Symbol file LoadedFromMemory doesn't match image C:\Users\Oswald\Documents\GitHub\LeSoCo\Library\PackageCache\com.unity.visualscripting@1.8.0\Editor\VisualScripting.Core\Dependencies\YamlDotNet\Unity.VisualScripting.YamlDotNet.dll
-Symbol file LoadedFromMemory doesn't match image C:\Users\Oswald\Documents\GitHub\LeSoCo\Library\PackageCache\com.unity.visualscripting@1.8.0\Editor\VisualScripting.Core\Dependencies\DotNetZip\Unity.VisualScripting.IonicZip.dll
-Symbol file LoadedFromMemory is not a mono symbol file
-- Loaded All Assemblies, in  0.569 seconds
-Refreshing native plugins compatible for Editor in 3.65 ms, found 8 plugins.
-Native extension for WindowsStandalone target not found
-Script 'Packages/com.soupday.cc3_unity_tools/Packages/RuntimeRevision.cs' will not be compiled because it exists outside the Assets folder and does not to belong to any assembly definition file.
-[Package Manager] Failed to launch server process. Reason: Unity was launched with the -noUpm command-line argument
-[Package Manager] Unable to send message (not connected to server process).
-[Package Manager] Cannot connect to Unity Package Manager local server
-[MODES] ModeService[none].Initialize
-[MODES] ModeService[none].LoadModes
-[MODES] Loading mode Default (0) for mode-current-id-Gerald_CC4_ConvAI
-Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.791 seconds
-Domain Reload Profiling: 1358ms
-	BeginReloadAssembly (143ms)
-		ExecutionOrderSort (0ms)
-		DisableScriptedObjects (4ms)
-		BackupInstance (0ms)
-		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (49ms)
-	RebuildCommonClasses (21ms)
-	RebuildNativeTypeToScriptingClass (8ms)
-	initialDomainReloadingComplete (18ms)
-	LoadAllAssembliesAndSetupDomain (376ms)
-		LoadAssemblies (214ms)
-		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (219ms)
-			TypeCache.Refresh (206ms)
-				TypeCache.ScanAssembly (196ms)
-			ScanForSourceGeneratedMonoScriptInfo (5ms)
-			ResolveRequiredComponents (7ms)
-	FinalizeReload (791ms)
-		ReleaseScriptCaches (0ms)
-		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (414ms)
-			LogAssemblyErrors (0ms)
-			InitializePlatformSupportModulesInManaged (4ms)
-			SetLoadedEditorAssemblies (2ms)
-			BeforeProcessingInitializeOnLoad (64ms)
-			ProcessInitializeOnLoadAttributes (302ms)
-			ProcessInitializeOnLoadMethodAttributes (38ms)
-			AfterProcessingInitializeOnLoad (3ms)
-			EditorAssembliesLoaded (0ms)
-		ExecutionOrderSort2 (0ms)
-		AwakeInstancesAfterBackupRestoration (11ms)
-Refreshing native plugins compatible for Editor in 8.42 ms, found 8 plugins.
-Preloading 0 native plugins for Editor in 0.00 ms.
-Unloading 6795 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 80 unused Assets / (15.6 MB). Loaded Objects now: 7638.
-Memory consumption went from 292.1 MB to 276.5 MB.
-Total: 7.668100 ms (FindLiveObjects: 0.532000 ms CreateObjectMapping: 0.207500 ms MarkObjects: 4.547600 ms  DeleteObjects: 2.379700 ms)
+Unloading 6796 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 80 unused Assets / (15.5 MB). Loaded Objects now: 7608.
+Memory consumption went from 284.4 MB to 268.9 MB.
+Total: 8.403500 ms (FindLiveObjects: 0.529800 ms CreateObjectMapping: 0.330800 ms MarkObjects: 5.384400 ms  DeleteObjects: 2.157200 ms)
 
 Prepare: number of updated asset objects reloaded= 0
 AssetImportParameters requested are different than current active one (requested -> active):
