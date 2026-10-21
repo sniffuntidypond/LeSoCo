@@ -24,7 +24,7 @@ MonoBehaviour:
   m_MinSize: {x: 300, y: 100}
   m_MaxSize: {x: 24288, y: 16192}
   vertical: 0
-  controlID: 3268
+  controlID: 16
 --- !u!114 &2
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -50,7 +50,7 @@ MonoBehaviour:
     x: 0
     y: 72.66667
     width: 1462.3334
-    height: 878.3333
+    height: 778.3333
   m_SerializedDataModeController:
     m_DataMode: 0
     m_PreferredDataMode: 0
@@ -105,22 +105,22 @@ MonoBehaviour:
       x: 0
       y: 21
       width: 1462.3334
-      height: 857.3333
-    m_Scale: {x: 0.8568359, y: 0.8568359}
-    m_Translation: {x: 731.1667, y: 428.66666}
+      height: 757.3333
+    m_Scale: {x: 0.7888889, y: 0.7888889}
+    m_Translation: {x: 731.1667, y: 378.66666}
     m_MarginLeft: 0
     m_MarginRight: 0
     m_MarginTop: 0
     m_MarginBottom: 0
     m_LastShownAreaInsideMargins:
       serializedVersion: 2
-      x: -853.3334
-      y: -500.29025
-      width: 1706.6667
-      height: 1000.5805
+      x: -926.83105
+      y: -480
+      width: 1853.6621
+      height: 960
     m_MinimalGUI: 1
-  m_defaultScale: 0.8568359
-  m_LastWindowPixelSize: {x: 2193.5, y: 1317.5}
+  m_defaultScale: 0.7888889
+  m_LastWindowPixelSize: {x: 2193.5, y: 1167.5}
   m_ClearInEditMode: 1
   m_NoCameraWarning: 1
   m_LowResolutionForAspectRatios: 00000000000000000000
@@ -150,7 +150,7 @@ MonoBehaviour:
   m_MinSize: {x: 200, y: 100}
   m_MaxSize: {x: 16192, y: 16192}
   vertical: 1
-  controlID: 3269
+  controlID: 17
 --- !u!114 &4
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -169,7 +169,7 @@ MonoBehaviour:
     x: 0
     y: 0
     width: 1463.3334
-    height: 899.3333
+    height: 799.3333
   m_MinSize: {x: 201, y: 221}
   m_MaxSize: {x: 4001, y: 4021}
   m_ActualView: {fileID: 2}
@@ -203,7 +203,7 @@ MonoBehaviour:
     x: 0
     y: 72.66667
     width: 1462.3334
-    height: 878.3333
+    height: 778.3333
   m_SerializedDataModeController:
     m_DataMode: 0
     m_PreferredDataMode: 0
@@ -629,9 +629,9 @@ MonoBehaviour:
   m_PlayAudio: 0
   m_AudioPlay: 0
   m_Position:
-    m_Target: {x: 1016.101, y: 817.95703, z: 102.70996}
+    m_Target: {x: 1159.01, y: 726.63995, z: 44.527557}
     speed: 2
-    m_Value: {x: 1016.101, y: 817.95703, z: 102.70996}
+    m_Value: {x: 1159.01, y: 726.63995, z: 44.527557}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -677,13 +677,13 @@ MonoBehaviour:
     m_GridAxis: 1
     m_gridOpacity: 0.5
   m_Rotation:
-    m_Target: {x: -0.015807105, y: -0.008085854, z: 0.00011894809, w: -0.9998055}
+    m_Target: {x: 0.03218028, y: -0.01557746, z: -0.00051096606, w: -0.99931747}
     speed: 2
-    m_Value: {x: -0.015807688, y: -0.008086152, z: 0.00011895247, w: -0.99984235}
+    m_Value: {x: 0.032181665, y: -0.015578131, z: -0.00051098806, w: -0.99936056}
   m_Size:
-    m_Target: 620.816
+    m_Target: 746.42847
     speed: 2
-    m_Value: 620.816
+    m_Value: 746.42847
   m_Ortho:
     m_Target: 0
     speed: 2
@@ -726,13 +726,13 @@ MonoBehaviour:
   m_Position:
     serializedVersion: 2
     x: 0
-    y: 899.3333
+    y: 799.3333
     width: 1463.3334
-    height: 74.66669
+    height: 174.66669
   m_MinSize: {x: 200, y: 50}
   m_MaxSize: {x: 16192, y: 8096}
   vertical: 0
-  controlID: 3279
+  controlID: 27
 --- !u!114 &7
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -751,7 +751,7 @@ MonoBehaviour:
     x: 0
     y: 0
     width: 962.6667
-    height: 74.66669
+    height: 174.66669
   m_MinSize: {x: 200, y: 200}
   m_MaxSize: {x: 4000, y: 4000}
   m_ActualView: {fileID: 8}
@@ -783,9 +783,9 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 972
+    y: 872
     width: 961.6667
-    height: 53.666687
+    height: 153.66669
   m_SerializedDataModeController:
     m_DataMode: 0
     m_PreferredDataMode: 0
@@ -799,10 +799,10 @@ MonoBehaviour:
     m_OverlaysVisible: 1
   m_SceneHierarchy:
     m_TreeViewState:
-      scrollPos: {x: 0, y: 0}
+      scrollPos: {x: 0, y: 11.333313}
       m_SelectedIDs: 
       m_LastClickedID: 0
-      m_ExpandedIDs: 5861ffff5c9fffffb4baffff0ae0ffff16fbffff202a0100922b0100042d0100f42d01008630010042320100
+      m_ExpandedIDs: dafaffff
       m_RenameOverlay:
         m_UserAcceptedRename: 0
         m_Name: 
@@ -881,7 +881,7 @@ MonoBehaviour:
     x: 962.6667
     y: 0
     width: 500.6667
-    height: 74.66669
+    height: 174.66669
   m_MinSize: {x: 232, y: 271}
   m_MaxSize: {x: 10002, y: 10021}
   m_ActualView: {fileID: 11}
@@ -912,9 +912,9 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 962.6667
-    y: 972
+    y: 872
     width: 498.6667
-    height: 53.666687
+    height: 153.66669
   m_SerializedDataModeController:
     m_DataMode: 0
     m_PreferredDataMode: 0
@@ -949,14 +949,14 @@ MonoBehaviour:
   m_LastFolders:
   - Assets
   m_LastFoldersGridSize: 16
-  m_LastProjectPath: C:\Users\Oswald\Documents\GitHub\LeSoCo_v1.2_bkup_23Sep2026
+  m_LastProjectPath: C:\Users\Oswald\Documents\GitHub\LeSoCo
   m_LockTracker:
     m_IsLocked: 0
   m_FolderTreeState:
     scrollPos: {x: 0, y: 31}
-    m_SelectedIDs: 30900000
-    m_LastClickedID: 36912
-    m_ExpandedIDs: 0000000030900000329000003490000036900000
+    m_SelectedIDs: 42900000
+    m_LastClickedID: 36930
+    m_ExpandedIDs: 0000000042900000449000004690000048900000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -984,7 +984,7 @@ MonoBehaviour:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs: 
     m_LastClickedID: 0
-    m_ExpandedIDs: 0000000030900000329000003490000036900000
+    m_ExpandedIDs: 0000000042900000449000004690000048900000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1036,7 +1036,7 @@ MonoBehaviour:
       m_Icon: {fileID: 0}
       m_ResourceFile: 
     m_NewAssetIndexInList: -1
-    m_ScrollPosition: {x: 0, y: 86.66669}
+    m_ScrollPosition: {x: 0, y: 293.3333}
     m_GridSize: 16
   m_SkipHiddenPackages: 0
   m_DirectoriesAreaWidth: 295
@@ -1059,8 +1059,8 @@ MonoBehaviour:
     y: 0
     width: 243.33325
     height: 974
-  m_MinSize: {x: 275, y: 50}
-  m_MaxSize: {x: 4000, y: 4000}
+  m_MinSize: {x: 276, y: 71}
+  m_MaxSize: {x: 4001, y: 4021}
   m_ActualView: {fileID: 13}
   m_Panes:
   - {fileID: 13}
