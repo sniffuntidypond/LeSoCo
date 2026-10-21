@@ -140,6 +140,7 @@
     <Compile Include="Assets\Scripts\UI\WorkspaceMenuController.cs" />
     <Compile Include="Assets\Scripts\UI\WorkspaceManager.cs" />
     <Compile Include="Assets\Scripts\UI\DockingManager.cs" />
+    <Compile Include="Assets\Scripts\UI\OnboardingTutorialController.cs" />
     <Compile Include="Assets\Scripts\UI\Annotation3DMarker.cs" />
     <Compile Include="Assets\Scripts\UI\PlayToggleUI.cs" />
     <Compile Include="Assets\Scripts\Telestrator.cs" />

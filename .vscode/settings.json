@@ -56,5 +56,5 @@
         "temp/": true,
         "Temp/": true
     },
-    "dotnet.defaultSolution": "LeSoCo_v1.2_bkup_23Sep2026.sln"
+    "dotnet.defaultSolution": "LeSoCo.sln"
 }
