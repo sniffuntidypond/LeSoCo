@@ -100,7 +100,6 @@
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\ShaderPropAnimator.cs" />
     <Compile Include="Assets\Scripts\PoseAssess\CoachMetricsAnalyzer.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_TextInfoDebugTool.cs" />
-    <Compile Include="Assets\Scripts\UI\MotionSavedPrompt.cs" />
     <Compile Include="Assets\Scripts\UI\AnalyticsDashboardPanel.cs" />
     <Compile Include="Assets\Scripts\UI\SaveReminderPrompt.cs" />
     <Compile Include="Assets\Scripts\Serialization\FileDialogHelper.cs" />
