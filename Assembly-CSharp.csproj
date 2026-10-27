@@ -68,7 +68,6 @@
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_TextEventHandler.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\EnvMapAnimator.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_TextSelector_A.cs" />
-    <Compile Include="Assets\Scripts\VideoEditor\VideoTrimData.cs" />
     <Compile Include="Assets\Scripts\PoseAssess\DefenderMarker.cs" />
     <Compile Include="Assets\Scripts\UI\AnnotationPlacementController.cs" />
     <Compile Include="Assets\Scripts\UI\TooltipTrigger.cs" />
