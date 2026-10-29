@@ -68,6 +68,7 @@
     <Compile Include="Assets\Scripts\Editor\TutorialOverlayBuilder.cs" />
     <Compile Include="Assets\TutorialInfo\Scripts\Editor\ReadmeEditor.cs" />
     <Compile Include="Assets\Scripts\Editor\CoachDataCleaner.cs" />
+    <Compile Include="Assets\Scripts\Editor\KickStageDetectorTests.cs" />
     <Compile Include="Assets\Scripts\Editor\AnnotationToolboxBuilder.cs" />
     <Compile Include="Assets\Scripts\Editor\VideoEditorSceneBuilder.cs" />
     <Compile Include="Assets\Reallusion\CCiC Unity Tools\Editor\CameraProxyEditor.cs" />
