@@ -71,6 +71,7 @@
     <Compile Include="Assets\Scripts\PoseAssess\DefenderMarker.cs" />
     <Compile Include="Assets\Scripts\UI\AnnotationPlacementController.cs" />
     <Compile Include="Assets\Scripts\UI\TooltipTrigger.cs" />
+    <Compile Include="Assets\Scripts\UI\AndroidUISpriteGenerator.cs" />
     <Compile Include="Assets\Scripts\UI\RecordingDashboardPanel.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark02.cs" />
     <Compile Include="Assets\Scripts\RehabCoachController.cs" />
