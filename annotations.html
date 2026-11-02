@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Annotation Toolbox — LeSoCo v1.4</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23262626%22/><text x=%2250%22 y=%2266%22 font-family=%22-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif%22 font-weight=%22700%22 font-size=%2252%22 fill=%22%23fafafa%22 text-anchor=%22middle%22>L</text></svg>">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="index.html" class="brand-link">
+        <span class="brand-logo">L</span>
+        LeSoCo
+        <span class="brand-version">v1.4</span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html">Overview</a>
+        <a href="studio.html">Studio Workspace</a>
+        <a href="recording.html">Recording &amp; Jog-Shuttle</a>
+        <a href="analytics.html">Motion Analytics</a>
+        <a href="annotations.html" class="active">Annotation Toolbox</a>
+        <a href="timeline.html">Timeline &amp; IMU</a>
+        <a href="upcoming.html" class="nav-upcoming">Upcoming Feature</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <div class="badge-row">
+      <span class="badge">
+        <span class="indicator-dot"></span>
+        Feature Showcase
+      </span>
+      <span class="badge badge-highlight">
+        LeSoCo v1.4 Release
+      </span>
+    </div>
+
+    <h1 class="page-title">Annotation Toolbox</h1>
+    <div class="page-tagline">Keyframe snapshot capture, custom clip suffixing, and coach commentary</div>
+    <p class="page-lead">
+      The Annotation Toolbox enables coaches, instructors, and researchers to tag keyframes, attach technical commentary, and organize clip variants directly during motion review.
+    </p>
+
+    <div class="showcase-frame">
+      <div class="showcase-header">
+        <span>TOOLBOX: ANNOTATION MANAGER</span>
+        <span>SHORTCUTS: [O] SNAPSHOT &bull; [V] SAVE</span>
+      </div>
+      <div class="showcase-body">
+        <img src="images/annotation-toolbox.png" alt="LeSoCo Annotation Toolbox Panel" />
+      </div>
+      <div class="showcase-caption">
+        <strong>Figure 4:</strong> The Annotation Toolbox featuring single-key snapshot triggering <code>[O]</code>, naming suffix fields, descriptive commentary input, and instant save action <code>[V]</code>.
+      </div>
+    </div>
+
+    <div class="feature-detail-layout">
+      <div class="feature-main-content">
+        <section class="feature-section">
+          <h2>1. One-Click &amp; Keyboard Snapshot Capture</h2>
+          <p>
+            Freeze and bookmark critical moments in a motion sequence without breaking your review flow:
+          </p>
+          <ul>
+            <li><strong>Keyboard Shortcut [O]:</strong> Instantly triggers a freeze-frame snapshot at the current playback frame.</li>
+            <li><strong>Automatic Sequence Indexing:</strong> Increments identifiers automatically (e.g. <code>Motion Clip_Anno_01_</code>) to prevent accidental overwrites.</li>
+            <li><strong>Timestamp Association:</strong> Binds snapshot metadata directly to the exact kinematic frame index.</li>
+          </ul>
+        </section>
+
+        <section class="feature-section">
+          <h2>2. Suffixing &amp; Descriptive Commentary</h2>
+          <p>
+            Add meaningful context to tagged clips for comprehensive coaching reports:
+          </p>
+          <ul>
+            <li><strong>Custom Suffix Input:</strong> Append descriptors such as <em>"Apex_Arm_Extension"</em> or <em>"Over_Rotated"</em>.</li>
+            <li><strong>Multi-Line Notes Box:</strong> Enter detailed coaching advice, biomechanical notes, or corrective instructions.</li>
+            <li><strong>Persistent File Linking:</strong> All notes are stored within the companion <code>.lsc</code> metadata file for portability.</li>
+          </ul>
+        </section>
+
+        <section class="feature-section">
+          <h2>3. Rapid Saving Workflow</h2>
+          <p>
+            Designed for high-tempo coaching environments:
+          </p>
+          <ul>
+            <li><strong>Fast Commit [V]:</strong> Save annotations with a single keystroke or click of the green <code>[v] SAVE ANNO</code> button.</li>
+            <li><strong>Timeline Sync:</strong> Saved annotations immediately appear as interactive flags on the main timeline scrubber.</li>
+          </ul>
+        </section>
+      </div>
+
+      <aside class="specs-panel">
+        <h3 class="specs-title">Toolbox Specs</h3>
+        <div class="specs-list">
+          <div class="spec-row">
+            <span class="spec-label">Snapshot Key</span>
+            <span class="spec-value mono">[O] Key</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Save Annotation Key</span>
+            <span class="spec-value mono">[V] Key</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Naming Scheme</span>
+            <span class="spec-value mono">Prefix + Index + Suffix</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Storage</span>
+            <span class="spec-value">Embedded .LSC Kinematic Data</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="pagination">
+      <a href="analytics.html" class="pagination-btn">
+        <span class="direction">&larr; Previous</span>
+        <span class="target-title">Motion Analytics</span>
+      </a>
+      <a href="timeline.html" class="pagination-btn" style="text-align: right;">
+        <span class="direction">Next &rarr;</span>
+        <span class="target-title">Kinematic Timeline</span>
+      </a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div>
+        &copy; <span id="year"></span> LeSoCo Platform. All rights reserved.
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Overview</a>
+        <a href="studio.html">Studio</a>
+        <a href="recording.html">Recording</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="annotations.html">Annotations</a>
+        <a href="timeline.html">Timeline</a>
+        <a href="upcoming.html">Upcoming</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

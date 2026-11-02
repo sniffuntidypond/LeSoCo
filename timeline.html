@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinematic Timeline &amp; IMU — LeSoCo v1.4</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23262626%22/><text x=%2250%22 y=%2266%22 font-family=%22-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif%22 font-weight=%22700%22 font-size=%2252%22 fill=%22%23fafafa%22 text-anchor=%22middle%22>L</text></svg>">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="index.html" class="brand-link">
+        <span class="brand-logo">L</span>
+        LeSoCo
+        <span class="brand-version">v1.4</span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html">Overview</a>
+        <a href="studio.html">Studio Workspace</a>
+        <a href="recording.html">Recording &amp; Jog-Shuttle</a>
+        <a href="analytics.html">Motion Analytics</a>
+        <a href="annotations.html">Annotation Toolbox</a>
+        <a href="timeline.html" class="active">Timeline &amp; IMU</a>
+        <a href="upcoming.html" class="nav-upcoming">Upcoming Feature</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <div class="badge-row">
+      <span class="badge">
+        <span class="indicator-dot"></span>
+        Feature Showcase
+      </span>
+      <span class="badge badge-highlight">
+        LeSoCo v1.4 Release
+      </span>
+    </div>
+
+    <h1 class="page-title">Kinematic Timeline &amp; Raw IMU Stream</h1>
+    <div class="page-tagline">Frame-accurate scrubbing, pose bookmarking, and sensor telemetry analysis</div>
+    <p class="page-lead">
+      The Kinematic Timeline gives instructors full temporal control over recorded motion sequences, with frame-by-frame scrubbing, pose tag jumps, and raw IMU telemetry debugging.
+    </p>
+
+    <div class="showcase-frame">
+      <div class="showcase-header">
+        <span>PANEL: KINEMATIC TIMELINE</span>
+        <span>STREAM: RAW IMU TELEMETRY ENABLED</span>
+      </div>
+      <div class="showcase-body">
+        <img src="images/timeline-scrubber.png" alt="LeSoCo Kinematic Timeline and IMU Panel" />
+      </div>
+      <div class="showcase-caption">
+        <strong>Figure 5:</strong> Timeline scrubber showing frame counter, annotation jump navigation buttons (<code>&lt;</code> / <code>&gt;</code>), <code>[+ Tag Pose]</code> bookmarking, and the <code>Raw IMU</code> diagnostic mode checkbox.
+      </div>
+    </div>
+
+    <div class="feature-detail-layout">
+      <div class="feature-main-content">
+        <section class="feature-section">
+          <h2>1. Frame-Accurate Scrubbing</h2>
+          <p>
+            Pinpoint instantaneous micro-movements, ground contacts, and joint releases with precision:
+          </p>
+          <ul>
+            <li><strong>Digital Frame Counter:</strong> Real-time numerical feedback showing current playback frame index down to single frame granularity.</li>
+            <li><strong>Smooth Scrubbing Slider:</strong> Draggable playhead responsive to rapid mouse or trackpad scrubbing.</li>
+            <li><strong>Clip Info Header:</strong> Real-time indicator displaying the currently loaded motion clip name and status.</li>
+          </ul>
+        </section>
+
+        <section class="feature-section">
+          <h2>2. Annotation Navigation &amp; Pose Tagging</h2>
+          <p>
+            Quickly jump between key coaching moments without manually searching through long recordings:
+          </p>
+          <ul>
+            <li><strong>Annotation Stepper:</strong> Directional buttons (<code>&lt;</code> and <code>&gt;</code>) jump directly to preceding or succeeding tagged keyframes.</li>
+            <li><strong>[+ Tag Pose]:</strong> Instant pose bookmarking button that flags the current frame across all active inspector panels.</li>
+            <li><strong>Visual Tag Flags:</strong> Distinct markers displayed across the timeline slider representing tagged biomechanical milestones.</li>
+          </ul>
+        </section>
+
+        <section class="feature-section">
+          <h2>3. Raw IMU Sensor Telemetry Mode</h2>
+          <p>
+            Inspect low-level sensor health and biomechanical sensor readings:
+          </p>
+          <ul>
+            <li><strong>Raw IMU Toggle:</strong> Switch from solved skeletal quaternions to raw gyroscope, accelerometer, and magnetometer data.</li>
+            <li><strong>Sensor Drift Diagnostics:</strong> Detect calibration deviations or sensor noise during dynamic high-speed sports motion.</li>
+            <li><strong>Contextual Help Line:</strong> Embedded status monitor notifying operators of system readiness and sensor tracking integrity.</li>
+          </ul>
+        </section>
+      </div>
+
+      <aside class="specs-panel">
+        <h3 class="specs-title">Timeline Specs</h3>
+        <div class="specs-list">
+          <div class="spec-row">
+            <span class="spec-label">Timebase Resolution</span>
+            <span class="spec-value mono">1 Frame (1/60th sec)</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Navigation</span>
+            <span class="spec-value mono">Step &lt; / &gt; By Keyframe</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Diagnostic Stream</span>
+            <span class="spec-value">Raw IMU Accelerometer / Gyro</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Status Monitor</span>
+            <span class="spec-value mono">Real-Time Help Line</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="pagination">
+      <a href="annotations.html" class="pagination-btn">
+        <span class="direction">&larr; Previous</span>
+        <span class="target-title">Annotation Toolbox</span>
+      </a>
+      <a href="upcoming.html" class="pagination-btn" style="text-align: right;">
+        <span class="direction">Next &rarr;</span>
+        <span class="target-title">Upcoming Feature</span>
+      </a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div>
+        &copy; <span id="year"></span> LeSoCo Platform. All rights reserved.
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Overview</a>
+        <a href="studio.html">Studio</a>
+        <a href="recording.html">Recording</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="annotations.html">Annotations</a>
+        <a href="timeline.html">Timeline</a>
+        <a href="upcoming.html">Upcoming</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

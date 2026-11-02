@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Motion Analytics — LeSoCo v1.4</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23262626%22/><text x=%2250%22 y=%2266%22 font-family=%22-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif%22 font-weight=%22700%22 font-size=%2252%22 fill=%22%23fafafa%22 text-anchor=%22middle%22>L</text></svg>">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="index.html" class="brand-link">
+        <span class="brand-logo">L</span>
+        LeSoCo
+        <span class="brand-version">v1.4</span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html">Overview</a>
+        <a href="studio.html">Studio Workspace</a>
+        <a href="recording.html">Recording &amp; Jog-Shuttle</a>
+        <a href="analytics.html" class="active">Motion Analytics</a>
+        <a href="annotations.html">Annotation Toolbox</a>
+        <a href="timeline.html">Timeline &amp; IMU</a>
+        <a href="upcoming.html" class="nav-upcoming">Upcoming Feature</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <div class="badge-row">
+      <span class="badge">
+        <span class="indicator-dot"></span>
+        Feature Showcase
+      </span>
+      <span class="badge badge-highlight">
+        LeSoCo v1.4 Release
+      </span>
+    </div>
+
+    <h1 class="page-title">Motion Analytics &amp; Biomechanical Feedback</h1>
+    <div class="page-tagline">Real-time joint angle differentials and automated posture analysis</div>
+    <p class="page-lead">
+      The Motion Analytics engine quantifies every motion take by computing instantaneous angular deviations between the Coach benchmark and the Trainee in real-time.
+    </p>
+
+    <div class="showcase-frame">
+      <div class="showcase-header">
+        <span>PANEL: MOTION ANALYTICS</span>
+        <span>STATUS: ACTIVE CALCULATION</span>
+      </div>
+      <div class="showcase-body">
+        <img src="images/motion-analytics.png" alt="LeSoCo Motion Analytics Panel" />
+      </div>
+      <div class="showcase-caption">
+        <strong>Figure 3:</strong> Live Motion Analytics inspector monitoring joint angle degrees (Shoulder, Arm Elevation) alongside automated coaching feedback: <em>"Feedback: Posture matches standard well!"</em>
+      </div>
+    </div>
+
+    <div class="feature-detail-layout">
+      <div class="feature-main-content">
+        <section class="feature-section">
+          <h2>1. Real-Time Joint Angle Comparison</h2>
+          <p>
+            Gain precise numerical visibility into rotational accuracy across key kinematic chains:
+          </p>
+          <ul>
+            <li><strong>Shoulder Alignment:</strong> Compares coach benchmark angles (e.g. 0.8&deg;) with real-time trainee posture (0.8&deg;) with sub-degree sensitivity.</li>
+            <li><strong>Arm Elevation &amp; Extension:</strong> Tracks abduction/adduction and elevation degrees (e.g. 22.4&deg;) during motion arcs.</li>
+            <li><strong>Differential Scoring:</strong> Color-coded indicators highlight when trainee posture deviates beyond acceptable tolerance thresholds.</li>
+          </ul>
+        </section>
+
+        <section class="feature-section">
+          <h2>2. Automated Posture Evaluation</h2>
+          <p>
+            Instant guidance without requiring immediate manual coach intervention:
+          </p>
+          <ul>
+            <li><strong>Kinematic Rule Engine:</strong> Evaluates overall posture fidelity against target parameters.</li>
+            <li><strong>Real-Time Feedback Banner:</strong> Prompts the trainee with contextual guidance (e.g., <em>"Posture matches standard well!"</em> in green).</li>
+            <li><strong>Correction Alerts:</strong> Highlights specific joint chains that require elevation adjustments or torso squaring.</li>
+          </ul>
+        </section>
+
+        <section class="feature-section">
+          <h2>3. Clinical &amp; Athletic Applications</h2>
+          <p>
+            Engineered for physical rehabilitation, athletic training, ergonomics, and sports performance optimization.
+          </p>
+          <ul>
+            <li><strong>Rehabilitation Tracking:</strong> Measure range of motion improvement across consecutive sessions.</li>
+            <li><strong>Standardized Benchmarks:</strong> Build a gold-standard coaching database to train students globally.</li>
+          </ul>
+        </section>
+      </div>
+
+      <aside class="specs-panel">
+        <h3 class="specs-title">Analytics Specs</h3>
+        <div class="specs-list">
+          <div class="spec-row">
+            <span class="spec-label">Calculation Latency</span>
+            <span class="spec-value mono">&lt; 5 ms (Real-time)</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Angular Precision</span>
+            <span class="spec-value mono">0.1&deg; Decimal Resolution</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Monitored Chains</span>
+            <span class="spec-value">Shoulders, Arms, Spine, Legs</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Feedback Modes</span>
+            <span class="spec-value">Dynamic Rule-Based Prompts</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="pagination">
+      <a href="recording.html" class="pagination-btn">
+        <span class="direction">&larr; Previous</span>
+        <span class="target-title">Recording &amp; Jog-Shuttle</span>
+      </a>
+      <a href="annotations.html" class="pagination-btn" style="text-align: right;">
+        <span class="direction">Next &rarr;</span>
+        <span class="target-title">Annotation Toolbox</span>
+      </a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div>
+        &copy; <span id="year"></span> LeSoCo Platform. All rights reserved.
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Overview</a>
+        <a href="studio.html">Studio</a>
+        <a href="recording.html">Recording</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="annotations.html">Annotations</a>
+        <a href="timeline.html">Timeline</a>
+        <a href="upcoming.html">Upcoming</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

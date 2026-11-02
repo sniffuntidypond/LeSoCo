@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upcoming Feature — Coach &amp; Trainee Dual Motion Analysis</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23262626%22/><text x=%2250%22 y=%2266%22 font-family=%22-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif%22 font-weight=%22700%22 font-size=%2252%22 fill=%22%23fafafa%22 text-anchor=%22middle%22>L</text></svg>">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="index.html" class="brand-link">
+        <span class="brand-logo">L</span>
+        LeSoCo
+        <span class="brand-version">v1.4</span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html">Overview</a>
+        <a href="studio.html">Studio Workspace</a>
+        <a href="recording.html">Recording &amp; Jog-Shuttle</a>
+        <a href="analytics.html">Motion Analytics</a>
+        <a href="annotations.html">Annotation Toolbox</a>
+        <a href="timeline.html">Timeline &amp; IMU</a>
+        <a href="upcoming.html" class="active nav-upcoming">Upcoming Feature</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <div class="badge-row">
+      <span class="badge" style="background-color: var(--badge-highlight-bg); color: var(--badge-highlight-text); font-weight: 600;">
+        <span class="indicator-dot"></span>
+        Upcoming Feature Sneak Peek
+      </span>
+      <span class="badge">
+        In Active Development
+      </span>
+    </div>
+
+    <h1 class="page-title">Coach &amp; Trainee Dual Motion Analysis</h1>
+    <div class="page-tagline">Simultaneous split-screen kinematics comparison with synced camera orbiting</div>
+    <p class="page-lead">
+      Previewing our upcoming major feature: a side-by-side 3D split-screen review mode that directly pits a trainee's performance against a coach's benchmark recording with calibrated temporal synchronization.
+    </p>
+
+    <div class="showcase-frame">
+      <div class="showcase-header">
+        <span>UPCOMING MODULE: COACH &amp; TRAINEE DUAL MOTION ANALYSIS</span>
+        <span>SPLIT-SCREEN: 50 / 50 ACTIVE</span>
+      </div>
+      <div class="showcase-body">
+        <img src="images/dual-motion-analysis.png" alt="Coach and Trainee Dual Motion Split Screen Analysis" />
+      </div>
+      <div class="showcase-caption">
+        <strong>Figure 6:</strong> Prototype interface showing simultaneous Trainee View (left) and Coach View (right) with synchronized camera toggles, frame offset calibration (<code>SYNC OFFSET: +0f</code>), and independent <code>.lsc</code> motion loaders.
+      </div>
+    </div>
+
+    <div class="feature-detail-layout">
+      <div class="feature-main-content">
+        <section class="feature-section">
+          <h2>1. Synchronized Split-Screen Viewport</h2>
+          <p>
+            Eliminate guesswork when diagnosing posture errors by viewing both avatars in real-time side by side:
+          </p>
+          <ul>
+            <li><strong>Dual Viewport Pipeline:</strong> Left pane dedicated to Trainee kinematics; right pane reserved for Coach benchmark data.</li>
+            <li><strong>Independent File Loaders:</strong> Quick import triggers (<code>+ IMPORT TRAINEE .LSC</code> and <code>+ IMPORT COACH .LSC</code>) for loading any two recordings.</li>
+            <li><strong>Parallel Playback Engine:</strong> Scrubbing, playing, pausing, and variable speed scaling apply simultaneously across both avatars.</li>
+          </ul>
+        </section>
+
+        <section class="feature-section">
+          <h2>2. Camera Orbit Synchronization</h2>
+          <p>
+            Compare technical angles from any perspective:
+          </p>
+          <ul>
+            <li><strong>Sync Cameras Mode:</strong> Lock camera rotation and focal distance so orbiting around the trainee automatically mirrors the exact angle on the coach avatar.</li>
+            <li><strong>Independent Orbit Mode:</strong> Disengage sync to inspect different body angles on each avatar simultaneously.</li>
+            <li><strong>One-Click Reset:</strong> The <code>[ RESET VIEWS ]</code> button instantly snaps both viewports back to calibrated frontal perspective.</li>
+          </ul>
+        </section>
+
+        <section class="feature-section">
+          <h2>3. Temporal Sync Offset Calibration</h2>
+          <p>
+            Athletes rarely initiate their movements on the exact identical millisecond:
+          </p>
+          <ul>
+            <li><strong>Frame Offset Shifting:</strong> Calibrate timing discrepancies frame-by-frame (e.g. <code>SYNC OFFSET: +0f</code>) using increment and decrement buttons.</li>
+            <li><strong>Apex Alignment:</strong> Align the peak of a kick, swing, or stride so both athletes reach the crucial biomechanical phase simultaneously.</li>
+          </ul>
+        </section>
+      </div>
+
+      <aside class="specs-panel">
+        <h3 class="specs-title">Feature Roadmap</h3>
+        <div class="specs-list">
+          <div class="spec-row">
+            <span class="spec-label">Feature Status</span>
+            <span class="spec-value" style="color: var(--indicator);">Upcoming Release</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Display Mode</span>
+            <span class="spec-value">Dual 50/50 Split Viewport</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Camera Sync</span>
+            <span class="spec-value">Lockable Dual 3D Orbit</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Alignment Engine</span>
+            <span class="spec-value mono">Dynamic Frame Offset (+/-)</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Format Support</span>
+            <span class="spec-value mono">Dual .LSC Streams</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="pagination">
+      <a href="timeline.html" class="pagination-btn">
+        <span class="direction">&larr; Previous</span>
+        <span class="target-title">Kinematic Timeline &amp; IMU</span>
+      </a>
+      <a href="index.html" class="pagination-btn" style="text-align: right;">
+        <span class="direction">Home &rarr;</span>
+        <span class="target-title">Overview</span>
+      </a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div>
+        &copy; <span id="year"></span> LeSoCo Platform. All rights reserved.
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Overview</a>
+        <a href="studio.html">Studio</a>
+        <a href="recording.html">Recording</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="annotations.html">Annotations</a>
+        <a href="timeline.html">Timeline</a>
+        <a href="upcoming.html">Upcoming</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

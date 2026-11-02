@@ -3,215 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LeSoCo v1.4 — Coming in end November</title>
+  <title>LeSoCo — Version 1.4</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23262626%22/><text x=%2250%22 y=%2266%22 font-family=%22-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif%22 font-weight=%22700%22 font-size=%2252%22 fill=%22%23fafafa%22 text-anchor=%22middle%22>L</text></svg>">
-  <style>
-    :root {
-      --bg: #f7f6f3;
-      --surface: #ffffff;
-      --border: #e5e4de;
-      --border-strong: #d3d2cb;
-      --text-main: #1f2022;
-      --text-muted: #5e6066;
-      --text-soft: #8a8d94;
-      --badge-bg: #eeebe3;
-      --badge-text: #48494d;
-      --badge-highlight-bg: #fef3c7;
-      --badge-highlight-text: #92400e;
-      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 8px 24px -4px rgba(0, 0, 0, 0.04);
-      --indicator: #b45309;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #151617;
-        --surface: #1e1f21;
-        --border: #2c2e30;
-        --border-strong: #383a3d;
-        --text-main: #f0f0f2;
-        --text-muted: #a0a2a8;
-        --text-soft: #67696f;
-        --badge-bg: #282a2d;
-        --badge-text: #c0c2c8;
-        --badge-highlight-bg: #3d2f14;
-        --badge-highlight-text: #fbbf24;
-        --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 12px 30px -8px rgba(0, 0, 0, 0.45);
-        --indicator: #f59e0b;
-      }
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem 1.25rem;
-      background-color: var(--bg);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      color: var(--text-main);
-      -webkit-font-smoothing: antialiased;
-      line-height: 1.5;
-    }
-
-    .card {
-      width: 100%;
-      max-width: 520px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 2.75rem 2.25rem;
-      box-shadow: var(--card-shadow);
-      text-align: left;
-    }
-
-    .badge-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--badge-text);
-      background-color: var(--badge-bg);
-      padding: 0.28rem 0.65rem;
-      border-radius: 6px;
-      letter-spacing: 0.01em;
-    }
-
-    .badge-highlight {
-      background-color: var(--badge-highlight-bg);
-      color: var(--badge-highlight-text);
-      font-weight: 600;
-    }
-
-    .indicator-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: var(--indicator);
-      display: inline-block;
-    }
-
-    h1 {
-      font-size: 2.25rem;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      color: var(--text-main);
-      margin-bottom: 0.35rem;
-      display: flex;
-      align-items: baseline;
-      gap: 0.6rem;
-    }
-
-    .version {
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: var(--text-soft);
-      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-    }
-
-    .tagline {
-      font-size: 1.15rem;
-      font-weight: 600;
-      color: var(--text-main);
-      letter-spacing: -0.015em;
-      margin-bottom: 0.85rem;
-    }
-
-    .message {
-      font-size: 1.05rem;
-      color: var(--text-muted);
-      line-height: 1.6;
-      margin-bottom: 2rem;
-    }
-
-    .message strong {
-      color: var(--text-main);
-      font-weight: 600;
-    }
-
-    .divider {
-      height: 1px;
-      background-color: var(--border);
-      margin-bottom: 1.75rem;
-    }
-
-    .timeline {
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-    }
-
-    .timeline-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.88rem;
-      gap: 1rem;
-    }
-
-    .timeline-label {
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-
-    .timeline-status {
-      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-      font-size: 0.82rem;
-      color: var(--text-main);
-      background: var(--badge-bg);
-      padding: 0.2rem 0.55rem;
-      border-radius: 4px;
-      text-align: right;
-    }
-
-    footer {
-      margin-top: 1.75rem;
-      font-size: 0.8rem;
-      color: var(--text-soft);
-      text-align: center;
-    }
-
-    @media (max-width: 560px) {
-      .card {
-        padding: 2rem 1.5rem;
-      }
-      h1 {
-        font-size: 1.85rem;
-      }
-      .tagline {
-        font-size: 1.05rem;
-      }
-      .message {
-        font-size: 0.98rem;
-      }
-      .timeline-item {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.25rem;
-      }
-      .timeline-status {
-        text-align: left;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="card">
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="index.html" class="brand-link">
+        <span class="brand-logo">L</span>
+        LeSoCo
+        <span class="brand-version">v1.4</span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html" class="active">Overview</a>
+        <a href="studio.html">Studio Workspace</a>
+        <a href="recording.html">Recording &amp; Jog-Shuttle</a>
+        <a href="analytics.html">Motion Analytics</a>
+        <a href="annotations.html">Annotation Toolbox</a>
+        <a href="timeline.html">Timeline &amp; IMU</a>
+        <a href="upcoming.html" class="nav-upcoming">Upcoming Feature</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-container" style="max-width: 760px; padding-top: 4rem;">
     <div class="badge-row">
       <span class="badge">
         <span class="indicator-dot"></span>
@@ -222,37 +38,58 @@
       </span>
     </div>
 
-    <h1>
+    <h1 class="page-title" style="font-size: 3rem; margin-bottom: 0.5rem;">
       LeSoCo
-      <span class="version">v1.4</span>
+      <span style="font-size: 1.15rem; font-weight: 500; color: var(--text-soft); font-family: var(--font-mono); vertical-align: middle;">v1.4</span>
     </h1>
 
-    <div class="tagline">LeSoCo's biggest update yet</div>
+    <div class="page-tagline" style="font-size: 1.35rem; color: var(--text-main); margin-bottom: 1.25rem;">
+      LeSoCo's biggest update yet
+    </div>
 
-    <p class="message">
+    <p class="page-lead" style="font-size: 1.15rem; line-height: 1.7; color: var(--text-muted); margin-bottom: 2rem;">
       Work in Progress. Come back in a few months to see <strong>LeSoCo version 1.4</strong>.
     </p>
 
-    <div class="divider"></div>
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; box-shadow: var(--card-shadow); margin-bottom: 2.5rem;">
+      <h2 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.65rem; color: var(--text-main);">
+        About LeSoCo
+      </h2>
+      <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.65; margin-bottom: 1.5rem;">
+        LeSoCo is a specialized 3D kinematic motion capture, posture comparison, and biomechanical feedback platform. Built for athletic coaching, physical therapy, and ergonomic assessment, LeSoCo pairs with Sony Mocopi and multi-IMU sensor rigs to deliver real-time angle analytics and side-by-side motion review.
+      </p>
 
-    <div class="timeline">
-      <div class="timeline-item">
-        <span class="timeline-label">Current Status</span>
-        <span class="timeline-status">Active Development</span>
-      </div>
-      <div class="timeline-item">
-        <span class="timeline-label">Target Arrival</span>
-        <span class="timeline-status">Coming in end November</span>
-      </div>
-      <div class="timeline-item">
-        <span class="timeline-label">Milestone</span>
-        <span class="timeline-status">LeSoCo's biggest update yet</span>
+      <div style="border-top: 1px solid var(--border); padding-top: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
+        <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-soft);">
+          Explore Version 1.4 Features:
+        </span>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem;">
+          <li><a href="studio.html" style="color: var(--accent-link); text-decoration: none; font-weight: 500;">&rarr; <strong>Studio Workspace</strong> — 4K UHD editor, Media Pool &amp; native .LSC kinematics trimmer</a></li>
+          <li><a href="recording.html" style="color: var(--accent-link); text-decoration: none; font-weight: 500;">&rarr; <strong>Recording &amp; Jog-Shuttle</strong> — Coach vs. Trainee capture with tactile JVC variable speed wheel</a></li>
+          <li><a href="analytics.html" style="color: var(--accent-link); text-decoration: none; font-weight: 500;">&rarr; <strong>Motion Analytics</strong> — Real-time joint degree calculations and automated posture feedback</a></li>
+          <li><a href="annotations.html" style="color: var(--accent-link); text-decoration: none; font-weight: 500;">&rarr; <strong>Annotation Toolbox</strong> — Keyframe snapshots, suffix tagging &amp; coach notes</a></li>
+          <li><a href="timeline.html" style="color: var(--accent-link); text-decoration: none; font-weight: 500;">&rarr; <strong>Timeline &amp; IMU</strong> — Frame-by-frame scrubber, pose tags &amp; Raw IMU sensor diagnostics</a></li>
+          <li><a href="upcoming.html" style="color: var(--indicator); text-decoration: none; font-weight: 600;">&rarr; <strong>Upcoming Feature</strong> — Coach &amp; Trainee Dual Motion Split-Screen Analysis</a></li>
+        </ul>
       </div>
     </div>
   </main>
 
-  <footer>
-    &copy; <span id="year"></span> LeSoCo
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div>
+        &copy; <span id="year"></span> LeSoCo Platform. All rights reserved.
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Overview</a>
+        <a href="studio.html">Studio</a>
+        <a href="recording.html">Recording</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="annotations.html">Annotations</a>
+        <a href="timeline.html">Timeline</a>
+        <a href="upcoming.html">Upcoming</a>
+      </div>
+    </div>
   </footer>
 
   <script>

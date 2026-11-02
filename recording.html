@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recording Dashboard &amp; Jog-Shuttle — LeSoCo v1.4</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23262626%22/><text x=%2250%22 y=%2266%22 font-family=%22-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif%22 font-weight=%22700%22 font-size=%2252%22 fill=%22%23fafafa%22 text-anchor=%22middle%22>L</text></svg>">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="index.html" class="brand-link">
+        <span class="brand-logo">L</span>
+        LeSoCo
+        <span class="brand-version">v1.4</span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html">Overview</a>
+        <a href="studio.html">Studio Workspace</a>
+        <a href="recording.html" class="active">Recording &amp; Jog-Shuttle</a>
+        <a href="analytics.html">Motion Analytics</a>
+        <a href="annotations.html">Annotation Toolbox</a>
+        <a href="timeline.html">Timeline &amp; IMU</a>
+        <a href="upcoming.html" class="nav-upcoming">Upcoming Feature</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <div class="badge-row">
+      <span class="badge">
+        <span class="indicator-dot"></span>
+        Feature Showcase
+      </span>
+      <span class="badge badge-highlight">
+        LeSoCo v1.4 Release
+      </span>
+    </div>
+
+    <h1 class="page-title">Recording Dashboard &amp; JVC Jog-Shuttle</h1>
+    <div class="page-tagline">Dual-track session capture with broadcast-grade variable speed scrubbing</div>
+    <p class="page-lead">
+      The Recording Dashboard combines multi-role motion recording with a virtual JVC Jog-Shuttle dial, delivering precise scrubbing from -5x reverse to 5x fast forward.
+    </p>
+
+    <div class="showcase-frame">
+      <div class="showcase-header">
+        <span>MODULE: RECORDING DASHBOARD &amp; JVC SHUTTLE</span>
+        <span>MODES: COACH &bull; TRAINEE</span>
+      </div>
+      <div class="showcase-body">
+        <img src="images/recording-dashboard.png" alt="Recording Dashboard with JVC Jog-Shuttle" />
+      </div>
+      <div class="showcase-caption">
+        <strong>Figure 2:</strong> Dual-actor recording controls (left) paired with the JVC variable-rate Jog-Shuttle dial (right) providing ultra-fine slow-motion and high-speed motion scrubbing.
+      </div>
+    </div>
+
+    <div class="feature-detail-layout">
+      <div class="feature-main-content">
+        <section class="feature-section">
+          <h2>1. Coach vs. Trainee Multi-Track Capture</h2>
+          <p>
+            Designed specifically for sports coaching, martial arts, physical therapy, and ergonomic training, LeSoCo separates motion streams into distinct roles:
+          </p>
+          <ul>
+            <li><strong>Coach Track:</strong> Captures the benchmark performance against which all subsequent attempts are calibrated.</li>
+            <li><strong>Trainee Track:</strong> Records live trainee kinematic data, ready for immediate side-by-side or overlay comparison.</li>
+            <li><strong>Quick Toggles:</strong> Switch between recording targets with single-click activation states.</li>
+          </ul>
+        </section>
+
+        <section class="feature-section">
+          <h2>2. Virtual JVC Jog-Shuttle Control Wheel</h2>
+          <p>
+            Standard video players make micro-adjustments clumsy. The integrated JVC Jog-Shuttle dial brings tactile broadcast editing ergonomics directly to 3D motion data:
+          </p>
+          <ul>
+            <li><strong>Continuous Rewind Arc:</strong> Smooth backward scrubbing through -0.1x, -0.2x, -0.5x, -1x, -2x, down to -5x high-speed reverse.</li>
+            <li><strong>Zero-Latency Center Pause:</strong> Center lock position for instantaneous freeze-frame analysis.</li>
+            <li><strong>Continuous Forward Arc:</strong> High-precision micro slow-motion at 0.1x and 0.2x up to full 5x fast forward.</li>
+            <li><strong>Instant Visual Indicator:</strong> Center directional needle reflects current rotational momentum and scrubbing speed.</li>
+          </ul>
+        </section>
+
+        <section class="feature-section">
+          <h2>3. Benchmark Management &amp; Pose Tagging</h2>
+          <p>
+            Keep your library organized and capture defining moments during live capture:
+          </p>
+          <ul>
+            <li><strong>[+ Tag Pose]:</strong> Instant key-pose snapshot button to mark critical apex positions during recording.</li>
+            <li><strong>Preset Benchmarks:</strong> Dropdown access to saved motion templates (e.g. <code>Coach_Benchmark</code>).</li>
+            <li><strong>Save &amp; Load Actions:</strong> Dedicated blue &amp; gold action triggers for fast session file writes.</li>
+          </ul>
+        </section>
+      </div>
+
+      <aside class="specs-panel">
+        <h3 class="specs-title">Transport Specifications</h3>
+        <div class="specs-list">
+          <div class="spec-row">
+            <span class="spec-label">Jog Dial Range</span>
+            <span class="spec-value mono">-5.0x to +5.0x Continuous</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Slow-Motion Granularity</span>
+            <span class="spec-value mono">0.1x, 0.2x, 0.5x increments</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Role System</span>
+            <span class="spec-value">Dual-Track (Coach / Trainee)</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Keybinding: Tag Pose</span>
+            <span class="spec-value mono">[+ Tag Pose]</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Storage Format</span>
+            <span class="spec-value mono">Native .LSC Session</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="pagination">
+      <a href="studio.html" class="pagination-btn">
+        <span class="direction">&larr; Previous</span>
+        <span class="target-title">Studio Workspace</span>
+      </a>
+      <a href="analytics.html" class="pagination-btn" style="text-align: right;">
+        <span class="direction">Next &rarr;</span>
+        <span class="target-title">Motion Analytics</span>
+      </a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div>
+        &copy; <span id="year"></span> LeSoCo Platform. All rights reserved.
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Overview</a>
+        <a href="studio.html">Studio</a>
+        <a href="recording.html">Recording</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="annotations.html">Annotations</a>
+        <a href="timeline.html">Timeline</a>
+        <a href="upcoming.html">Upcoming</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
