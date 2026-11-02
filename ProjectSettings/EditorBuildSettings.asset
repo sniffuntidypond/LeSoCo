@@ -17,4 +17,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/VideoEditor.unity
     guid: 3912ff7f424145d5a46a801cd14827f0
+  - enabled: 1
+    path: Assets/Scenes/CoachTraineeSplitScreen.unity
+    guid: 94cad0a9db4b75845acd1d98f89f5858
   m_configObjects: {}
