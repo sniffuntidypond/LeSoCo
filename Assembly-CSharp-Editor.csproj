@@ -1,4 +1,4 @@
-﻿<Project ToolsVersion="Current">
+<Project ToolsVersion="Current">
   <!-- Generated file, do not modify, your changes will be overwritten (use AssetPostprocessor.OnGeneratedCSProject) -->
   <PropertyGroup>
     <BaseIntermediateOutputPath>Temp\obj\$(Configuration)\$(MSBuildProjectName)</BaseIntermediateOutputPath>
@@ -68,6 +68,7 @@
     <Compile Include="Assets\Scripts\Editor\TutorialOverlayBuilder.cs" />
     <Compile Include="Assets\TutorialInfo\Scripts\Editor\ReadmeEditor.cs" />
     <Compile Include="Assets\Scripts\Editor\CoachDataCleaner.cs" />
+    <Compile Include="Assets\Scripts\Editor\CoachTraineeSplitScreenBuilder.cs" />
     <Compile Include="Assets\Scripts\Editor\AnnotationToolboxBuilder.cs" />
     <Compile Include="Assets\Scripts\Editor\VideoEditorSceneBuilder.cs" />
     <Compile Include="Assets\Reallusion\CCiC Unity Tools\Editor\CameraProxyEditor.cs" />
@@ -1277,3 +1278,4 @@
     <ProjectCapability Remove="ReferenceManagerAssemblies" />
   </ItemGroup>
 </Project>
+
