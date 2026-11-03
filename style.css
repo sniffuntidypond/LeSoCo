@@ -1,44 +1,25 @@
-:root {
-  --bg: #f7f6f3;
-  --surface: #ffffff;
-  --surface-subtle: #fbfbfa;
-  --border: #e5e4de;
-  --border-strong: #d3d2cb;
-  --text-main: #1f2022;
-  --text-muted: #5e6066;
-  --text-soft: #8a8d94;
-  --badge-bg: #eeebe3;
-  --badge-text: #48494d;
-  --badge-highlight-bg: #fef3c7;
-  --badge-highlight-text: #92400e;
-  --indicator: #b45309;
-  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 8px 24px -4px rgba(0, 0, 0, 0.04);
-  --accent-color: #1f2022;
-  --accent-link: #2563eb;
-  --accent-link-hover: #1d4ed8;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-}
+/* ==========================================================================
+   Apple-Inspired Design System for LeSoCo
+   Reference: Apple Product Launch Pages (MacBook Pro / PROLED XDR Display)
+   ========================================================================== */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #151617;
-    --surface: #1e1f21;
-    --surface-subtle: #242628;
-    --border: #2c2e30;
-    --border-strong: #383a3d;
-    --text-main: #f0f0f2;
-    --text-muted: #a0a2a8;
-    --text-soft: #67696f;
-    --badge-bg: #282a2d;
-    --badge-text: #c0c2c8;
-    --badge-highlight-bg: #3d2f14;
-    --badge-highlight-text: #fbbf24;
-    --indicator: #f59e0b;
-    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 12px 30px -8px rgba(0, 0, 0, 0.45);
-    --accent-color: #f0f0f2;
-    --accent-link: #60a5fa;
-    --accent-link-hover: #93c5fd;
-  }
+:root {
+  --apple-black: #000000;
+  --apple-dark-bg: #050505;
+  --apple-card-bg: #161617;
+  --apple-card-hover: #1c1c1e;
+  --apple-surface: #101012;
+  --apple-border: rgba(255, 255, 255, 0.12);
+  --apple-border-subtle: rgba(255, 255, 255, 0.08);
+  --apple-text-primary: #f5f5f7;
+  --apple-text-secondary: #86868b;
+  --apple-text-tertiary: #6e6e73;
+  --apple-blue: #0071e3;
+  --apple-blue-hover: #0077ed;
+  --apple-blue-link: #2997ff;
+  --apple-amber: #f5a623;
+  --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: SFMono-Regular, "SF Mono", Menlo, Consolas, Monaco, monospace;
 }
 
 * {
@@ -47,524 +28,561 @@
   padding: 0;
 }
 
+html {
+  background-color: var(--apple-black);
+  color: var(--apple-text-primary);
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
 body {
+  background-color: var(--apple-black);
+  color: var(--apple-text-primary);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  color: var(--text-main);
-  -webkit-font-smoothing: antialiased;
-  line-height: 1.6;
+  line-height: 1.47;
+  overflow-x: hidden;
 }
 
-/* Header & Navigation */
-header.site-header {
+/* ==========================================================================
+   Apple Sticky Sub-Navigation Bar
+   ========================================================================== */
+header.apple-nav {
   position: sticky;
   top: 0;
-  z-index: 100;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(8px);
+  z-index: 999;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--apple-border-subtle);
+  height: 52px;
 }
 
-.nav-container {
-  max-width: 1120px;
+.apple-nav-inner {
+  max-width: 1140px;
+  height: 100%;
   margin: 0 auto;
-  padding: 0.85rem 1.5rem;
+  padding: 0 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
 }
 
-.brand-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  text-decoration: none;
-  color: var(--text-main);
-  font-weight: 700;
-  font-size: 1.25rem;
-  letter-spacing: -0.02em;
-}
-
-.brand-logo {
-  width: 32px;
-  height: 32px;
-  background: #262626;
-  color: #fafafa;
-  border-radius: 8px;
+.apple-nav-brand {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 1rem;
-}
-
-.brand-version {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--text-soft);
-  background: var(--badge-bg);
-  padding: 0.15rem 0.45rem;
-  border-radius: 4px;
-}
-
-nav.main-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-nav.main-nav a {
+  flex-direction: column;
   text-decoration: none;
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  padding: 0.4rem 0.75rem;
-  border-radius: 6px;
-  transition: all 0.15s ease;
 }
 
-nav.main-nav a:hover {
-  color: var(--text-main);
-  background-color: var(--badge-bg);
-}
-
-nav.main-nav a.active {
-  color: var(--text-main);
+.apple-nav-brand .title {
+  font-size: 1.15rem;
   font-weight: 600;
-  background-color: var(--badge-bg);
+  color: var(--apple-text-primary);
+  letter-spacing: -0.015em;
+  line-height: 1.1;
 }
 
-nav.main-nav a.nav-upcoming {
-  color: var(--indicator);
+.apple-nav-brand .subtitle {
+  font-size: 0.68rem;
+  color: var(--apple-text-secondary);
+  font-weight: 400;
+  letter-spacing: 0.02em;
 }
 
-nav.main-nav a.nav-upcoming::after {
-  content: "★";
-  font-size: 0.7rem;
-  margin-left: 0.35rem;
-  vertical-align: 1px;
+.apple-nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
 }
 
-/* Page Wrapper */
-.page-container {
-  max-width: 1120px;
+.apple-nav-menu a {
+  color: var(--apple-text-secondary);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  transition: color 0.15s ease;
+  white-space: nowrap;
+}
+
+.apple-nav-menu a:hover {
+  color: var(--apple-text-primary);
+}
+
+.apple-nav-menu a.active {
+  color: var(--apple-text-primary);
+  font-weight: 500;
+}
+
+.apple-pill-btn {
+  display: inline-block;
+  background-color: var(--apple-blue);
+  color: #ffffff !important;
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  padding: 0.3rem 0.85rem;
+  border-radius: 980px;
+  text-decoration: none;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.apple-pill-btn:hover {
+  background-color: var(--apple-blue-hover);
+}
+
+/* ==========================================================================
+   Page Wrappers & Typography
+   ========================================================================== */
+.apple-container {
+  max-width: 1140px;
   width: 100%;
   margin: 0 auto;
-  padding: 2.5rem 1.5rem 4rem;
-  flex: 1;
+  padding: 0 1.5rem;
 }
 
-/* Badges & Chips */
-.badge-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1.25rem;
+/* Hero Section (Matches Screenshot 1) */
+.apple-hero {
+  padding: 5rem 0 3.5rem;
+  text-align: center;
 }
 
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--badge-text);
-  background-color: var(--badge-bg);
-  padding: 0.28rem 0.65rem;
-  border-radius: 6px;
+.apple-eyebrow {
+  font-size: 1.05rem;
+  font-weight: 600;
   letter-spacing: 0.01em;
-}
-
-.badge-highlight {
-  background-color: var(--badge-highlight-bg);
-  color: var(--badge-highlight-text);
-  font-weight: 600;
-}
-
-.indicator-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--indicator);
-  display: inline-block;
-}
-
-/* Headings */
-h1.page-title {
-  font-size: 2.5rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--text-main);
-  line-height: 1.15;
-  margin-bottom: 0.6rem;
-}
-
-.page-tagline {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--text-main);
+  color: var(--apple-text-primary);
   margin-bottom: 0.85rem;
 }
 
-.page-lead {
-  font-size: 1.12rem;
-  color: var(--text-muted);
+.apple-hero-headline {
+  font-size: clamp(2.5rem, 6.2vw, 4.8rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+  color: var(--apple-text-primary);
+  margin-bottom: 1.5rem;
+}
+
+.apple-hero-description {
   max-width: 780px;
-  margin-bottom: 2rem;
-  line-height: 1.65;
+  margin: 0 auto 1.75rem;
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--apple-text-secondary);
+  font-weight: 400;
 }
 
-/* Hero card / announcement banner */
-.announcement-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 2.25rem;
-  box-shadow: var(--card-shadow);
-  margin-bottom: 3rem;
+.apple-hero-description strong {
+  color: var(--apple-text-primary);
+  font-weight: 500;
 }
 
-/* Image Showcase */
-.showcase-frame {
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+.apple-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--apple-blue-link);
+  font-size: 1.05rem;
+  text-decoration: none;
+  font-weight: 400;
+  transition: opacity 0.15s ease;
+}
+
+.apple-link:hover {
+  opacity: 0.85;
+  text-decoration: underline;
+}
+
+/* Big Framed Display (Matches Screenshot 1 device container) */
+.apple-screen-frame {
+  margin: 3.5rem auto 5rem;
+  max-width: 1040px;
+  background: #000000;
+  border-radius: 28px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.95), 0 0 1px 1px rgba(255, 255, 255, 0.1);
   overflow: hidden;
-  margin: 2rem 0;
-  box-shadow: var(--card-shadow);
 }
 
-.showcase-header {
-  padding: 0.65rem 1rem;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.78rem;
-  color: var(--text-soft);
-  font-family: var(--font-mono);
-  background: var(--surface);
-}
-
-.showcase-body {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #0d1117;
-  padding: 1rem;
-}
-
-.showcase-body img {
-  max-width: 100%;
-  height: auto;
-  border-radius: 6px;
+.apple-screen-inner {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000;
   display: block;
 }
 
-.showcase-caption {
-  padding: 0.85rem 1.25rem;
-  font-size: 0.88rem;
-  color: var(--text-muted);
-  background: var(--surface);
-  border-top: 1px solid var(--border);
+.apple-screen-inner img {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
-/* Grid & Cards */
-.features-grid {
+/* ==========================================================================
+   Two-Card Carousel / Grid (Matches Screenshot 2)
+   ========================================================================== */
+.apple-cards-section {
+  padding: 2rem 0 5rem;
+}
+
+.apple-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: 1.5rem;
-  margin-top: 2rem;
+  margin-bottom: 1.5rem;
 }
 
-.feature-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+.apple-card {
+  background: var(--apple-card-bg);
+  border-radius: 24px;
   overflow: hidden;
-  box-shadow: var(--card-shadow);
   display: flex;
   flex-direction: column;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.25s ease, background-color 0.25s ease;
   text-decoration: none;
   color: inherit;
+  border: 1px solid var(--apple-border-subtle);
 }
 
-.feature-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-strong);
+.apple-card:hover {
+  background: var(--apple-card-hover);
+  transform: scale(1.008);
 }
 
-.feature-card-img {
+.apple-card-media {
   width: 100%;
-  height: 200px;
-  background: #0f1217;
+  aspect-ratio: 16 / 10;
+  background: #080808;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-bottom: 1px solid var(--border);
 }
 
-.feature-card-img img {
+.apple-card-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
-  transition: transform 0.3s ease;
 }
 
-.feature-card:hover .feature-card-img img {
-  transform: scale(1.02);
-}
-
-.feature-card-content {
-  padding: 1.5rem;
+.apple-card-content {
+  padding: 2rem 2.25rem 2.5rem;
   flex: 1;
+}
+
+.apple-card-text {
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--apple-text-secondary);
+}
+
+.apple-card-text strong {
+  color: var(--apple-text-primary);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   "Strength in Numbers" Section (Matches Screenshot 3)
+   ========================================================================== */
+.apple-stats-section {
+  padding: 6rem 0 7rem;
+  text-align: center;
+  position: relative;
+  background: radial-gradient(circle at center, #101012 0%, #000000 70%);
+  border-top: 1px solid var(--apple-border-subtle);
+  border-bottom: 1px solid var(--apple-border-subtle);
+}
+
+.apple-stats-headline {
+  font-size: clamp(2.25rem, 5vw, 3.8rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--apple-text-primary);
+  margin-bottom: 4.5rem;
+}
+
+.apple-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  row-gap: 4.5rem;
+  column-gap: 2.5rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.apple-stat-item {
   display: flex;
   flex-direction: column;
+  align-items: center;
 }
 
-.feature-card-title {
-  font-size: 1.15rem;
+.apple-stat-prefix {
+  font-size: 0.95rem;
+  color: var(--apple-text-secondary);
+  margin-bottom: 0.35rem;
+  font-weight: 400;
+}
+
+.apple-stat-number {
+  font-size: clamp(2.4rem, 4.2vw, 3.8rem);
   font-weight: 700;
-  color: var(--text-main);
+  letter-spacing: -0.025em;
+  color: var(--apple-text-primary);
+  line-height: 1.05;
   margin-bottom: 0.5rem;
 }
 
-.feature-card-desc {
+.apple-stat-label {
   font-size: 0.92rem;
-  color: var(--text-muted);
-  line-height: 1.55;
-  margin-bottom: 1.25rem;
-  flex: 1;
+  color: var(--apple-text-secondary);
+  max-width: 200px;
 }
 
-.feature-card-link {
-  font-size: 0.85rem;
+/* ==========================================================================
+   Feature Detail Pages (Studio, Recording, Analytics, etc.)
+   ========================================================================== */
+.apple-feature-hero {
+  padding: 4.5rem 0 2rem;
+  text-align: center;
+}
+
+.apple-badge-pill {
+  display: inline-block;
+  font-size: 0.78rem;
   font-weight: 600;
-  color: var(--accent-link);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-/* Feature Deep-Dive Layout */
-.feature-detail-layout {
-  display: grid;
-  grid-template-columns: 1fr 340px;
-  gap: 2.5rem;
-  align-items: start;
-  margin-top: 2rem;
-}
-
-.feature-main-content {
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-}
-
-.feature-section {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 2rem;
-  box-shadow: var(--card-shadow);
-}
-
-.feature-section h2 {
-  font-size: 1.35rem;
-  font-weight: 700;
-  margin-bottom: 0.85rem;
-  color: var(--text-main);
-}
-
-.feature-section p {
-  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--apple-amber);
   margin-bottom: 1rem;
 }
 
-.feature-section ul {
-  padding-left: 1.4rem;
-  color: var(--text-muted);
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+.apple-specs-table {
+  background: var(--apple-card-bg);
+  border-radius: 20px;
+  border: 1px solid var(--apple-border-subtle);
+  padding: 2.25rem;
+  margin: 3.5rem 0;
 }
 
-.feature-section li strong {
-  color: var(--text-main);
-}
-
-/* Sidebar / Specs Panel */
-.specs-panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.75rem;
-  box-shadow: var(--card-shadow);
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  position: sticky;
-  top: 5rem;
-}
-
-.specs-title {
-  font-size: 0.95rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-soft);
-}
-
-.specs-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.spec-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 0.65rem;
-}
-
-.spec-row:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.spec-label {
-  font-size: 0.8rem;
-  color: var(--text-soft);
-}
-
-.spec-value {
-  font-size: 0.9rem;
+.apple-specs-title {
+  font-size: 1.25rem;
   font-weight: 600;
-  color: var(--text-main);
+  margin-bottom: 1.5rem;
+  color: var(--apple-text-primary);
 }
 
-.spec-value.mono {
+.apple-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.75rem;
+}
+
+.apple-spec-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.apple-spec-key {
+  font-size: 0.8rem;
+  color: var(--apple-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.apple-spec-val {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--apple-text-primary);
+}
+
+.apple-spec-val.mono {
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: 0.95rem;
+}
+
+/* Deep-dive Content Rows */
+.apple-content-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.5rem;
+  align-items: center;
+  padding: 4rem 0;
+  border-top: 1px solid var(--apple-border-subtle);
+}
+
+.apple-content-row.reversed {
+  direction: rtl;
+}
+.apple-content-row.reversed > * {
+  direction: ltr;
+}
+
+.apple-content-text h3 {
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--apple-text-primary);
+  margin-bottom: 1rem;
+}
+
+.apple-content-text p {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--apple-text-secondary);
+  margin-bottom: 1.25rem;
+}
+
+.apple-content-text ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.apple-content-text li {
+  font-size: 0.95rem;
+  color: var(--apple-text-secondary);
+  position: relative;
+  padding-left: 1.25rem;
+}
+
+.apple-content-text li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: var(--apple-blue-link);
+}
+
+.apple-content-text li strong {
+  color: var(--apple-text-primary);
+}
+
+.apple-content-media {
+  background: var(--apple-card-bg);
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--apple-border-subtle);
+  padding: 8px;
+}
+
+.apple-content-media img {
+  width: 100%;
+  border-radius: 14px;
+  display: block;
 }
 
 /* Page Navigation / Pagination */
-.pagination {
+.apple-pagination {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-  margin-top: 3rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border);
+  padding: 3rem 0 5rem;
+  border-top: 1px solid var(--apple-border-subtle);
 }
 
-.pagination-btn {
+.apple-nav-btn {
   text-decoration: none;
   display: inline-flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.85rem 1.25rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  transition: all 0.15s ease;
-  max-width: 48%;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--apple-blue-link);
+  font-size: 1rem;
+  font-weight: 500;
+  transition: opacity 0.15s ease;
 }
 
-.pagination-btn:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-1px);
+.apple-nav-btn:hover {
+  opacity: 0.8;
+  text-decoration: underline;
 }
 
-.pagination-btn .direction {
+/* ==========================================================================
+   Apple Minimalist Footer
+   ========================================================================== */
+footer.apple-footer {
+  background: var(--apple-dark-bg);
+  border-top: 1px solid var(--apple-border-subtle);
+  padding: 2.5rem 0 3.5rem;
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-soft);
-}
-
-.pagination-btn .target-title {
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--text-main);
-}
-
-/* Footer */
-footer.site-footer {
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  padding: 2.5rem 1.5rem;
+  color: var(--apple-text-secondary);
+  line-height: 1.5;
   margin-top: auto;
 }
 
-.footer-container {
-  max-width: 1120px;
-  margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  font-size: 0.85rem;
-  color: var(--text-muted);
+.apple-footer-note {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--apple-border-subtle);
+  margin-bottom: 1.25rem;
 }
 
-.footer-links {
+.apple-footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.apple-footer-links {
   display: flex;
   gap: 1.25rem;
   flex-wrap: wrap;
 }
 
-.footer-links a {
-  color: var(--text-muted);
+.apple-footer-links a {
+  color: var(--apple-text-secondary);
   text-decoration: none;
 }
 
-.footer-links a:hover {
-  color: var(--text-main);
+.apple-footer-links a:hover {
+  color: var(--apple-text-primary);
+  text-decoration: underline;
 }
 
-/* Responsive adjustments */
-@media (max-width: 860px) {
-  .feature-detail-layout {
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 900px) {
+  .apple-cards-grid {
     grid-template-columns: 1fr;
   }
-  .specs-panel {
-    position: static;
+  .apple-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 3.5rem;
   }
-  h1.page-title {
-    font-size: 2rem;
+  .apple-content-row, .apple-content-row.reversed {
+    grid-template-columns: 1fr;
+    gap: 2rem;
   }
 }
 
-@media (max-width: 640px) {
-  .nav-container {
+@media (max-width: 720px) {
+  header.apple-nav {
+    height: auto;
+    padding: 0.75rem 0;
+  }
+  .apple-nav-inner {
     flex-direction: column;
     align-items: flex-start;
+    gap: 0.75rem;
   }
-  nav.main-nav {
+  .apple-nav-menu {
     width: 100%;
     overflow-x: auto;
-    padding-bottom: 0.25rem;
+    padding-bottom: 0.35rem;
+    gap: 1rem;
   }
-  .pagination {
-    flex-direction: column;
+  .apple-stats-grid {
+    grid-template-columns: 1fr;
+    row-gap: 2.5rem;
   }
-  .pagination-btn {
-    max-width: 100%;
-    width: 100%;
+  .apple-hero {
+    padding: 3.5rem 0 2rem;
   }
 }

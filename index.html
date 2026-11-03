@@ -3,91 +3,173 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LeSoCo — Version 1.4</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23262626%22/><text x=%2250%22 y=%2266%22 font-family=%22-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif%22 font-weight=%22700%22 font-size=%2252%22 fill=%22%23fafafa%22 text-anchor=%22middle%22>L</text></svg>">
+  <title>LeSoCo v1.4 — LeSoCo's Biggest Update Yet</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23000000%22/><text x=%2250%22 y=%2266%22 font-family=%22-apple-system,BlinkMacSystemFont,SF Pro Display,sans-serif%22 font-weight=%22700%22 font-size=%2252%22 fill=%22%23ffffff%22 text-anchor=%22middle%22>L</text></svg>">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="site-header">
-    <div class="nav-container">
-      <a href="index.html" class="brand-link">
-        <span class="brand-logo">L</span>
-        LeSoCo
-        <span class="brand-version">v1.4</span>
+  <!-- Apple Sticky Sub-Navigation -->
+  <header class="apple-nav">
+    <div class="apple-nav-inner">
+      <a href="index.html" class="apple-nav-brand">
+        <span class="title">LeSoCo</span>
+        <span class="subtitle">Version 1.4</span>
       </a>
-      <nav class="main-nav">
+      <nav class="apple-nav-menu">
         <a href="index.html" class="active">Overview</a>
-        <a href="studio.html">Studio Workspace</a>
-        <a href="recording.html">Recording &amp; Jog-Shuttle</a>
-        <a href="analytics.html">Motion Analytics</a>
-        <a href="annotations.html">Annotation Toolbox</a>
-        <a href="timeline.html">Timeline &amp; IMU</a>
-        <a href="upcoming.html" class="nav-upcoming">Upcoming Feature</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="page-container" style="max-width: 760px; padding-top: 4rem;">
-    <div class="badge-row">
-      <span class="badge">
-        <span class="indicator-dot"></span>
-        Work in progress
-      </span>
-      <span class="badge badge-highlight">
-        Coming in end November
-      </span>
-    </div>
-
-    <h1 class="page-title" style="font-size: 3rem; margin-bottom: 0.5rem;">
-      LeSoCo
-      <span style="font-size: 1.15rem; font-weight: 500; color: var(--text-soft); font-family: var(--font-mono); vertical-align: middle;">v1.4</span>
-    </h1>
-
-    <div class="page-tagline" style="font-size: 1.35rem; color: var(--text-main); margin-bottom: 1.25rem;">
-      LeSoCo's biggest update yet
-    </div>
-
-    <p class="page-lead" style="font-size: 1.15rem; line-height: 1.7; color: var(--text-muted); margin-bottom: 2rem;">
-      Work in Progress. Come back in a few months to see <strong>LeSoCo version 1.4</strong>.
-    </p>
-
-    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; box-shadow: var(--card-shadow); margin-bottom: 2.5rem;">
-      <h2 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.65rem; color: var(--text-main);">
-        About LeSoCo
-      </h2>
-      <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.65; margin-bottom: 1.5rem;">
-        LeSoCo is a specialized 3D kinematic motion capture, posture comparison, and biomechanical feedback platform. Built for athletic coaching, physical therapy, and ergonomic assessment, LeSoCo pairs with Sony Mocopi and multi-IMU sensor rigs to deliver real-time angle analytics and side-by-side motion review.
-      </p>
-
-      <div style="border-top: 1px solid var(--border); padding-top: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
-        <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-soft);">
-          Explore Version 1.4 Features:
-        </span>
-        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem;">
-          <li><a href="studio.html" style="color: var(--accent-link); text-decoration: none; font-weight: 500;">&rarr; <strong>Studio Workspace</strong> — 4K UHD editor, Media Pool &amp; native .LSC kinematics trimmer</a></li>
-          <li><a href="recording.html" style="color: var(--accent-link); text-decoration: none; font-weight: 500;">&rarr; <strong>Recording &amp; Jog-Shuttle</strong> — Coach vs. Trainee capture with tactile JVC variable speed wheel</a></li>
-          <li><a href="analytics.html" style="color: var(--accent-link); text-decoration: none; font-weight: 500;">&rarr; <strong>Motion Analytics</strong> — Real-time joint degree calculations and automated posture feedback</a></li>
-          <li><a href="annotations.html" style="color: var(--accent-link); text-decoration: none; font-weight: 500;">&rarr; <strong>Annotation Toolbox</strong> — Keyframe snapshots, suffix tagging &amp; coach notes</a></li>
-          <li><a href="timeline.html" style="color: var(--accent-link); text-decoration: none; font-weight: 500;">&rarr; <strong>Timeline &amp; IMU</strong> — Frame-by-frame scrubber, pose tags &amp; Raw IMU sensor diagnostics</a></li>
-          <li><a href="upcoming.html" style="color: var(--indicator); text-decoration: none; font-weight: 600;">&rarr; <strong>Upcoming Feature</strong> — Coach &amp; Trainee Dual Motion Split-Screen Analysis</a></li>
-        </ul>
-      </div>
-    </div>
-  </main>
-
-  <footer class="site-footer">
-    <div class="footer-container">
-      <div>
-        &copy; <span id="year"></span> LeSoCo Platform. All rights reserved.
-      </div>
-      <div class="footer-links">
-        <a href="index.html">Overview</a>
         <a href="studio.html">Studio</a>
         <a href="recording.html">Recording</a>
         <a href="analytics.html">Analytics</a>
         <a href="annotations.html">Annotations</a>
         <a href="timeline.html">Timeline</a>
         <a href="upcoming.html">Upcoming</a>
+        <a href="upcoming.html" class="apple-pill-btn">End Nov 2026</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Apple Hero (Matches Screenshot 1) -->
+    <section class="apple-hero">
+      <div class="apple-container">
+        <div class="apple-eyebrow">LESOCO KINEMATICS &bull; VERSION 1.4</div>
+        <h1 class="apple-hero-headline">LeSoCo's biggest update yet.</h1>
+        <p class="apple-hero-description">
+          Work in Progress. Come back in a few months to see <strong>LeSoCo version 1.4</strong>.
+          Engineered from the ground up for Sony Mocopi and multi-IMU sensor rigs, LeSoCo combines breakthrough 3D kinematics playback with real-time biomechanical analysis and tactile coaching controls.
+        </p>
+        <a href="studio.html" class="apple-link">
+          Explore the 4K Studio Workspace ↗
+        </a>
+
+        <!-- Large Framed Display -->
+        <div class="apple-screen-frame">
+          <div class="apple-screen-inner">
+            <img src="images/studio-workspace.png" alt="LeSoCo Studio 4K Workspace" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Apple Two-Card Feature Grid (Matches Screenshot 2) -->
+    <section class="apple-cards-section">
+      <div class="apple-container">
+        <div class="apple-cards-grid">
+          <!-- Card 1 -->
+          <a href="recording.html" class="apple-card">
+            <div class="apple-card-media">
+              <img src="images/recording-dashboard.png" alt="Recording Dashboard with JVC Shuttle" />
+            </div>
+            <div class="apple-card-content">
+              <p class="apple-card-text">
+                <strong>Tactile Jog-Shuttle.</strong> Experience broadcast-caliber scrubbing across dual Coach and Trainee streams from -5x rewind up to 5x fast-forward with zero latency.
+              </p>
+            </div>
+          </a>
+
+          <!-- Card 2 -->
+          <a href="analytics.html" class="apple-card">
+            <div class="apple-card-media">
+              <img src="images/motion-analytics.png" alt="Motion Analytics Panel" />
+            </div>
+            <div class="apple-card-content">
+              <p class="apple-card-text">
+                <strong>Biomechanical Analytics.</strong> Real-time angular comparison tracks shoulder alignment and arm elevation with sub-degree accuracy alongside automated posture evaluation.
+              </p>
+            </div>
+          </a>
+
+          <!-- Card 3 -->
+          <a href="annotations.html" class="apple-card">
+            <div class="apple-card-media">
+              <img src="images/annotation-toolbox.png" alt="Annotation Toolbox" />
+            </div>
+            <div class="apple-card-content">
+              <p class="apple-card-text">
+                <strong>Instant Annotation.</strong> Freeze keyframes with a single keystroke, append diagnostic suffixes, and save coach commentary directly to the motion stream.
+              </p>
+            </div>
+          </a>
+
+          <!-- Card 4 (Upcoming) -->
+          <a href="upcoming.html" class="apple-card">
+            <div class="apple-card-media">
+              <img src="images/dual-motion-analysis.png" alt="Dual Motion Split Screen Analysis" />
+            </div>
+            <div class="apple-card-content">
+              <p class="apple-card-text">
+                <strong>Upcoming: Split-Screen Review.</strong> Our upcoming 50/50 dual review mode pairs trainee motions against coach benchmarks with locked 3D camera orbiting and temporal offset calibration.
+              </p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Apple "Strength in Numbers" Section (Matches Screenshot 3) -->
+    <section class="apple-stats-section">
+      <div class="apple-container">
+        <h2 class="apple-stats-headline">Strength in numbers.</h2>
+        <div class="apple-stats-grid">
+          <div class="apple-stat-item">
+            <span class="apple-stat-prefix">Up to</span>
+            <span class="apple-stat-number">60 FPS</span>
+            <span class="apple-stat-label">real-time kinematic capture</span>
+          </div>
+
+          <div class="apple-stat-item">
+            <span class="apple-stat-prefix">Sub-degree</span>
+            <span class="apple-stat-number">0.1&deg;</span>
+            <span class="apple-stat-label">joint angular precision</span>
+          </div>
+
+          <div class="apple-stat-item">
+            <span class="apple-stat-prefix">Full-body</span>
+            <span class="apple-stat-number">12 IMUs</span>
+            <span class="apple-stat-label">sensor tracking support</span>
+          </div>
+
+          <div class="apple-stat-item">
+            <span class="apple-stat-prefix">Ultra HD</span>
+            <span class="apple-stat-number">4K UHD</span>
+            <span class="apple-stat-label">native 3D studio viewport</span>
+          </div>
+
+          <div class="apple-stat-item">
+            <span class="apple-stat-prefix">Precision scrubbing</span>
+            <span class="apple-stat-number">-5x to +5x</span>
+            <span class="apple-stat-label">JVC jog-shuttle control</span>
+          </div>
+
+          <div class="apple-stat-item">
+            <span class="apple-stat-prefix">Upcoming</span>
+            <span class="apple-stat-number">50 / 50</span>
+            <span class="apple-stat-label">dual split-screen analysis</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Apple Minimalist Footer -->
+  <footer class="apple-footer">
+    <div class="apple-container">
+      <div class="apple-footer-note">
+        * LeSoCo version 1.4 is currently in active development. Coming in end November. Specifications and features are subject to change prior to final release.
+      </div>
+      <div class="apple-footer-bottom">
+        <div>
+          Copyright &copy; <span id="year"></span> LeSoCo Inc. All rights reserved.
+        </div>
+        <div class="apple-footer-links">
+          <a href="index.html">Overview</a>
+          <a href="studio.html">Studio</a>
+          <a href="recording.html">Recording</a>
+          <a href="analytics.html">Analytics</a>
+          <a href="annotations.html">Annotations</a>
+          <a href="timeline.html">Timeline</a>
+          <a href="upcoming.html">Upcoming</a>
+        </div>
       </div>
     </div>
   </footer>
