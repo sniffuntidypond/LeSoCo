@@ -33,52 +33,74 @@
         <span class="apple-badge-pill">Sneak Peek &bull; Next-Generation Review</span>
         <h1 class="apple-hero-headline">Side by side. Beyond compare.</h1>
         <p class="apple-hero-description">
-          A sneak peek at our upcoming flagship feature: a 50/50 split-screen environment that matches live trainee motion against coach benchmarks with synced camera orbiting and temporal offset calibration.
+          A sneak peek at our upcoming flagship feature: a 50/50 split-screen environment that matches live trainee motion against coach benchmarks with synchronized 3D camera orbiting and temporal offset calibration.
         </p>
 
         <div class="apple-screen-frame">
           <div class="apple-screen-inner">
-            <img src="images/dual-motion-analysis.png" alt="Coach and Trainee Dual Motion Split Screen" />
+            <img src="images/dual-motion-analysis.png" alt="Coach and Trainee Dual Motion Split Screen in Action" />
           </div>
         </div>
       </div>
     </section>
 
     <section class="apple-container">
+      <!-- Row 1: Dual Viewports & Panels -->
       <div class="apple-content-row">
         <div class="apple-content-text">
           <h3>Dual 50/50 Viewport Architecture.</h3>
           <p>
-            Eliminate guesswork when analyzing posture discrepancies:
+            Eliminate guesswork when analyzing posture discrepancies with independent, color-coded role feeds:
           </p>
           <ul>
-            <li><strong>Trainee View (Left):</strong> Dedicated 3D viewport for the trainee's performance capture with real-time frame readout.</li>
-            <li><strong>Coach View (Right):</strong> Simultaneous benchmark view showcasing the target golden standard movement.</li>
-            <li><strong>Independent Loaders:</strong> Load any two <code>.lsc</code> files side by side with single-click import actions.</li>
+            <li><strong>Trainee View (Cyan):</strong> Dedicated real-time viewport with direct file loader (<code>+ LOAD TRAINEE MOTION</code>).</li>
+            <li><strong>Coach View (Amber):</strong> Master benchmark channel with baseline file loader (<code>+ LOAD COACH MOTION</code>).</li>
+            <li><strong>Zero Compromise:</strong> Both viewports execute in parallel at full 60 FPS resolution without dropped frames.</li>
           </ul>
         </div>
-        <div class="apple-content-media">
-          <img src="images/dual-motion-analysis.png" alt="Split screen viewports" />
+        <div class="apple-content-media" style="display:flex; flex-direction:column; gap:8px;">
+          <img src="images/trainee-view-panel.png" alt="Trainee View Panel" />
+          <img src="images/coach-view-panel.png" alt="Coach View Panel" />
         </div>
       </div>
 
+      <!-- Row 2: 3D Athlete Kinematic Avatar -->
       <div class="apple-content-row reversed">
+        <div class="apple-content-text">
+          <h3>Photorealistic 3D Humanoid Rig.</h3>
+          <p>
+            LeSoCo pairs raw sensor kinematics with high-fidelity athletic character models for natural biomechanical visualization:
+          </p>
+          <ul>
+            <li><strong>Humanoid Standard:</strong> Rigged for precise skeletal joint rotations across limbs, spine, and neck.</li>
+            <li><strong>Dynamic Lighting:</strong> Realistic ambient shading makes rotational angles and torso twist instantly perceptible.</li>
+            <li><strong>Athlete Uniforms:</strong> Color-differentiated gear makes distinguishing Coach from Trainee instantaneous.</li>
+          </ul>
+        </div>
+        <div class="apple-content-media">
+          <img src="images/avatar-athlete.png" alt="High Resolution 3D Athlete Avatar Model" />
+        </div>
+      </div>
+
+      <!-- Row 3: Synced Orbit & Temporal Offset Transport -->
+      <div class="apple-content-row">
         <div class="apple-content-text">
           <h3>Synced Orbit &amp; Offset Alignment.</h3>
           <p>
             Inspect critical athletic moments with mathematical precision:
           </p>
           <ul>
-            <li><strong>Sync Cameras Mode:</strong> Orbit, pan, or zoom around either avatar—the other viewport mirrors your camera angle seamlessly.</li>
+            <li><strong>Sync Cameras Mode:</strong> Orbit, pan, or zoom around either athlete—the other viewport mirrors your camera angle seamlessly.</li>
             <li><strong>Temporal Offset Tuning:</strong> Adjust start-time discrepancies frame-by-frame (e.g. <code>SYNC OFFSET: +0f</code>) so impact or apex frames coincide.</li>
-            <li><strong>Synchronized Transport:</strong> Control playback, reverse, and variable speeds (0.25x to 2x) across both viewports in lockstep.</li>
+            <li><strong>Synchronized Transport:</strong> Control playback, reverse, and variable speeds (0.25x, 0.5x, 1.0x, 2.0x) across both viewports in lockstep.</li>
           </ul>
         </div>
-        <div class="apple-content-media">
-          <img src="images/dual-motion-analysis.png" alt="Sync offset and camera controls" />
+        <div class="apple-content-media" style="padding: 16px;">
+          <img src="images/dual-transport-bar.png" alt="Synchronized Transport and Offset Bar" />
         </div>
       </div>
 
+      <!-- Specs Table -->
       <div class="apple-specs-table">
         <h2 class="apple-specs-title">Feature Roadmap Specifications</h2>
         <div class="apple-specs-grid">
@@ -97,6 +119,14 @@
           <div class="apple-spec-col">
             <span class="apple-spec-key">Timing Calibration</span>
             <span class="apple-spec-val mono">Dynamic Frame Offset Engine</span>
+          </div>
+          <div class="apple-spec-col">
+            <span class="apple-spec-key">Avatar Engine</span>
+            <span class="apple-spec-val">High-Fidelity 3D Humanoid</span>
+          </div>
+          <div class="apple-spec-col">
+            <span class="apple-spec-key">Transport Sync</span>
+            <span class="apple-spec-val mono">Frame-Lock Multi-Speed</span>
           </div>
         </div>
       </div>
