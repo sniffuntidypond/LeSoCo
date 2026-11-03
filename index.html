@@ -226,6 +226,99 @@
     </div>
   </footer>
 
-  <script src="scrolly.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Apple Scrollytelling Animation Engine (Matches Screenshots 1, 2, 3, 4)
+    const scrollyTrack = document.getElementById('scrollyTrack');
+    const scrollyWatermark = document.getElementById('scrollyWatermark');
+    const scrollyText = document.getElementById('scrollyText');
+    const scrollyDevice = document.getElementById('scrollyDevice');
+    const scrollyHint = document.getElementById('scrollyHint');
+    const screenGlow = document.getElementById('screenGlow');
+
+    function updateScrolly() {
+      if (!scrollyTrack) return;
+      const rect = scrollyTrack.getBoundingClientRect();
+      const totalScroll = rect.height - window.innerHeight;
+      if (totalScroll <= 0) return;
+
+      const progress = Math.min(Math.max(-rect.top / totalScroll, 0), 1);
+
+      // Phase 1 (0.0 -> 0.32): Text fades out & drifts up; Watermark scales; Hint fades
+      if (scrollyText) {
+        const textProgress = Math.min(progress / 0.30, 1);
+        scrollyText.style.opacity = Math.max(1 - textProgress * 1.15, 0);
+        scrollyText.style.transform = `translate(-50%, calc(-50% - ${textProgress * 70}px))`;
+        scrollyText.style.pointerEvents = textProgress > 0.8 ? 'none' : 'auto';
+      }
+
+      if (scrollyWatermark) {
+        const wmProgress = Math.min(progress / 0.40, 1);
+        scrollyWatermark.style.opacity = Math.max(0.12 * (1 - wmProgress), 0);
+        scrollyWatermark.style.transform = `translate(-50%, calc(-50% - ${wmProgress * 40}px)) scale(${1 + wmProgress * 0.1})`;
+      }
+
+      if (scrollyHint) {
+        scrollyHint.style.opacity = Math.max(1 - (progress / 0.10), 0);
+        scrollyHint.style.pointerEvents = progress > 0.08 ? 'none' : 'auto';
+      }
+
+      // Phase 2 & 3: Device rises from bottom, centers, then expands/scales up
+      if (scrollyDevice) {
+        // Rise to center (42vh -> 0vh)
+        const riseProgress = Math.min(progress / 0.40, 1);
+        const yPos = 42 * (1 - riseProgress);
+
+        // Scale up (0.75 -> 1.02 -> 1.16)
+        let scale = 0.75 + (riseProgress * 0.27);
+        if (progress > 0.40) {
+          const zoomProgress = (progress - 0.40) / 0.60;
+          scale = 1.02 + (zoomProgress * 0.14);
+        }
+
+        scrollyDevice.style.transform = `translate(-50%, calc(-50% + ${yPos}vh)) scale(${scale})`;
+      }
+
+      if (screenGlow) {
+        const glowProgress = Math.min(Math.max((progress - 0.25) / 0.55, 0), 1);
+        screenGlow.style.opacity = glowProgress * 0.7;
+      }
+    }
+
+    window.addEventListener('scroll', () => {
+      requestAnimationFrame(updateScrolly);
+    }, { passive: true });
+    window.addEventListener('resize', updateScrolly);
+    updateScrolly();
+
+    // Apple Carousel Horizontal Scroll Controls
+    const track = document.getElementById('cardsTrack');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    if (track && prevBtn && nextBtn) {
+      prevBtn.addEventListener('click', () => {
+        const cardWidth = track.querySelector('.apple-card').offsetWidth + 24;
+        track.scrollBy({ left: -cardWidth, behavior: 'smooth' });
+      });
+
+      nextBtn.addEventListener('click', () => {
+        const cardWidth = track.querySelector('.apple-card').offsetWidth + 24;
+        track.scrollBy({ left: cardWidth, behavior: 'smooth' });
+      });
+    }
+
+    // Reveal-on-Scroll Observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+  </script>
 </body>
 </html>

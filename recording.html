@@ -28,32 +28,23 @@
   </header>
 
   <main>
-    <!-- Apple Scrollytelling Hero -->
-    <section class="apple-scrolly-track" id="scrollyTrack">
-      <div class="apple-scrolly-sticky">
-        <div class="scrolly-watermark" id="scrollyWatermark">JOG SHUTTLE</div>
-
-        <div class="scrolly-text-group" id="scrollyText">
-          <div class="apple-eyebrow">JVC TACTICAL TRANSPORT &bull; DUAL-TRACK</div>
-          <h1 class="apple-hero-headline">Control at the speed of thought.</h1>
-          <p class="apple-hero-description">
-            A dedicated recording dashboard built for simultaneous Coach and Trainee tracking, paired with a virtual JVC Jog-Shuttle dial for ultra-fine micro-step slow-motion analysis.
-          </p>
-        </div>
-
-        <div class="scrolly-device-container wide-device" id="scrollyDevice">
-          <div class="scrolly-panel-frame">
-            <img src="images/recording-dashboard.png" alt="Recording Dashboard and JVC Shuttle" />
-            <div class="scrolly-screen-glow" id="screenGlow"></div>
-          </div>
-        </div>
-
-        <div class="scrolly-scroll-hint" id="scrollyHint" onclick="window.scrollBy({ top: window.innerHeight * 1.2, behavior: 'smooth' });">
-          <span>Scroll to animate</span>
-          <span class="scroll-arrow">&darr;</span>
-        </div>
+    <section class="apple-feature-hero">
+      <div class="apple-hero-watermark">RECORDING</div>
+      <div class="apple-container">
+        <span class="apple-eyebrow-white">JVC TACTICAL TRANSPORT &bull; DUAL-TRACK</span>
+        <h1 class="apple-feature-headline">Control at the speed of thought.</h1>
+        <p class="apple-feature-desc">
+          A dedicated recording dashboard built for simultaneous Coach and Trainee tracking, paired with a virtual JVC Jog-Shuttle dial for ultra-fine micro-step slow-motion analysis.
+        </p>
       </div>
     </section>
+
+    <section class="apple-container">
+      <div class="apple-screen-frame" style="margin: 1rem auto 4.5rem;">
+        <div class="apple-screen-inner">
+          <img src="images/recording-dashboard.png" alt="Recording Dashboard and JVC Shuttle" />
+        </div>
+      </div>
 
     <section class="apple-container">
       <div class="apple-content-row">
@@ -145,6 +136,8 @@
     </div>
   </footer>
 
-  <script src="scrolly.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
 </body>
 </html>
