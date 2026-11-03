@@ -29,109 +29,135 @@
   </header>
 
   <main>
-    <!-- Apple Hero (Matches Screenshot 1) -->
-    <section class="apple-hero">
-      <div class="apple-container">
-        <div class="apple-eyebrow">LESOCO KINEMATICS &bull; VERSION 1.4</div>
-        <h1 class="apple-hero-headline">LeSoCo's biggest update yet.</h1>
-        <p class="apple-hero-description">
-          Work in Progress. Come back in a few months to see <strong>LeSoCo version 1.4</strong>.
-          Engineered from the ground up for Sony Mocopi and multi-IMU sensor rigs, LeSoCo combines breakthrough 3D kinematics playback with real-time biomechanical analysis and tactile coaching controls.
-        </p>
-        <a href="studio.html" class="apple-link">
-          Explore the 4K Studio Workspace ↗
-        </a>
+    <!-- Apple Scrollytelling Hero (Matches Screenshots 1, 2, 3, 4) -->
+    <section class="apple-scrolly-track" id="scrollyTrack">
+      <div class="apple-scrolly-sticky">
+        <!-- Giant Watermark Backdrop (like PROLED XDR in Screenshot 1) -->
+        <div class="scrolly-watermark" id="scrollyWatermark">LESOCO 1.4</div>
 
-        <!-- Large Framed Display -->
-        <div class="apple-screen-frame">
-          <div class="apple-screen-inner">
-            <img src="images/studio-workspace.png" alt="LeSoCo Studio 4K Workspace" />
+        <!-- Intro Text (headline, description, link - fades out as you scroll) -->
+        <div class="scrolly-text-group" id="scrollyText">
+          <div class="apple-eyebrow">LESOCO KINEMATICS &bull; VERSION 1.4</div>
+          <h1 class="apple-hero-headline">LeSoCo's biggest update yet.</h1>
+          <p class="apple-hero-description">
+            Work in Progress. Come back in a few months to see <strong>LeSoCo version 1.4</strong>.
+            Engineered from the ground up for Sony Mocopi and multi-IMU sensor rigs, LeSoCo combines breakthrough 3D kinematics playback with real-time biomechanical analysis and tactile coaching controls.
+          </p>
+          <a href="studio.html" class="apple-link">
+            Explore the 4K Studio Workspace ↗
+          </a>
+        </div>
+
+        <!-- Hardware Laptop / Studio Display (rises, centers, and scales up to fill screen like in Screenshots 2, 3, 4) -->
+        <div class="scrolly-device-container" id="scrollyDevice">
+          <div class="scrolly-laptop-frame">
+            <div class="scrolly-laptop-screen">
+              <img src="images/studio-workspace.png" alt="LeSoCo Studio 4K Workspace" />
+              <div class="scrolly-screen-glow" id="screenGlow"></div>
+            </div>
+            <div class="scrolly-laptop-base">
+              <div class="scrolly-notch"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scroll Hint Pill -->
+        <div class="scrolly-scroll-hint" id="scrollyHint" onclick="window.scrollBy({ top: window.innerHeight * 1.2, behavior: 'smooth' });">
+          <span>Scroll to animate</span>
+          <span class="scroll-arrow">&darr;</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Apple Two-Card Feature Carousel (Matches Screenshot 2) -->
+    <section class="apple-cards-section reveal-on-scroll" id="features">
+      <div class="apple-container">
+        <div class="apple-carousel-wrapper">
+          <div class="apple-cards-track" id="cardsTrack">
+            <!-- Card 1 -->
+            <a href="recording.html" class="apple-card">
+              <div class="apple-card-media">
+                <img src="images/recording-dashboard.png" alt="Recording Dashboard with JVC Shuttle" />
+              </div>
+              <div class="apple-card-content">
+                <p class="apple-card-text">
+                  <strong>Tactile Jog-Shuttle.</strong> Experience broadcast-caliber scrubbing across dual Coach and Trainee streams from -5x rewind up to 5x fast-forward with zero latency.
+                </p>
+              </div>
+            </a>
+
+            <!-- Card 2 -->
+            <a href="analytics.html" class="apple-card">
+              <div class="apple-card-media">
+                <img src="images/motion-analytics.png" alt="Motion Analytics Panel" />
+              </div>
+              <div class="apple-card-content">
+                <p class="apple-card-text">
+                  <strong>Biomechanical Analytics.</strong> Real-time angular comparison tracks shoulder alignment and arm elevation with sub-degree accuracy alongside automated posture evaluation.
+                </p>
+              </div>
+            </a>
+
+            <!-- Card 3 -->
+            <a href="annotations.html" class="apple-card">
+              <div class="apple-card-media">
+                <img src="images/annotation-toolbox.png" alt="Annotation Toolbox" />
+              </div>
+              <div class="apple-card-content">
+                <p class="apple-card-text">
+                  <strong>Instant Annotation.</strong> Freeze keyframes with a single keystroke, append diagnostic suffixes, and save coach commentary directly to the motion stream.
+                </p>
+              </div>
+            </a>
+
+            <!-- Card 4 -->
+            <a href="timeline.html" class="apple-card">
+              <div class="apple-card-media">
+                <img src="images/timeline-scrubber.png" alt="Kinematic Timeline and IMU" />
+              </div>
+              <div class="apple-card-content">
+                <p class="apple-card-text">
+                  <strong>Timeline &amp; Raw IMU.</strong> Frame-by-frame scrubbing with keyframe bookmarking and direct access to uncompressed 9-axis sensor telemetry.
+                </p>
+              </div>
+            </a>
+
+            <!-- Card 5 (Upcoming Split-Screen) -->
+            <a href="upcoming.html" class="apple-card">
+              <div class="apple-card-media">
+                <img src="images/dual-motion-analysis.png" alt="Dual Motion Split Screen Analysis" />
+              </div>
+              <div class="apple-card-content">
+                <p class="apple-card-text">
+                  <strong>Upcoming: Split-Screen Review.</strong> Our upcoming 50/50 dual review mode pairs trainee motions against coach benchmarks with locked 3D camera orbiting and temporal offset calibration.
+                </p>
+              </div>
+            </a>
+
+            <!-- Card 6 (Upcoming 3D Avatar) -->
+            <a href="upcoming.html" class="apple-card">
+              <div class="apple-card-media">
+                <img src="images/avatar-athlete.png" alt="High Resolution 3D Humanoid Athlete Avatar" />
+              </div>
+              <div class="apple-card-content">
+                <p class="apple-card-text">
+                  <strong>Photorealistic Humanoid Rigs.</strong> High-fidelity athletic character models with realistic ambient illumination for intuitive rotational joint perception.
+                </p>
+              </div>
+            </a>
+          </div>
+
+          <!-- Apple Carousel Navigation Arrows (Matches Screenshot 2) -->
+          <div class="apple-carousel-controls">
+            <button class="apple-circle-btn" id="prevBtn" aria-label="Previous Feature">&larr;</button>
+            <button class="apple-circle-btn" id="nextBtn" aria-label="Next Feature">&rarr;</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Apple Two-Card Feature Grid (Matches Screenshot 2) -->
-    <section class="apple-cards-section">
-      <div class="apple-container">
-        <div class="apple-cards-grid">
-          <!-- Card 1 -->
-          <a href="recording.html" class="apple-card">
-            <div class="apple-card-media">
-              <img src="images/recording-dashboard.png" alt="Recording Dashboard with JVC Shuttle" />
-            </div>
-            <div class="apple-card-content">
-              <p class="apple-card-text">
-                <strong>Tactile Jog-Shuttle.</strong> Experience broadcast-caliber scrubbing across dual Coach and Trainee streams from -5x rewind up to 5x fast-forward with zero latency.
-              </p>
-            </div>
-          </a>
-
-          <!-- Card 2 -->
-          <a href="analytics.html" class="apple-card">
-            <div class="apple-card-media">
-              <img src="images/motion-analytics.png" alt="Motion Analytics Panel" />
-            </div>
-            <div class="apple-card-content">
-              <p class="apple-card-text">
-                <strong>Biomechanical Analytics.</strong> Real-time angular comparison tracks shoulder alignment and arm elevation with sub-degree accuracy alongside automated posture evaluation.
-              </p>
-            </div>
-          </a>
-
-          <!-- Card 3 -->
-          <a href="annotations.html" class="apple-card">
-            <div class="apple-card-media">
-              <img src="images/annotation-toolbox.png" alt="Annotation Toolbox" />
-            </div>
-            <div class="apple-card-content">
-              <p class="apple-card-text">
-                <strong>Instant Annotation.</strong> Freeze keyframes with a single keystroke, append diagnostic suffixes, and save coach commentary directly to the motion stream.
-              </p>
-            </div>
-          </a>
-
-          <!-- Card 4 -->
-          <a href="timeline.html" class="apple-card">
-            <div class="apple-card-media">
-              <img src="images/timeline-scrubber.png" alt="Kinematic Timeline and IMU" />
-            </div>
-            <div class="apple-card-content">
-              <p class="apple-card-text">
-                <strong>Timeline &amp; Raw IMU.</strong> Frame-by-frame scrubbing with keyframe bookmarking and direct access to uncompressed 9-axis sensor telemetry.
-              </p>
-            </div>
-          </a>
-
-          <!-- Card 5 (Upcoming Split-Screen) -->
-          <a href="upcoming.html" class="apple-card">
-            <div class="apple-card-media">
-              <img src="images/dual-motion-analysis.png" alt="Dual Motion Split Screen Analysis" />
-            </div>
-            <div class="apple-card-content">
-              <p class="apple-card-text">
-                <strong>Upcoming: Split-Screen Review.</strong> Our upcoming 50/50 dual review mode pairs trainee motions against coach benchmarks with locked 3D camera orbiting and temporal offset calibration.
-              </p>
-            </div>
-          </a>
-
-          <!-- Card 6 (Upcoming 3D Avatar) -->
-          <a href="upcoming.html" class="apple-card">
-            <div class="apple-card-media">
-              <img src="images/avatar-athlete.png" alt="High Resolution 3D Humanoid Athlete Avatar" />
-            </div>
-            <div class="apple-card-content">
-              <p class="apple-card-text">
-                <strong>Photorealistic Humanoid Rigs.</strong> High-fidelity athletic character models with realistic ambient illumination for intuitive rotational joint perception.
-              </p>
-            </div>
-          </a>
-        </div>
-      </div>
-    </section>
-
     <!-- Apple "Strength in Numbers" Section (Matches Screenshot 3) -->
-    <section class="apple-stats-section">
+    <section class="apple-stats-section reveal-on-scroll">
       <div class="apple-container">
         <h2 class="apple-stats-headline">Strength in numbers.</h2>
         <div class="apple-stats-grid">
@@ -200,8 +226,6 @@
     </div>
   </footer>
 
-  <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
-  </script>
+  <script src="scrolly.js"></script>
 </body>
 </html>
