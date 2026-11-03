@@ -23,7 +23,11 @@
         <a href="annotations.html">Annotations</a>
         <a href="timeline.html">Timeline</a>
         <a href="upcoming.html">Upcoming</a>
-        <a href="upcoming.html" class="apple-pill-btn">End Nov 2026</a>
+        <a href="roadmap.html">Roadmap</a>
+        <a href="https://github.com/sniffuntidypond/LeSoCo.git" target="_blank" rel="noopener noreferrer" class="apple-pill-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download
+        </a>
       </nav>
     </div>
   </header>
@@ -43,9 +47,18 @@
             Work in Progress. Come back in a few months to see <strong>LeSoCo version 1.4</strong>.
             Engineered from the ground up for Sony Mocopi and multi-IMU sensor rigs, LeSoCo combines breakthrough 3D kinematics playback with real-time biomechanical analysis and tactile coaching controls.
           </p>
-          <a href="studio.html" class="apple-link">
-            Explore the 4K Studio Workspace ↗
-          </a>
+          <div class="apple-hero-cta-group">
+            <a href="https://github.com/sniffuntidypond/LeSoCo.git" target="_blank" rel="noopener noreferrer" class="apple-btn-cta">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download on GitHub
+            </a>
+            <a href="roadmap.html" class="apple-btn-cta-secondary">
+              View Roadmap ↗
+            </a>
+            <a href="studio.html" class="apple-link" style="margin-left: 0.5rem;">
+              Explore Studio ↗
+            </a>
+          </div>
         </div>
 
         <!-- Hardware Laptop / Studio Display (rises, centers, and scales up to fill screen like in Screenshots 2, 3, 4) -->
@@ -145,6 +158,20 @@
                 </p>
               </div>
             </a>
+
+            <!-- Card 7 (Living Roadmap on Monograph) -->
+            <a href="roadmap.html" class="apple-card">
+              <div class="apple-card-media" style="background: radial-gradient(circle at 50% 50%, rgba(0, 113, 227, 0.28) 0%, #0d0d0f 75%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; text-align: center;">
+                <span class="apple-monograph-badge" style="margin-bottom: 0.65rem;">LIVE ON MONOGRAPH</span>
+                <span style="font-size: 1.65rem; font-weight: 700; color: #ffffff; letter-spacing: -0.02em;">Living Roadmap</span>
+                <span style="font-size: 0.82rem; font-family: var(--font-mono); color: var(--apple-blue-link); margin-top: 0.45rem;">monogr.ph/s/4Dr8yxLzxa ↗</span>
+              </div>
+              <div class="apple-card-content">
+                <p class="apple-card-text">
+                  <strong>Living Roadmap.</strong> Track feature releases from Version 1.4 into real-time multi-IMU synchronization, AI posture diagnostics, and collaborative review on Monograph.
+                </p>
+              </div>
+            </a>
           </div>
 
           <!-- Apple Carousel Navigation Arrows (Matches Screenshot 2) -->
@@ -199,6 +226,24 @@
         </div>
       </div>
     </section>
+    <!-- Apple Download Banner Callout -->
+    <section class="apple-container reveal-on-scroll">
+      <div class="apple-download-banner">
+        <h2 class="apple-download-headline">Experience LeSoCo.</h2>
+        <p class="apple-download-sub">
+          Download the latest build and clone the source code repository directly from GitHub to begin biomechanical analysis.
+        </p>
+        <div class="apple-download-btns">
+          <a href="https://github.com/sniffuntidypond/LeSoCo.git" target="_blank" rel="noopener noreferrer" class="apple-btn-cta">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download on GitHub ↗
+          </a>
+          <a href="roadmap.html" class="apple-btn-cta-secondary">
+            Explore Roadmap ↗
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Apple Minimalist Footer -->
@@ -219,6 +264,8 @@
           <a href="annotations.html">Annotations</a>
           <a href="timeline.html">Timeline</a>
           <a href="upcoming.html">Upcoming</a>
+          <a href="roadmap.html">Roadmap</a>
+          <a href="https://github.com/sniffuntidypond/LeSoCo.git" target="_blank" rel="noopener noreferrer">Download</a>
           <a href="privacy.html">Privacy Policy</a>
           <a href="terms.html">Terms &amp; Conditions</a>
         </div>
@@ -264,20 +311,20 @@
         scrollyHint.style.pointerEvents = progress > 0.08 ? 'none' : 'auto';
       }
 
-      // Phase 2 & 3: Device rises from bottom, centers, then expands/scales up
+      // Phase 2 & 3: Device rises from bottom, centers, then expands crisply to full size
       if (scrollyDevice) {
         // Rise to center (42vh -> 0vh)
         const riseProgress = Math.min(progress / 0.40, 1);
         const yPos = 42 * (1 - riseProgress);
 
-        // Scale up (0.75 -> 1.02 -> 1.16)
-        let scale = 0.75 + (riseProgress * 0.27);
+        // Crisp Retina scaling (0.72 -> 0.95 -> 1.02 max to prevent bilinear blur)
+        let scale = 0.72 + (riseProgress * 0.23);
         if (progress > 0.40) {
           const zoomProgress = (progress - 0.40) / 0.60;
-          scale = 1.02 + (zoomProgress * 0.14);
+          scale = 0.95 + (zoomProgress * 0.07);
         }
 
-        scrollyDevice.style.transform = `translate(-50%, calc(-50% + ${yPos}vh)) scale(${scale})`;
+        scrollyDevice.style.transform = `translate3d(-50%, calc(-50% + ${yPos}vh), 0) scale(${scale})`;
       }
 
       if (screenGlow) {
