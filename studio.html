@@ -44,8 +44,9 @@
       </div>
     </section>
 
-    <!-- Deep Dive Rows -->
+    <!-- Deep Dive Rows with Dedicated Close-up Panels -->
     <section class="apple-container">
+      <!-- Row 1: Media Pool Panel -->
       <div class="apple-content-row">
         <div class="apple-content-text">
           <h3>Media Pool &amp; Native .LSC Loader.</h3>
@@ -53,30 +54,50 @@
             Seamlessly organize and access your kinematics library. The media pool loads raw take sessions alongside verified coach benchmarks in real time.
           </p>
           <ul>
-            <li><strong>Exclusive .LSC Support:</strong> Custom binary kinematics structure optimized for high-bandwidth IMU quaternion streams.</li>
-            <li><strong>One-Click Coach Import:</strong> Load baseline master sessions into the 3D viewport instantly.</li>
-            <li><strong>Session Continuity:</strong> Switch between active athletes and past historical recordings without restarting your session.</li>
+            <li><strong>Exclusive .LSC Support:</strong> Purpose-built binary kinematics container optimized for 12 IMU sensors at 60 FPS.</li>
+            <li><strong>One-Click Coach Import:</strong> Load baseline master sessions (<code>&lt; IMPORT COACH MOTION</code>) into memory with zero latency.</li>
+            <li><strong>Session Continuity:</strong> Start fresh takes (<code>START NEW SESSION</code>) or browse local <code>.lsc</code> takes without reloading the 3D scene.</li>
           </ul>
         </div>
-        <div class="apple-content-media">
-          <img src="images/studio-workspace.png" alt="Media Pool and Viewport" />
+        <div class="apple-content-media tall-media">
+          <img src="images/studio-media-pool.png" alt="LeSoCo Media Pool Panel" />
         </div>
       </div>
 
+      <!-- Row 2: Non-Destructive Trimming Inspector -->
       <div class="apple-content-row reversed">
         <div class="apple-content-text">
-          <h3>Non-Destructive Trimming.</h3>
+          <h3>Boundary Trimming &amp; Inspector.</h3>
           <p>
             Isolate crucial biomechanical phases without altering your original capture data.
           </p>
           <ul>
-            <li><strong>Frame-Accurate Boundaries:</strong> Scrub and mark In/Out boundaries directly on the transport bar.</li>
-            <li><strong>Zero-Loss Reset:</strong> Revert cut points instantly with the dedicated Reset Trim action.</li>
-            <li><strong>Export Pipeline:</strong> Export trimmed <code>.lsc</code> files straight to local storage for sharing and archiving.</li>
+            <li><strong>Frame-Accurate Boundaries:</strong> Set precise in-point start boundaries (e.g. <code>In: 0f (00:00.00)</code>) and clip titles.</li>
+            <li><strong>Direct Save Actions:</strong> Save trimmed clips directly into your project session (<code>SAVE TRIMMED .LSC</code>) with a single click.</li>
+            <li><strong>Local Export Pipeline:</strong> Export standalone <code>.lsc</code> files straight to your computer hard drive for external analysis or sharing.</li>
           </ul>
         </div>
-        <div class="apple-content-media">
-          <img src="images/studio-workspace.png" alt="Trimming Inspector" />
+        <div class="apple-content-media tall-media">
+          <img src="images/studio-inspector.png" alt="LeSoCo Trimming Inspector Panel" />
+        </div>
+      </div>
+
+      <!-- Row 3: Transport Bar & Trimmer Track -->
+      <div class="apple-content-row">
+        <div class="apple-content-text">
+          <h3>Multi-Speed Transport &amp; Boundary Track.</h3>
+          <p>
+            Analyze athletic motion across granular playback speeds with interactive boundary handles:
+          </p>
+          <ul>
+            <li><strong>Micro-Stepping Controls:</strong> Step forward and backward frame-by-frame (<code>&lt; 1f</code> and <code>1f &gt;</code>) or jump to sequence extremities (<code>|&lt;</code> and <code>&gt;|</code>).</li>
+            <li><strong>Multi-Speed Scaling:</strong> Toggle instantly between 0.25x, 0.5x, 1.0x real-time, and 2.0x playback rates.</li>
+            <li><strong>Color-Coded Boundaries:</strong> Visual red start handle and yellow end handle define the exact active trim window across the multi-second timeline.</li>
+          </ul>
+        </div>
+        <div class="apple-content-media strip-media">
+          <img src="images/studio-transport-bar.png" alt="LeSoCo Transport Bar Controls" />
+          <img src="images/studio-trimmer-track.png" alt="LeSoCo Trimmer Timeline Track" />
         </div>
       </div>
 
@@ -134,6 +155,8 @@
           <a href="annotations.html">Annotations</a>
           <a href="timeline.html">Timeline</a>
           <a href="upcoming.html">Upcoming</a>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="terms.html">Terms &amp; Conditions</a>
         </div>
       </div>
     </div>

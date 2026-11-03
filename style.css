@@ -471,6 +471,36 @@ header.apple-nav {
   padding: 8px;
 }
 
+.apple-content-media.tall-media {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #09090b;
+  min-height: 440px;
+  padding: 1.5rem;
+}
+
+.apple-content-media.tall-media img {
+  max-height: 460px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.apple-content-media.strip-media {
+  padding: 1.75rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  background: #09090b;
+}
+
+.apple-content-media.strip-media img {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
 .apple-content-media img {
   width: 100%;
   border-radius: 14px;
