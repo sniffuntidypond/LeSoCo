@@ -120,31 +120,31 @@ flowchart TD
 ```
 LeSoCo/
 ├── Assets/
-│   ├── CC4_Characters/         # High-resolution humanoid athlete rigs (Reallusion CC4)
-│   ├── MocopiReceiver/         # Sony Mocopi wireless UDP receiver & packet parsing
-│   ├── Resources/              # Runtime UI assets, materials, and prefab resources
+│   ├── CC4_Characters/                   # High-resolution humanoid athlete rigs (Reallusion CC4)
+│   ├── MocopiReceiver/                   # Sony Mocopi wireless UDP receiver & packet parsing
+│   ├── Resources/                        # Runtime UI assets, materials, and prefab resources
 │   ├── Scenes/
-│   │   ├── LeSoCo_v1.2.unity   # Primary coaching & live capture session scene
-│   │   └── VideoEditor.unity   # DaVinci-style 4K kinematics motion editor
+│   │   ├── LeSoCo_v1.2.unity             # Primary coaching & live capture session scene
+│   │   └── VideoEditor.unity             # DaVinci-style 4K kinematics motion editor
 │   ├── Scripts/
-│   │   ├── Editor/             # Automated UI builders & setup scripts
-│   │   ├── Serialization/      # .lsc container schema (LeSoCoClip, MotionSerializer)
-│   │   ├── UI/                 # ModernUITheme, JogWheelDial, DockablePanel, SplitScreen
-│   │   ├── AnnotationManager.cs# 3D spatial markers & note pinning
-│   │   ├── CoachMetricsAnalyzer.cs # Sub-degree angle comparison engine
-│   │   ├── KinematicRingBuffer.cs  # High-throughput circular telemetry memory buffer
-│   │   ├── RehabCoachController.cs # Exercise repetition & MSK hold logic
-│   │   └── VideoEditorController.cs# Non-destructive timeline & trimming logic
-│   └── Shaders/                # Custom AlwaysOnTop overlay shaders
-├── images/                     # Web portal & documentation graphics
-├── index.html                  # Apple-styled interactive product overview portal
-├── studio.html                 # 4K Studio workspace documentation
-├── recording.html              # Jog-Shuttle & dual-track specs
-├── analytics.html              # Biomechanical metrics documentation
-├── annotations.html            # Annotation engine documentation
-├── timeline.html               # Kinematic timeline & IMU mode guide
-├── upcoming.html               # 50/50 split-screen preview
-└── roadmap.html                # Version release roadmap
+│   │   ├── Editor/                       # Automated UI builders & setup scripts
+│   │   ├── Serialization/                # .lsc container schema (LeSoCoClip, MotionSerializer)
+│   │   ├── UI/                           # ModernUITheme, JogWheelDial, DockablePanel, SplitScreen
+│   │   ├── AnnotationManager.cs          # 3D spatial markers & note pinning
+│   │   ├── CoachMetricsAnalyzer.cs       # Sub-degree angle comparison engine
+│   │   ├── KinematicRingBuffer.cs        # High-throughput circular telemetry memory buffer
+│   │   ├── RehabCoachController.cs       # Exercise repetition & MSK hold logic
+│   │   └── VideoEditorController.cs      # Non-destructive timeline & trimming logic
+│   └── Shaders/                          # Custom AlwaysOnTop overlay shaders
+├── images/                               # Web portal & documentation graphics
+├── index.html                            # Apple-styled interactive product overview portal
+├── studio.html                           # 4K Studio workspace documentation
+├── recording.html                        # Jog-Shuttle & dual-track specs
+├── analytics.html                        # Biomechanical metrics documentation
+├── annotations.html                      # Annotation engine documentation
+├── timeline.html                         # Kinematic timeline & IMU mode guide
+├── upcoming.html                         # 50/50 split-screen preview
+└── roadmap.html                          # Version release roadmap
 ```
 
 ---
