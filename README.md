@@ -16,7 +16,7 @@
 
 ---
 
-## 📖 What is LeSoCo?
+## What is LeSoCo?
 
 **LeSoCo** (**Le**novo **So**ccer **Co**ach) is an advanced 3D motion-capture visualization, kinematics inspection, and digital human coaching platform developed in **Unity (URP)**. Born out of the broader **BodyCTRL** motion analysis platform (originating with stroke rehabilitation and musculoskeletal [MSK] injury prevention) and engineered for the **Lenovo × Fandi** initiative, LeSoCo provides sports scientists, coaches, and athletes with broadcast-grade kinematic playback, real-time posture analysis, and tactile motion scrubbing.
 
@@ -24,40 +24,40 @@ Traditional optical motion capture setups require costly studio infrastructure, 
 
 ---
 
-## 🌟 Key Features
+## Key Features
 
-### 1. 🎛️ 4K Studio Workspace & Motion Editor
+### 1. 4K Studio Workspace & Motion Editor
 - **DaVinci Resolve-Inspired Ergonomics**: Professional dark-themed inspection interface (`ModernUITheme`) featuring Media Pool, 3D Cinema Monitor, Lower Timeline Deck, and Inspector.
 - **Non-Destructive Trimming**: Set frame-accurate in/out boundary markers (`[I]` / `[O]`) to isolate critical athletic phases (e.g., wind-up, impact, follow-through) without altering raw capture data.
 - **Multi-Speed Transport**: Instant playback scaling across `0.25x`, `0.5x`, `1.0x` (real-time 60 FPS), and `2.0x`.
 - **Dynamic Posture Filmstrip**: Generates visual 3D thumbnail keyframes along the timeline track for fast spatial orientation.
 
-### 2. 🎮 Recording Dashboard & JVC Jog-Shuttle
+### 2. Recording Dashboard & JVC Jog-Shuttle
 - **Dual-Track Role Architecture**: Dedicated separation between **Coach Benchmark Tracks** (master reference movements) and **Trainee Trial Tracks** (live attempts).
 - **Virtual JVC Jog-Shuttle Dial**: Hardware-inspired scrubbing wheel supporting deceleration/acceleration from `-5.0x` high-velocity reverse to `+5.0x` fast-forward, with single-frame micro-stepping and a zero-latency center detent.
 
-### 3. 📐 Biomechanical Analytics Engine
+### 3. Biomechanical Analytics Engine
 - **Sub-Degree Joint Angle Tracking**: Real-time angular comparison (calculated to `0.1°` precision) between student execution and coach benchmarks across shoulders, elbows, hips, knees, and ankles.
 - **Automated Posture Evaluation**: Contextual feedback system that highlights kinetic chain misalignment, hip drop, or improper arm elevation in real time.
 - **`imuBeautifier` Filtering**: Custom algorithmic filtering that sweeps, bridges, and cleans high-velocity motion turbulence and foot-strike impact spikes without introducing phase latency.
 
-### 4. 🏷️ Spatial & Temporal Annotation Toolbox
+### 4. Spatial & Temporal Annotation Toolbox
 - **One-Touch Keyframe Snapshotting (`[O]`)**: Freeze any motion frame instantly into an indexed milestone record.
 - **3D World-Space Pinning**: Attach visual markers directly to specific character body colliders or anatomical landmarks.
 - **Diagnostic Suffixes & Notes (`[V]`)**: Append custom diagnostic tags (e.g., `Apex_Angle`, `Early_Release`) and rich coach critique directly into the motion stream.
 
-### 5. ⏱️ Kinematic Timeline & Raw IMU Telemetry
+### 5. Kinematic Timeline & Raw IMU Telemetry
 - **Frame-by-Frame Scrubbing**: Digital frame counter and jump controls between tagged milestones.
 - **Raw Sensor Telemetry Mode**: Switch between solved Unity humanoid skeletal poses and raw 9-axis uncompressed accelerometer/gyroscope/quaternion feeds to diagnose sensor drift and magnetic interference.
 
-### 6. 👥 Split-Screen & Ghost Pose Comparison
+### 6. Split-Screen & Ghost Pose Comparison
 - **50/50 Dual Viewport Review**: Synchronized parallel rendering of Trainee (Cyan) and Coach (Amber) streams at 60 FPS.
 - **Locked 3D Orbiting**: Camera panning, zooming, and orbiting remain locked in mutual synchronization between both viewports.
 - **Temporal Offset Calibration**: Calibrate start offsets to align the exact moment of ball strike or movement apex.
 
 ---
 
-## 📦 The Native `.lsc` Motion Format
+## The Native `.lsc` Motion Format
 
 LeSoCo operates on a proprietary, purpose-built file container: the **`.lsc` (LeSoCo Motion Clip)** format.
 
@@ -71,7 +71,7 @@ While standard animation formats like FBX or BVH store skeletal transforms for r
 
 ---
 
-## 🏗️ System Architecture
+## System Architecture
 
 ```mermaid
 flowchart TD
@@ -115,7 +115,7 @@ flowchart TD
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 LeSoCo/
@@ -149,7 +149,7 @@ LeSoCo/
 
 ---
 
-## ⌨️ Keyboard Shortcuts
+## Keyboard Shortcuts
 
 | Shortcut | Context | Action |
 | :--- | :--- | :--- |
@@ -167,7 +167,7 @@ LeSoCo/
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 - **Sony Mocopi Mobile App** (iOS / Android) connected to the same local Wi-Fi network OR purchase and install mocopi app via Mircosoft Store on windows
@@ -193,7 +193,7 @@ LeSoCo/
 
 ---
 
-## 🗺️ Product Roadmap
+## Product Roadmap
 
 Track live feature development and active sprint tickets on our official [Living Monograph Roadmap](https://monogr.ph/s/4Dr8yxLzxa).
 
@@ -214,7 +214,7 @@ Track live feature development and active sprint tickets on our official [Living
 
 ---
 
-## 🔒 Privacy & Data Sovereignty
+## Privacy & Data Sovereignty
 
 LeSoCo is built from the ground up on a **100% Local-First** privacy architecture:
 - **No Cloud Uploads**: All motion data, `.lsc` session files, and biomechanical analytics remain on your local machine.
@@ -223,7 +223,7 @@ LeSoCo is built from the ground up on a **100% Local-First** privacy architectur
 
 ---
 
-## 📄 License & Attribution
+## License & Attribution
 
 Copyright © 2026 LeSoCo Inc. & Lenovo × Fandi Initiative. All rights reserved.  
 Built on the **BodyCTRL** kinematics framework and integrated with the Sony Mocopi SDK.
