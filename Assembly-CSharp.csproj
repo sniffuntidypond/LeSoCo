@@ -130,6 +130,7 @@
     <Compile Include="Assets\Scripts\ForceBlink.cs" />
     <Compile Include="Assets\Scripts\Serialization\LscMotionTrack.cs" />
     <Compile Include="Assets\Scripts\PoseAssess\NewBehaviourScript.cs" />
+    <Compile Include="Assets\Scripts\UI\QuitConfirmationPrompt.cs" />
     <Compile Include="Assets\Scripts\UI\SubPanelSlider.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\DropdownSample.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\VertexColorCycler.cs" />
