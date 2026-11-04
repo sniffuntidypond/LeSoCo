@@ -89,6 +89,7 @@
     <Compile Include="Assets\Scripts\SplitScreen\CoachTraineeSplitScreenTutorialController.cs" />
     <Compile Include="Assets\Scripts\VideoEditor\VideoEditorTutorialController.cs" />
     <Compile Include="Assets\Scripts\KinematicAnnotator.cs" />
+    <Compile Include="Assets\Scripts\UI\DynamicScreenAdapter.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\VertexJitter.cs" />
     <Compile Include="Assets\Scripts\LeSoCo_Tags.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_UiFrameRateCounter.cs" />
