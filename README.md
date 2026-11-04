@@ -170,24 +170,23 @@ LeSoCo/
 ## 🚀 Getting Started
 
 ### Prerequisites
-- **Unity 2023.2+** (configured with the **Universal Render Pipeline / URP**)
-- **Sony Mocopi Mobile App** (iOS / Android) connected to the same local Wi-Fi network
+- **Sony Mocopi Mobile App** (iOS / Android) connected to the same local Wi-Fi network OR purchase and install mocopi app via Mircosoft Store on windows
 - Windows 10/11 64-bit workstation
 
 ### Installation & Run
-1. **Clone the Repository**:
+1. **Clone the Repository** or **Download through the link**:
    ```bash
    git clone https://github.com/sniffuntidypond/LeSoCo.git
    ```
-2. **Open in Unity**:
+3. **Open in Unity**:
    - Launch Unity Hub.
    - Click **Add** and select the root `LeSoCo` folder.
    - Open using **Unity 2023**.
-3. **Configure Mocopi Sensor Ingestion**:
+4. **Configure Mocopi Sensor Ingestion**:
    - In Unity, open `Assets/Scenes/LeSoCo_v1.2.unity`.
    - Check the `MocopiReceiver` GameObject in the Hierarchy. Note the local port (default: `12351`).
    - In your mobile Mocopi app, configure PC connection streaming to your workstation's local IP address and port `12351`.
-4. **Enter Play Mode**:
+5. **Enter Play Mode**:
    - Press **Play** in the Unity Editor.
    - Select **Trainee Mode** or **Coach Mode** and click **`● RECORD`** to capture movements.
    - Click **`VIDEO`** or open the Workspace Menu to access the **Video Editor** for post-capture trimming, biomechanical analysis, and `.lsc` export.
