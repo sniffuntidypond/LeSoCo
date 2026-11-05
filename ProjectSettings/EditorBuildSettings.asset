@@ -21,3 +21,4 @@ EditorBuildSettings:
     path: Assets/Scenes/CoachTraineeSplitScreen.unity
     guid: 94cad0a9db4b75845acd1d98f89f5858
   m_configObjects: {}
+  m_UseUCBPForAssetBundles: 0
