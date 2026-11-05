@@ -82,6 +82,7 @@
     <Compile Include="Assets\Scripts\Editor\ProjectBuilder.cs" />
     <Compile Include="Assets\Scripts\Editor\AvatarAutoLinker.cs" />
     <Compile Include="Assets\Scripts\Editor\DockingSystemTests.cs" />
+    <Compile Include="Assets\Scripts\Editor\VideoEditorTutorialPlaybackTests.cs" />
     <Compile Include="Assets\Scripts\Editor\ReplayUIBuilder.cs" />
     <Compile Include="Assets\Scripts\Editor\MasterUIBuilder.cs" />
   </ItemGroup>
