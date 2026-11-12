@@ -10,7 +10,7 @@
 
 **A high-precision 3D kinematic visualization, biomechanical analytics, and tactical coaching suite.**
 
-[Web Portal](https://sniffuntidypond.github.io/LeSoCo/) • [Living Roadmap](https://monogr.ph/s/4Dr8yxLzxa) • [Repository](https://github.com/sniffuntidypond/LeSoCo.git)
+[Web Portal](https://sniffuntidypond.github.io/LeSoCo/) • [Roadmap](https://monogr.ph/s/4Dr8yxLzxa) • [Repository](https://github.com/sniffuntidypond/LeSoCo.git)
 
 </div>
 
@@ -227,4 +227,3 @@ LeSoCo is built from the ground up on a **100% Local-First** privacy architectur
 
 Copyright © 2026 LeSoCo Inc. & Lenovo × Fandi Initiative. All rights reserved.  
 Built on the **BodyCTRL** kinematics framework and integrated with the Sony Mocopi SDK.
-
