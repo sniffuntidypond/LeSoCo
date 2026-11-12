@@ -10,7 +10,7 @@
 
 **A high-precision 3D kinematic visualization, biomechanical analytics, and tactical coaching suite.**
 
-[Web Portal](https://sniffuntidypond.github.io/LeSoCo/) • [Roadmap](https://monogr.ph/s/4Dr8yxLzxa) • [Repository](https://github.com/sniffuntidypond/LeSoCo.git)
+[Web Portal](https://sniffuntidypond.github.io/LeSoCo-Website/) • [Roadmap](https://monogr.ph/s/4Dr8yxLzxa) • [Repository](https://github.com/sniffuntidypond/LeSoCo.git)
 
 </div>
 
