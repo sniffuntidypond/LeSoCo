@@ -6,11 +6,11 @@
 ![Engine](https://img.shields.io/badge/Engine-Unity%202023%20URP-black.svg?style=flat-square)
 ![Tracking](https://img.shields.io/badge/MoCap-Sony%20Mocopi%20(6--12%20IMUs)-orange.svg?style=flat-square)
 ![Format](https://img.shields.io/badge/Container-.lsc%20Kinematics-green.svg?style=flat-square)
-![Privacy](https://img.shields.io/badge/Data%20Privacy-100%25%20Local--First-brightgreen.svg?style=flat-square)
+![Privacy](https://sniffuntidypond.github.io/LeSoCo-Website/privacy.html)
 
 **A high-precision 3D kinematic visualization, biomechanical analytics, and tactical coaching suite.**
 
-[Web Portal](https://sniffuntidypond.github.io/LeSoCo/) • [Living Roadmap](https://monogr.ph/s/4Dr8yxLzxa) • [Repository](https://github.com/sniffuntidypond/LeSoCo.git)
+[Web Portal](https://sniffuntidypond.github.io/LeSoCo-Website/) • [Roadmap](https://monogr.ph/s/4Dr8yxLzxa) • [Repository](https://github.com/sniffuntidypond/LeSoCo.git)
 
 </div>
 
@@ -227,4 +227,3 @@ LeSoCo is built from the ground up on a **100% Local-First** privacy architectur
 
 Copyright © 2026 LeSoCo Inc. & Lenovo × Fandi Initiative. All rights reserved.  
 Built on the **BodyCTRL** kinematics framework and integrated with the Sony Mocopi SDK.
-
