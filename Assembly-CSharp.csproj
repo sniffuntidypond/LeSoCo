@@ -130,6 +130,7 @@
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\CameraController.cs" />
     <Compile Include="Assets\Scripts\ShuttleRing.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark03.cs" />
+    <Compile Include="Assets\Scripts\UI\MotionStagePlayingPopup.cs" />
     <Compile Include="Assets\Scripts\ForceBlink.cs" />
     <Compile Include="Assets\Scripts\Serialization\LscMotionTrack.cs" />
     <Compile Include="Assets\Scripts\PoseAssess\NewBehaviourScript.cs" />
