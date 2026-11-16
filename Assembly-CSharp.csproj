@@ -105,6 +105,7 @@
     <Compile Include="Assets\Scripts\UI\ReplayControllerPanel.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\ShaderPropAnimator.cs" />
     <Compile Include="Assets\Scripts\SplitScreen\SplitScreenOrbitCamera.cs" />
+    <Compile Include="Assets\Scripts\UI\MotionStagesPrompt.cs" />
     <Compile Include="Assets\Scripts\PoseAssess\CoachMetricsAnalyzer.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_TextInfoDebugTool.cs" />
     <Compile Include="Assets\Scripts\UI\MotionSavedPrompt.cs" />
@@ -130,6 +131,7 @@
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\CameraController.cs" />
     <Compile Include="Assets\Scripts\ShuttleRing.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark03.cs" />
+    <Compile Include="Assets\Scripts\UI\MotionStagePlayingPopup.cs" />
     <Compile Include="Assets\Scripts\ForceBlink.cs" />
     <Compile Include="Assets\Scripts\Serialization\LscMotionTrack.cs" />
     <Compile Include="Assets\Scripts\PoseAssess\NewBehaviourScript.cs" />
