@@ -82,7 +82,6 @@
     <Compile Include="Assets\Scripts\AnnotationManager.cs" />
     <Compile Include="Assets\Scripts\CheckBlendShapepe.cs" />
     <Compile Include="Assets\Scripts\KinematicRingBuffer.cs" />
-    <Compile Include="Assets\Scripts\UI\MotionSaveInfoDialog.cs" />
     <Compile Include="Assets\Scripts\SciFiTelemetryPanel.cs" />
     <Compile Include="Assets\Scripts\UI\HorizontalResizer.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_ExampleScript_01.cs" />
