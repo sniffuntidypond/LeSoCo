@@ -1,6 +1,22 @@
-Assets filter=lfs diff=lfs merge=lfs -text
-/Library filter=lfs diff=lfs merge=lfs -text
-Artifacts/**/* filter=lfs diff=lfs merge=lfs -text
-Assets/**/* filter=lfs diff=lfs merge=lfs -text
-Library/**/* filter=lfs diff=lfs merge=lfs -text
-/[Tt]emp/
+# Unity YAML and source files
+*.cs diff=csharp text
+*.cginc text
+*.shader text
+*.mat text merge=unityyamlmerge eol=lf
+*.anim text merge=unityyamlmerge eol=lf
+*.unity text merge=unityyamlmerge eol=lf
+*.prefab text merge=unityyamlmerge eol=lf
+*.physicsMaterial2D text merge=unityyamlmerge eol=lf
+*.physicMaterial text merge=unityyamlmerge eol=lf
+*.asset text merge=unityyamlmerge eol=lf
+*.meta text merge=unityyamlmerge eol=lf
+*.controller text merge=unityyamlmerge eol=lf
+
+# Large 3D models and media (Git LFS)
+*.fbx filter=lfs diff=lfs merge=lfs -text
+*.mesh filter=lfs diff=lfs merge=lfs -text
+*.psd filter=lfs diff=lfs merge=lfs -text
+*.mp4 filter=lfs diff=lfs merge=lfs -text
+*.wav filter=lfs diff=lfs merge=lfs -text
+*.mp3 filter=lfs diff=lfs merge=lfs -text
+*.zip filter=lfs diff=lfs merge=lfs -text
