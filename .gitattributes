@@ -20,3 +20,22 @@
 *.wav filter=lfs diff=lfs merge=lfs -text
 *.mp3 filter=lfs diff=lfs merge=lfs -text
 *.zip filter=lfs diff=lfs merge=lfs -text
+
+# ----------------------------------------------------
+# GitHub Linguist overrides (Language breakdown)
+# ----------------------------------------------------
+# Force all C# files to be detected as C# (eliminates false Smalltalk detection)
+*.cs linguist-language=C#
+
+# Unity Shaders
+*.shader linguist-language=ShaderLab
+*.cginc linguist-language=HLSL
+
+# Ignore Unity editor window layout files (eliminates false Wolfram Language detection)
+*.wlt linguist-detectable=false
+*.dwlt linguist-detectable=false
+
+# Generated session & assessment reports (prevents generated outputs from skewing stats)
+Assets/AssessmentReports/** linguist-generated=true
+Assets/Rich_HTML_Reports/** linguist-generated=true
+
