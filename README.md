@@ -170,26 +170,13 @@ LeSoCo/
 ## Getting Started
 
 ### Prerequisites
-- **Sony Mocopi Mobile App** (iOS / Android) connected to the same local Wi-Fi network OR purchase and install mocopi app via Mircosoft Store on windows
-- Windows 10/11 64-bit workstation
+- **Purchase** and **install mocopi app** via Mircosoft Store on windows
+- Windows 11 64-bit workstation
 
 ### Installation & Run
-1. **Clone the Repository** or **Download through the link**:
-   ```bash
-   git clone https://github.com/sniffuntidypond/LeSoCo.git
-   ```
-3. **Open in Unity**:
-   - Launch Unity Hub.
-   - Click **Add** and select the root `LeSoCo` folder.
-   - Open using **Unity 2023**.
-4. **Configure Mocopi Sensor Ingestion**:
-   - In Unity, open `Assets/Scenes/LeSoCo_v1.2.unity`.
-   - Check the `MocopiReceiver` GameObject in the Hierarchy. Note the local port (default: `12351`).
-   - In your mobile Mocopi app, configure PC connection streaming to your workstation's local IP address and port `12351`.
-5. **Enter Play Mode**:
-   - Press **Play** in the Unity Editor.
-   - Select **Trainee Mode** or **Coach Mode** and click **`● RECORD`** to capture movements.
-   - Click **`VIDEO`** or open the Workspace Menu to access the **Video Editor** for post-capture trimming, biomechanical analysis, and `.lsc` export.
+1. Download the LeSoCo executable file from [Insert download link]
+2. Connect mocopi sensor to mocopi app
+3. Mocopi should immediately connect to LeSoCo
 
 ---
 
@@ -197,12 +184,6 @@ LeSoCo/
 
 Track live feature development and active sprint tickets on our official [Living Monograph Roadmap](https://monogr.ph/s/4Dr8yxLzxa).
 
-- **v1.3.1 (Current)**:
-  - 4K Studio Workspace with DaVinci Resolve-inspired UI.
-  - 50/50 Dual-View Split-Screen with synchronized camera orbits.
-  - Virtual JVC Jog-Shuttle scrubbing (`-5x` to `+5x`).
-  - Sub-degree joint angle telemetry and automated posture correction feedback.
-  - 3D spatial keyframe annotation engine.
 - **v1.4 (Q1 2027)**:
   - Multi-IMU automated wireless zero-drift auto-calibration (12+ sensor streams).
   - AI-driven posture diagnostics for high-velocity motions.
