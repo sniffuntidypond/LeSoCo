@@ -31,14 +31,20 @@ namespace LeSoCo.SplitScreen
         [Tooltip("Target transform to orbit around (e.g. avatar Hips or root). Automatically resolves active hips if available.")]
         public Transform target;
         public Vector3 focusOffset = new Vector3(0f, 1.0f, 0f);
+        [Tooltip("Vertical screen margin above the head when framing the character from feet to head (in meters).")]
+        public float topHeadMarginMeters = 0.25f;
+        [Tooltip("Bottom viewport offset below ground level so the feet rest cleanly where the camera view ends (in meters).")]
+        public float bottomFeetOffsetMeters = 0.0f;
+        [Tooltip("When enabled, automatically calculates focusOffset.y and distance so the feet sit where the camera view ends and the top frames the user's height.")]
+        public bool autoFrameFeetToHead = true;
 
         [Header("Split Screen Viewport Filter")]
         [Tooltip("Normalized screen space bounds (0 to 1) where this camera captures mouse input.")]
         public Rect viewportRect = new Rect(0f, 0f, 0.5f, 1f);
 
         [Header("Navigation Limits & Speeds")]
-        public float distance = 3.2f;
-        public float minDistance = 0.5f;
+        public float distance = 2.0f;
+        public float minDistance = 0.45f;
         public float maxDistance = 8.0f;
         public float rotationSpeed = 160f;
         public float panSpeed = 0.95f;
@@ -55,17 +61,17 @@ namespace LeSoCo.SplitScreen
 
         // Current internal state
         public float currentYaw = 15f;
-        public float currentPitch = 10f;
+        public float currentPitch = 0f;
         public float targetYaw = 15f;
-        public float targetPitch = 10f;
-        public float targetDistance = 3.2f;
+        public float targetPitch = 0f;
+        public float targetDistance = 2.0f;
         public Vector3 currentPanOffset = Vector3.zero;
         public Vector3 targetPanOffset = Vector3.zero;
 
         // Default home state
         public float defaultYaw = 15f;
-        public float defaultPitch = 10f;
-        public float defaultDistance = 3.2f;
+        public float defaultPitch = 0f;
+        public float defaultDistance = 2.0f;
 
         private Camera cam;
         private bool isDraggingOrbit = false;
@@ -143,16 +149,89 @@ namespace LeSoCo.SplitScreen
             currentPitch = Mathf.Clamp(currentPitch, pitchMin, pitchMax);
             targetPitch = currentPitch;
 
+            // Default pitch to 0 (horizontal eye-level framing) so feet align cleanly with the bottom of the camera view
+            if (autoFrameFeetToHead)
+            {
+                defaultPitch = 0f;
+                currentPitch = targetPitch = 0f;
+            }
+
             targetDistance = defaultDistance = distance;
             ResolveTargetIfMissing();
+            ApplyHeightFraming(GetConfiguredHeightMeters(), updateCurrentDistance: true);
         }
 
         private void Start()
         {
             ResolveTargetIfMissing();
+            ApplyHeightFraming(GetConfiguredHeightMeters(), updateCurrentDistance: true);
             Vector3 center = GetRawTargetCenter();
             smoothedTargetCenter = center;
             hasSmoothedTargetCenter = true;
+        }
+
+        /// <summary>
+        /// Retrieves the configured physical height of the athlete (in meters) for this viewport side.
+        /// </summary>
+        public float GetConfiguredHeightMeters()
+        {
+            var controller = CoachTraineeSplitScreenController.Instance;
+            if (controller != null)
+            {
+                float cm = IsTraineeSide ? controller.traineeHeightCm : controller.coachHeightCm;
+                if (cm >= 100f && cm <= 250f)
+                {
+                    return cm / 100f;
+                }
+            }
+
+            ResolveTargetIfMissing();
+            if (target != null && target.localScale.y > 0.1f)
+            {
+                return 1.75f * target.localScale.y;
+            }
+
+            return IsTraineeSide ? 1.75f : 1.80f;
+        }
+
+        /// <summary>
+        /// Calculates the exact vertical pivot height (focusOffset.y) and camera distance so that
+        /// the feet sit right at the bottom edge of the camera view (y = 0) and the top frames the user's height.
+        /// </summary>
+        public void CalculateFramingForHeight(float heightMeters, out float outFocusY, out float outDistance)
+        {
+            float clampedHeight = Mathf.Clamp(heightMeters, 1.0f, 2.5f);
+            float bottomY = -Mathf.Max(0f, bottomFeetOffsetMeters);
+            float topY = clampedHeight + Mathf.Max(0.05f, topHeadMarginMeters);
+
+            outFocusY = (bottomY + topY) * 0.5f;
+            float halfVerticalSpan = (topY - bottomY) * 0.5f;
+
+            float fovDeg = (cam != null && cam.fieldOfView > 10f) ? cam.fieldOfView : 60f;
+            float tanHalfFov = Mathf.Tan(fovDeg * 0.5f * Mathf.Deg2Rad);
+            if (tanHalfFov < 0.01f) tanHalfFov = 0.57735f; // tan(30 deg)
+
+            outDistance = Mathf.Clamp(halfVerticalSpan / tanHalfFov, minDistance, maxDistance);
+        }
+
+        /// <summary>
+        /// Updates focusOffset and defaultDistance to frame the character from feet (bottom of camera view) to head height.
+        /// </summary>
+        public void ApplyHeightFraming(float heightMeters, bool updateCurrentDistance = true)
+        {
+            if (!autoFrameFeetToHead) return;
+
+            CalculateFramingForHeight(heightMeters, out float focusY, out float framedDist);
+            focusOffset = new Vector3(0f, focusY, 0f);
+            defaultDistance = framedDist;
+            defaultPitch = 0f;
+
+            if (updateCurrentDistance && !isFlying)
+            {
+                targetDistance = distance = framedDist;
+                targetPanOffset = currentPanOffset = Vector3.zero;
+                targetPitch = currentPitch = defaultPitch;
+            }
         }
 
         public void SetTarget(Transform newTarget)
@@ -179,6 +258,11 @@ namespace LeSoCo.SplitScreen
         /// </summary>
         public void SetPresetView(CameraViewPreset preset, bool smooth = true)
         {
+            if (autoFrameFeetToHead)
+            {
+                ApplyHeightFraming(GetConfiguredHeightMeters(), updateCurrentDistance: false);
+            }
+
             float destYaw = defaultYaw;
             float destPitch = defaultPitch;
             float destDist = defaultDistance;
@@ -239,19 +323,26 @@ namespace LeSoCo.SplitScreen
         }
 
         /// <summary>
-        /// Centers the camera on the character and resets pan offset and distance smoothly.
+        /// Centers the camera on the character from feet (bottom of camera view) to head height.
         /// </summary>
         public void FrameCharacter(bool smooth = true)
         {
+            if (autoFrameFeetToHead)
+            {
+                ApplyHeightFraming(GetConfiguredHeightMeters(), updateCurrentDistance: false);
+            }
+
+            float destPitch = autoFrameFeetToHead ? 0f : Mathf.Clamp(currentPitch, -20f, 40f);
             if (smooth)
             {
-                StartFlight(Vector3.zero, defaultDistance, currentYaw, Mathf.Clamp(currentPitch, -20f, 40f), 0.65f);
+                StartFlight(Vector3.zero, defaultDistance, currentYaw, destPitch, 0.65f);
             }
             else
             {
                 CancelFlight();
                 targetPanOffset = currentPanOffset = Vector3.zero;
                 targetDistance = distance = defaultDistance;
+                targetPitch = currentPitch = destPitch;
             }
 
             if (syncWithLinkedCamera && linkedCamera != null)

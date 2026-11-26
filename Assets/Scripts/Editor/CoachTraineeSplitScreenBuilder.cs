@@ -100,14 +100,14 @@ namespace LeSoCo.EditorScripts
             tCam.rect = new Rect(0f, 0f, 0.5f, 1f);
             tCam.nearClipPlane = 0.3f;
             tCam.farClipPlane = 500f;
-            traineeCamGO.transform.position = new Vector3(-20f, 1.25f, -3.2f);
-            traineeCamGO.transform.rotation = Quaternion.Euler(10f, 0f, 0f);
+            traineeCamGO.transform.position = new Vector3(-20f, 1.00f, -1.732f);
+            traineeCamGO.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
             AddUrpCameraDataIfPresent(traineeCamGO);
 
             SplitScreenOrbitCamera tOrbit = traineeCamGO.GetComponent<SplitScreenOrbitCamera>();
             tOrbit.viewportRect = new Rect(0f, 0f, 0.5f, 1f);
             tOrbit.target = traineeAvatar.transform;
-            tOrbit.distance = 3.2f;
+            tOrbit.ApplyHeightFraming(controller.traineeHeightCm / 100f, updateCurrentDistance: true);
             controller.traineeCamera = tCam;
             controller.traineeOrbitCam = tOrbit;
             CoachTraineeSplitScreenController.SetLayerRecursively(traineeStudio, CoachTraineeSplitScreenController.TraineeStudioLayer);
@@ -165,14 +165,14 @@ namespace LeSoCo.EditorScripts
             cCam.rect = new Rect(0.5f, 0f, 0.5f, 1f);
             cCam.nearClipPlane = 0.3f;
             cCam.farClipPlane = 500f;
-            coachCamGO.transform.position = new Vector3(20f, 1.25f, -3.2f);
-            coachCamGO.transform.rotation = Quaternion.Euler(10f, 0f, 0f);
+            coachCamGO.transform.position = new Vector3(20f, 1.025f, -1.775f);
+            coachCamGO.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
             AddUrpCameraDataIfPresent(coachCamGO);
 
             SplitScreenOrbitCamera cOrbit = coachCamGO.GetComponent<SplitScreenOrbitCamera>();
             cOrbit.viewportRect = new Rect(0.5f, 0f, 0.5f, 1f);
             cOrbit.target = coachAvatar.transform;
-            cOrbit.distance = 3.2f;
+            cOrbit.ApplyHeightFraming(controller.coachHeightCm / 100f, updateCurrentDistance: true);
             controller.coachCamera = cCam;
             controller.coachOrbitCam = cOrbit;
             CoachTraineeSplitScreenController.SetLayerRecursively(coachStudio, CoachTraineeSplitScreenController.CoachStudioLayer);

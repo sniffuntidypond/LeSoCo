@@ -45,6 +45,7 @@ namespace LeSoCo.EditorScripts
             Test("EnsureHumanoidAvatar Self-Heals and Assigns Humanoid Rig to Animators", TestEnsureHumanoidAvatarSelfHealing, ref passed, ref failed);
             Test("Split Screen UI Button Icons Attached and No Missing Glyphs", TestSplitScreenButtonIconsAndNoMissingGlyphs, ref passed, ref failed);
             Test("Split Screen Dual Viewports Are Layer-Isolated While Retaining Full Orbit Rotation", TestSplitScreenDualViewportIsolationAndOrbitRotation, ref passed, ref failed);
+            Test("Camera Zooms Into Feet At Viewport Bottom And Frames User Height", TestCameraZoomsToFeetAtBottomAndFramesUserHeight, ref passed, ref failed);
 
             Debug.Log("=========================================================");
             Debug.Log($"[TEST SUMMARY] Total: {passed + failed} | Passed: {passed} | Failed: {failed}");
@@ -1145,6 +1146,64 @@ namespace LeSoCo.EditorScripts
             finally
             {
                 UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void TestCameraZoomsToFeetAtBottomAndFramesUserHeight()
+        {
+            var (root, controller) = CreateTestHarness();
+            try
+            {
+                controller.traineeCamera.fieldOfView = 60f;
+                controller.coachCamera.fieldOfView = 60f;
+                controller.traineeAvatarRoot.transform.position = new Vector3(-20f, 0f, 0f);
+                controller.coachAvatarRoot.transform.position = new Vector3(20f, 0f, 0f);
+
+                var traineeOrbit = controller.traineeCamera.gameObject.AddComponent<SplitScreenOrbitCamera>();
+                var coachOrbit = controller.coachCamera.gameObject.AddComponent<SplitScreenOrbitCamera>();
+                traineeOrbit.target = controller.traineeAvatarRoot.transform;
+                coachOrbit.target = controller.coachAvatarRoot.transform;
+                controller.traineeOrbitCam = traineeOrbit;
+                controller.coachOrbitCam = coachOrbit;
+
+                // Set Trainee height to 175 cm and Coach height to 180 cm
+                controller.SetTraineeHeight(175f);
+                controller.SetCoachHeight(180f);
+
+                // Verify camera distance and focusOffset.y calculation
+                // For 1.75m height + 0.25m top margin = 2.00m total span -> focusOffset.y = 1.00m, halfSpan = 1.00m
+                Assert(Mathf.Abs(traineeOrbit.focusOffset.y - 1.00f) < 0.01f,
+                    $"Trainee focusOffset.y should be ~1.00m, got {traineeOrbit.focusOffset.y}");
+                Assert(traineeOrbit.distance < 2.2f,
+                    $"Trainee camera must zoom in tightly (<2.2m) to frame user height, got {traineeOrbit.distance}");
+
+                // Position camera at its framed transform and verify viewport projections of feet (y=0) and head (y=height)
+                Vector3 traineeFeetWorld = new Vector3(-20f, 0f, 0f);
+                Vector3 traineeHeadWorld = new Vector3(-20f, 1.75f, 0f);
+
+                Vector3 pivot = traineeFeetWorld + traineeOrbit.focusOffset;
+                Quaternion rot = Quaternion.Euler(traineeOrbit.defaultPitch, 0f, 0f);
+                controller.traineeCamera.transform.rotation = rot;
+                controller.traineeCamera.transform.position = pivot - (rot * Vector3.forward * traineeOrbit.distance);
+
+                Vector3 feetVp = controller.traineeCamera.WorldToViewportPoint(traineeFeetWorld);
+                Vector3 headVp = controller.traineeCamera.WorldToViewportPoint(traineeHeadWorld);
+
+                Assert(Mathf.Abs(feetVp.y) < 0.02f,
+                    $"Feet must align with the bottom of the camera view (viewport.y == 0), got {feetVp.y:F3}");
+                Assert(headVp.y > 0.82f && headVp.y < 0.98f,
+                    $"Head height must fill the top of the camera view (0.82 < viewport.y < 0.98), got {headVp.y:F3}");
+
+                // Verify updating athlete height dynamically adjusts camera zoom framing
+                controller.SetTraineeHeight(200f);
+                Assert(traineeOrbit.focusOffset.y > 1.10f,
+                    "Increasing athlete height to 200 cm must elevate focusOffset.y to keep feet at bottom of view");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+                PlayerPrefs.DeleteKey(CoachTraineeSplitScreenController.PREF_KEY_TRAINEE_HEIGHT);
+                PlayerPrefs.DeleteKey(CoachTraineeSplitScreenController.PREF_KEY_COACH_HEIGHT);
             }
         }
 

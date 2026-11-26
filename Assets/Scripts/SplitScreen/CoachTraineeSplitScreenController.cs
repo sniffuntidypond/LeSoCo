@@ -6092,6 +6092,9 @@ namespace LeSoCo.SplitScreen
             if (traineeAvatarRoot != null) ApplyAvatarScale(traineeAvatarRoot, traineeAnimator, traineeHeightCm);
             if (coachAvatarRoot != null) ApplyAvatarScale(coachAvatarRoot, coachAnimator, coachHeightCm);
 
+            if (traineeOrbitCam != null) traineeOrbitCam.ApplyHeightFraming(traineeHeightCm / 100f, updateCurrentDistance: true);
+            if (coachOrbitCam != null) coachOrbitCam.ApplyHeightFraming(coachHeightCm / 100f, updateCurrentDistance: true);
+
             UpdateHeightUI();
             UpdateHeadReferenceLine();
         }
@@ -6145,6 +6148,10 @@ namespace LeSoCo.SplitScreen
             {
                 ApplyAvatarScale(traineeAvatarRoot, traineeAnimator, traineeHeightCm);
             }
+            if (traineeOrbitCam != null)
+            {
+                traineeOrbitCam.ApplyHeightFraming(traineeHeightCm / 100f, updateCurrentDistance: true);
+            }
             UpdateHeightUI();
             UpdateHeadReferenceLine();
             float hM = traineeHeightCm / 100f;
@@ -6166,6 +6173,10 @@ namespace LeSoCo.SplitScreen
             if (coachAvatarRoot != null)
             {
                 ApplyAvatarScale(coachAvatarRoot, coachAnimator, coachHeightCm);
+            }
+            if (coachOrbitCam != null)
+            {
+                coachOrbitCam.ApplyHeightFraming(coachHeightCm / 100f, updateCurrentDistance: true);
             }
             UpdateHeightUI();
             UpdateHeadReferenceLine();
