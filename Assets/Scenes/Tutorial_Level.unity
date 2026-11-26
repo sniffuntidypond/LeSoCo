@@ -18051,7 +18051,7 @@ MonoBehaviour:
       sensorCount: 12
       skeleton: UnityHumanoid
       avatarName: Standard_Soccer_Player
-      appVersion: LeSoCo_v1.3.6
+      appVersion: LeSoCo_v1.3.7
       hasRawMotion: 1
       hasPolishedMotion: 1
       hasKeyPoses: 1
@@ -18096,7 +18096,7 @@ MonoBehaviour:
       sensorCount: 12
       skeleton: UnityHumanoid
       avatarName: Standard_Soccer_Player
-      appVersion: LeSoCo_v1.3.6
+      appVersion: LeSoCo_v1.3.7
       hasRawMotion: 1
       hasPolishedMotion: 1
       hasKeyPoses: 1
@@ -20475,7 +20475,7 @@ MonoBehaviour:
       sensorCount: 12
       skeleton: UnityHumanoid
       avatarName: Standard_Soccer_Player
-      appVersion: LeSoCo_v1.3.6
+      appVersion: LeSoCo_v1.3.7
       hasRawMotion: 1
       hasPolishedMotion: 1
       hasKeyPoses: 1
@@ -20520,7 +20520,7 @@ MonoBehaviour:
       sensorCount: 12
       skeleton: UnityHumanoid
       avatarName: Standard_Soccer_Player
-      appVersion: LeSoCo_v1.3.6
+      appVersion: LeSoCo_v1.3.7
       hasRawMotion: 1
       hasPolishedMotion: 1
       hasKeyPoses: 1
