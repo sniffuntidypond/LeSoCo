@@ -4326,29 +4326,58 @@ namespace LeSoCo.SplitScreen
 
         public void ResetBothCameras()
         {
-            if (traineeOrbitCam != null) traineeOrbitCam.SetPresetView(CameraViewPreset.Perspective, smooth: true);
-            if (coachOrbitCam != null) coachOrbitCam.SetPresetView(CameraViewPreset.Perspective, smooth: true);
-            ShowStatus("Both camera views reset to 3/4 perspective.", Color.white);
+            bool hasTrainee = traineeOrbitCam != null && traineeOrbitCam.HasMotionImported();
+            bool hasCoach = coachOrbitCam != null && coachOrbitCam.HasMotionImported();
+            if (!hasTrainee && !hasCoach)
+            {
+                if (traineeOrbitCam != null) traineeOrbitCam.SetPresetView(CameraViewPreset.Perspective, smooth: false);
+                if (coachOrbitCam != null) coachOrbitCam.SetPresetView(CameraViewPreset.Perspective, smooth: false);
+                if (!isResettingSession)
+                {
+                    ShowStatus("Cannot reset camera views: No motion clip imported.", ModernUITheme.BtnRecord);
+                }
+                return;
+            }
+            if (traineeOrbitCam != null && hasTrainee) traineeOrbitCam.SetPresetView(CameraViewPreset.Perspective, smooth: true);
+            if (coachOrbitCam != null && hasCoach) coachOrbitCam.SetPresetView(CameraViewPreset.Perspective, smooth: true);
+            ShowStatus("Camera views reset to 3/4 perspective.", Color.white);
         }
 
         public void FrameActiveCamera()
         {
             if (isCamerasSynced)
             {
-                if (traineeOrbitCam != null) traineeOrbitCam.FrameCharacter(smooth: true);
-                if (coachOrbitCam != null) coachOrbitCam.FrameCharacter(smooth: true);
-                ShowStatus("Both camera views framed on athletes.", Color.white);
+                bool hasTrainee = traineeOrbitCam != null && traineeOrbitCam.HasMotionImported();
+                bool hasCoach = coachOrbitCam != null && coachOrbitCam.HasMotionImported();
+                if (!hasTrainee && !hasCoach)
+                {
+                    ShowStatus("Cannot frame cameras: No motion clip imported.", ModernUITheme.BtnRecord);
+                    return;
+                }
+                if (hasTrainee) traineeOrbitCam.FrameCharacter(smooth: true);
+                if (hasCoach) coachOrbitCam.FrameCharacter(smooth: true);
+                ShowStatus("Camera views framed on athletes.", Color.white);
             }
             else
             {
                 bool isCoach = lastClickedSide == SplitScreenTargetSide.Coach;
                 if (isCoach && coachOrbitCam != null)
                 {
+                    if (!coachOrbitCam.HasMotionImported())
+                    {
+                        ShowStatus("Cannot frame Coach camera: No motion clip imported.", ModernUITheme.BtnRecord);
+                        return;
+                    }
                     coachOrbitCam.FrameCharacter(smooth: true);
                     ShowStatus("Coach camera view framed on athlete.", ModernUITheme.TextAccentGold);
                 }
                 else if (!isCoach && traineeOrbitCam != null)
                 {
+                    if (!traineeOrbitCam.HasMotionImported())
+                    {
+                        ShowStatus("Cannot frame Trainee camera: No motion clip imported.", ModernUITheme.BtnRecord);
+                        return;
+                    }
                     traineeOrbitCam.FrameCharacter(smooth: true);
                     ShowStatus("Trainee camera view framed on athlete.", ModernUITheme.TextAccentCyan);
                 }
@@ -4359,20 +4388,37 @@ namespace LeSoCo.SplitScreen
         {
             if (isCamerasSynced)
             {
-                if (traineeOrbitCam != null) traineeOrbitCam.SetPresetView(preset, smooth: true);
-                if (coachOrbitCam != null) coachOrbitCam.SetPresetView(preset, smooth: true);
-                ShowStatus($"Both Cameras Switched to {preset.ToString().ToUpper()} View", ModernUITheme.TextAccentCyan);
+                bool hasTrainee = traineeOrbitCam != null && traineeOrbitCam.HasMotionImported();
+                bool hasCoach = coachOrbitCam != null && coachOrbitCam.HasMotionImported();
+                if (!hasTrainee && !hasCoach)
+                {
+                    ShowStatus("Cannot change camera view: No motion clip imported.", ModernUITheme.BtnRecord);
+                    return;
+                }
+                if (hasTrainee) traineeOrbitCam.SetPresetView(preset, smooth: true);
+                if (hasCoach) coachOrbitCam.SetPresetView(preset, smooth: true);
+                ShowStatus($"Cameras Switched to {preset.ToString().ToUpper()} View", ModernUITheme.TextAccentCyan);
             }
             else
             {
                 bool isCoach = lastClickedSide == SplitScreenTargetSide.Coach;
                 if (isCoach && coachOrbitCam != null)
                 {
+                    if (!coachOrbitCam.HasMotionImported())
+                    {
+                        ShowStatus("Cannot change Coach camera view: No motion clip imported.", ModernUITheme.BtnRecord);
+                        return;
+                    }
                     coachOrbitCam.SetPresetView(preset, smooth: true);
                     ShowStatus($"Coach Camera Switched to {preset.ToString().ToUpper()} View", ModernUITheme.TextAccentGold);
                 }
                 else if (!isCoach && traineeOrbitCam != null)
                 {
+                    if (!traineeOrbitCam.HasMotionImported())
+                    {
+                        ShowStatus("Cannot change Trainee camera view: No motion clip imported.", ModernUITheme.BtnRecord);
+                        return;
+                    }
                     traineeOrbitCam.SetPresetView(preset, smooth: true);
                     ShowStatus($"Trainee Camera Switched to {preset.ToString().ToUpper()} View", ModernUITheme.TextAccentCyan);
                 }
@@ -5962,21 +6008,58 @@ namespace LeSoCo.SplitScreen
 
             GameObject frameBtnGO = CreateToolbarButton("Btn_Frame", "FRAME", barGO.transform, 66f, () =>
             {
+                if (!orbitCam.HasMotionImported())
+                {
+                    ShowStatus($"Cannot frame {(isLeft ? "Trainee" : "Coach")} camera: No motion clip imported.", ModernUITheme.BtnRecord);
+                    return;
+                }
                 orbitCam.FrameCharacter(true);
                 ShowStatus((isLeft ? "Trainee" : "Coach") + " camera framed on athlete", accentCol);
             });
             AttachOrUpdateButtonIcon(frameBtnGO, "icon_frame", ModernUITheme.TextPrimary, "FRAME", ModernUITheme.TextPrimary, 13f, 4f);
 
             // Quick Rotate buttons
-            GameObject rotLeftGO = CreateToolbarButton("Btn_RotLeft", "", barGO.transform, 26f, () => orbitCam.OrbitCamera(-30f, 0f));
+            GameObject rotLeftGO = CreateToolbarButton("Btn_RotLeft", "", barGO.transform, 26f, () =>
+            {
+                if (!orbitCam.HasMotionImported())
+                {
+                    ShowStatus($"Cannot rotate {(isLeft ? "Trainee" : "Coach")} camera: No motion clip imported.", ModernUITheme.BtnRecord);
+                    return;
+                }
+                orbitCam.OrbitCamera(-30f, 0f);
+            });
             AttachOrUpdateButtonIcon(rotLeftGO, "icon_rot_left", ModernUITheme.TextPrimary, "", ModernUITheme.TextPrimary, 14f, 0f);
 
-            GameObject rotRightGO = CreateToolbarButton("Btn_RotRight", "", barGO.transform, 26f, () => orbitCam.OrbitCamera(30f, 0f));
+            GameObject rotRightGO = CreateToolbarButton("Btn_RotRight", "", barGO.transform, 26f, () =>
+            {
+                if (!orbitCam.HasMotionImported())
+                {
+                    ShowStatus($"Cannot rotate {(isLeft ? "Trainee" : "Coach")} camera: No motion clip imported.", ModernUITheme.BtnRecord);
+                    return;
+                }
+                orbitCam.OrbitCamera(30f, 0f);
+            });
             AttachOrUpdateButtonIcon(rotRightGO, "icon_rot_right", ModernUITheme.TextPrimary, "", ModernUITheme.TextPrimary, 14f, 0f);
 
             // Quick Zoom buttons
-            CreateToolbarButton("Btn_ZoomIn", "+", barGO.transform, 22f, () => orbitCam.ZoomCamera(-0.4f));
-            CreateToolbarButton("Btn_ZoomOut", "-", barGO.transform, 22f, () => orbitCam.ZoomCamera(0.4f));
+            CreateToolbarButton("Btn_ZoomIn", "+", barGO.transform, 22f, () =>
+            {
+                if (!orbitCam.HasMotionImported())
+                {
+                    ShowStatus($"Cannot zoom {(isLeft ? "Trainee" : "Coach")} camera: No motion clip imported.", ModernUITheme.BtnRecord);
+                    return;
+                }
+                orbitCam.ZoomCamera(-0.4f);
+            });
+            CreateToolbarButton("Btn_ZoomOut", "-", barGO.transform, 22f, () =>
+            {
+                if (!orbitCam.HasMotionImported())
+                {
+                    ShowStatus($"Cannot zoom {(isLeft ? "Trainee" : "Coach")} camera: No motion clip imported.", ModernUITheme.BtnRecord);
+                    return;
+                }
+                orbitCam.ZoomCamera(0.4f);
+            });
 
             // Reposition Hint Text slightly above toolbar if present
             Transform hintT = parent.Find(isLeft ? "Text_TraineeCamHint" : "Text_CoachCamHint");
@@ -5999,8 +6082,13 @@ namespace LeSoCo.SplitScreen
         private void SetCameraPreset(SplitScreenOrbitCamera cam, CameraViewPreset preset, string label)
         {
             if (cam == null) return;
-            cam.SetPresetView(preset, smooth: true);
             string role = (cam == traineeOrbitCam) ? "Trainee" : "Coach";
+            if (!cam.HasMotionImported())
+            {
+                ShowStatus($"Cannot change {role} camera view: No motion clip imported.", ModernUITheme.BtnRecord);
+                return;
+            }
+            cam.SetPresetView(preset, smooth: true);
             Color col = (cam == traineeOrbitCam) ? ModernUITheme.TextAccentCyan : ModernUITheme.TextAccentGold;
             ShowStatus(isCamerasSynced ? $"Both Cameras Switched to {label} View" : $"{role} Camera Switched to {label} View", col);
         }

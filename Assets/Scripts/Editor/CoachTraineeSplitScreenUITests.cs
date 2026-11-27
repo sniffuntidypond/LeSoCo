@@ -46,6 +46,7 @@ namespace LeSoCo.EditorScripts
             Test("Split Screen UI Button Icons Attached and No Missing Glyphs", TestSplitScreenButtonIconsAndNoMissingGlyphs, ref passed, ref failed);
             Test("Split Screen Dual Viewports Are Layer-Isolated While Retaining Full Orbit Rotation", TestSplitScreenDualViewportIsolationAndOrbitRotation, ref passed, ref failed);
             Test("Camera Zooms Into Feet At Viewport Bottom And Frames User Height", TestCameraZoomsToFeetAtBottomAndFramesUserHeight, ref passed, ref failed);
+            Test("Camera Cannot Turn, Pan, Or Zoom When No Motion Is Imported In Split Screen", TestCameraLockedWhenNoMotionImported, ref passed, ref failed);
 
             Debug.Log("=========================================================");
             Debug.Log($"[TEST SUMMARY] Total: {passed + failed} | Passed: {passed} | Failed: {failed}");
@@ -1204,6 +1205,74 @@ namespace LeSoCo.EditorScripts
                 UnityEngine.Object.DestroyImmediate(root);
                 PlayerPrefs.DeleteKey(CoachTraineeSplitScreenController.PREF_KEY_TRAINEE_HEIGHT);
                 PlayerPrefs.DeleteKey(CoachTraineeSplitScreenController.PREF_KEY_COACH_HEIGHT);
+            }
+        }
+
+        private static void TestCameraLockedWhenNoMotionImported()
+        {
+            var (root, controller) = CreateTestHarness();
+            try
+            {
+                var traineeOrbit = controller.traineeCamera.gameObject.AddComponent<SplitScreenOrbitCamera>();
+                var coachOrbit = controller.coachCamera.gameObject.AddComponent<SplitScreenOrbitCamera>();
+                controller.traineeOrbitCam = traineeOrbit;
+                controller.coachOrbitCam = coachOrbit;
+
+                // Clear all motion clips and frames
+                controller.currentTraineeClip = null;
+                controller.currentCoachClip = null;
+                controller.traineeFrames.Clear();
+                controller.coachFrames.Clear();
+                controller.EnsureEmptyPromptsExist();
+                controller.UpdatePromptVisibility();
+
+                // 1. Empty state warnings must remain visible
+                Assert(controller.traineePrompt != null && controller.traineePrompt.activeSelf,
+                    "Trainee empty state warning must remain visible when no motion is imported");
+                Assert(controller.coachPrompt != null && controller.coachPrompt.activeSelf,
+                    "Coach empty state warning must remain visible when no motion is imported");
+
+                // 2. HasMotionImported() must be false for both cameras
+                Assert(!traineeOrbit.HasMotionImported(), "Trainee camera HasMotionImported() must be false when no motion is imported");
+                Assert(!coachOrbit.HasMotionImported(), "Coach camera HasMotionImported() must be false when no motion is imported");
+
+                // 3. Attempting to turn, pan, zoom, or change presets when no motion is imported must do nothing
+                float startTraineeYaw = traineeOrbit.targetYaw;
+                float startTraineePitch = traineeOrbit.targetPitch;
+                float startTraineeDist = traineeOrbit.targetDistance;
+                Vector3 startTraineePan = traineeOrbit.targetPanOffset;
+
+                traineeOrbit.OrbitCamera(90f, 25f);
+                traineeOrbit.PanCamera(1.5f, 1.5f);
+                traineeOrbit.ZoomCamera(-1.0f);
+                traineeOrbit.CopyAnglesFrom(180f, 30f);
+
+                Assert(Mathf.Approximately(traineeOrbit.targetYaw, startTraineeYaw),
+                    "Trainee camera yaw must NOT change when no motion is imported");
+                Assert(Mathf.Approximately(traineeOrbit.targetPitch, startTraineePitch),
+                    "Trainee camera pitch must NOT change when no motion is imported");
+                Assert(Mathf.Approximately(traineeOrbit.targetDistance, startTraineeDist),
+                    "Trainee camera distance must NOT change when no motion is imported");
+                Assert(traineeOrbit.targetPanOffset == startTraineePan,
+                    "Trainee camera pan offset must NOT change when no motion is imported");
+
+                // 4. Import motion ONLY for Coach and verify Coach camera can now turn while Trainee camera remains locked
+                controller.currentCoachClip = new LeSoCoClip();
+                controller.coachFrames.Add(new KinematicRingBuffer.FrameData());
+                controller.UpdatePromptVisibility();
+
+                Assert(coachOrbit.HasMotionImported(), "Coach camera HasMotionImported() must be true after importing coach motion");
+                Assert(!traineeOrbit.HasMotionImported(), "Trainee camera HasMotionImported() must remain false");
+                Assert(controller.traineePrompt.activeSelf, "Trainee warning prompt must remain visible");
+
+                float startCoachYaw = coachOrbit.targetYaw;
+                coachOrbit.OrbitCamera(45f, 10f);
+                Assert(Mathf.Approximately(coachOrbit.targetYaw, startCoachYaw + 45f),
+                    "Coach camera must turn normally once Coach motion is imported");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
             }
         }
 

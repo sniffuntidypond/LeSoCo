@@ -115,6 +115,30 @@ namespace LeSoCo.SplitScreen
                                      transform.position.x < 0f ||
                                      viewportRect.x < 0.25f;
 
+        /// <summary>
+        /// Returns true when an .lsc motion clip has been imported for this camera's viewport side.
+        /// When no motion is imported, the user cannot turn/pan/zoom the camera.
+        /// </summary>
+        public bool HasMotionImported()
+        {
+            var controller = CoachTraineeSplitScreenController.Instance ?? GetComponentInParent<CoachTraineeSplitScreenController>();
+            if (controller != null)
+            {
+                if (IsTraineeSide)
+                {
+                    return (controller.traineeFrames != null && controller.traineeFrames.Count > 0) || controller.currentTraineeClip != null;
+                }
+                else
+                {
+                    return (controller.coachFrames != null && controller.coachFrames.Count > 0) || controller.currentCoachClip != null;
+                }
+            }
+
+            // Fallback when no controller is bound: check if target avatar is active
+            ResolveTargetIfMissing();
+            return target != null && target.gameObject.activeInHierarchy;
+        }
+
         public int GetViewportCullingMask()
         {
             int oppositeLayer = IsTraineeSide ? CoachStudioLayer : TraineeStudioLayer;
@@ -247,6 +271,7 @@ namespace LeSoCo.SplitScreen
 
         public void CopyAnglesFrom(float yaw, float pitch)
         {
+            if (!HasMotionImported()) return;
             CancelFlight();
             targetYaw = yaw;
             targetPitch = Mathf.Clamp(pitch, pitchMin, pitchMax);
@@ -258,6 +283,8 @@ namespace LeSoCo.SplitScreen
         /// </summary>
         public void SetPresetView(CameraViewPreset preset, bool smooth = true)
         {
+            if (smooth && !HasMotionImported()) return;
+
             if (autoFrameFeetToHead)
             {
                 ApplyHeightFraming(GetConfiguredHeightMeters(), updateCurrentDistance: false);
@@ -316,7 +343,7 @@ namespace LeSoCo.SplitScreen
                 targetPitch = currentPitch = destPitch;
             }
 
-            if (syncWithLinkedCamera && linkedCamera != null)
+            if (syncWithLinkedCamera && linkedCamera != null && linkedCamera.HasMotionImported())
             {
                 linkedCamera.SetPresetView(preset, smooth);
             }
@@ -327,6 +354,8 @@ namespace LeSoCo.SplitScreen
         /// </summary>
         public void FrameCharacter(bool smooth = true)
         {
+            if (smooth && !HasMotionImported()) return;
+
             if (autoFrameFeetToHead)
             {
                 ApplyHeightFraming(GetConfiguredHeightMeters(), updateCurrentDistance: false);
@@ -345,7 +374,7 @@ namespace LeSoCo.SplitScreen
                 targetPitch = currentPitch = destPitch;
             }
 
-            if (syncWithLinkedCamera && linkedCamera != null)
+            if (syncWithLinkedCamera && linkedCamera != null && linkedCamera.HasMotionImported())
             {
                 linkedCamera.FrameCharacter(smooth);
             }
@@ -356,11 +385,12 @@ namespace LeSoCo.SplitScreen
         /// </summary>
         public void OrbitCamera(float deltaYaw, float deltaPitch)
         {
+            if (!HasMotionImported()) return;
             CancelFlight();
             targetYaw += deltaYaw;
             targetPitch = Mathf.Clamp(targetPitch + deltaPitch, pitchMin, pitchMax);
 
-            if (syncWithLinkedCamera && linkedCamera != null)
+            if (syncWithLinkedCamera && linkedCamera != null && linkedCamera.HasMotionImported())
             {
                 linkedCamera.CopyAnglesFrom(targetYaw, targetPitch);
             }
@@ -371,6 +401,7 @@ namespace LeSoCo.SplitScreen
         /// </summary>
         public void PanCamera(float deltaX, float deltaY)
         {
+            if (!HasMotionImported()) return;
             CancelFlight();
             Quaternion camRot = Quaternion.Euler(currentPitch, currentYaw, 0f);
             Vector3 right = camRot * Vector3.right;
@@ -379,7 +410,7 @@ namespace LeSoCo.SplitScreen
             targetPanOffset += (right * deltaX + up * deltaY) * step;
             targetPanOffset = ClampPanOffset(targetPanOffset);
 
-            if (syncWithLinkedCamera && linkedCamera != null)
+            if (syncWithLinkedCamera && linkedCamera != null && linkedCamera.HasMotionImported())
             {
                 linkedCamera.targetPanOffset = targetPanOffset;
             }
@@ -390,10 +421,11 @@ namespace LeSoCo.SplitScreen
         /// </summary>
         public void ZoomCamera(float deltaZoom)
         {
+            if (!HasMotionImported()) return;
             CancelFlight();
             targetDistance = Mathf.Clamp(targetDistance + deltaZoom, minDistance, maxDistance);
 
-            if (syncWithLinkedCamera && linkedCamera != null)
+            if (syncWithLinkedCamera && linkedCamera != null && linkedCamera.HasMotionImported())
             {
                 linkedCamera.targetDistance = targetDistance;
             }
@@ -505,8 +537,6 @@ namespace LeSoCo.SplitScreen
 
         private void HandleMouseInput()
         {
-            bool inBounds = IsMouseInsideViewport();
-            bool overInteractiveUI = IsPointerOverInteractiveUI();
             Vector2 currentMouse = Input.mousePosition;
 
             if (!hasValidLastMousePos)
@@ -514,6 +544,18 @@ namespace LeSoCo.SplitScreen
                 lastMousePos = currentMouse;
                 hasValidLastMousePos = true;
             }
+
+            if (!HasMotionImported())
+            {
+                isDraggingOrbit = false;
+                isDraggingPan = false;
+                leftPressStartedClean = false;
+                lastMousePos = currentMouse;
+                return;
+            }
+
+            bool inBounds = IsMouseInsideViewport();
+            bool overInteractiveUI = IsPointerOverInteractiveUI();
 
             bool shiftOrAlt = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) ||
                               Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
@@ -526,7 +568,7 @@ namespace LeSoCo.SplitScreen
                 {
                     CancelFlight();
                     targetDistance = Mathf.Clamp(targetDistance - (scroll * zoomSpeed * targetDistance * 0.35f), minDistance, maxDistance);
-                    if (syncWithLinkedCamera && linkedCamera != null)
+                    if (syncWithLinkedCamera && linkedCamera != null && linkedCamera.HasMotionImported())
                     {
                         linkedCamera.targetDistance = targetDistance;
                     }
@@ -622,7 +664,7 @@ namespace LeSoCo.SplitScreen
                 targetPitch -= mouseDelta.y * degPerPixel;
                 targetPitch = Mathf.Clamp(targetPitch, pitchMin, pitchMax);
 
-                if (syncWithLinkedCamera && linkedCamera != null)
+                if (syncWithLinkedCamera && linkedCamera != null && linkedCamera.HasMotionImported())
                 {
                     linkedCamera.CopyAnglesFrom(targetYaw, targetPitch);
                 }
@@ -640,7 +682,7 @@ namespace LeSoCo.SplitScreen
                 Vector3 panMovement = (-right * mouseDelta.x - up * mouseDelta.y) * (worldPerPixel * panSpeed);
                 targetPanOffset = ClampPanOffset(targetPanOffset + panMovement);
 
-                if (syncWithLinkedCamera && linkedCamera != null)
+                if (syncWithLinkedCamera && linkedCamera != null && linkedCamera.HasMotionImported())
                 {
                     linkedCamera.targetPanOffset = targetPanOffset;
                 }
@@ -650,6 +692,7 @@ namespace LeSoCo.SplitScreen
         private void HandleKeyboardNavigation()
         {
             if (ModernUITheme.IsAnyInputFieldFocused()) return;
+            if (!HasMotionImported()) return;
 
             // Only respond if this camera's screen half is active or hovered
             bool mouseInView = IsMouseInsideViewport();
@@ -683,7 +726,7 @@ namespace LeSoCo.SplitScreen
                 Vector3 panMove = ((viewRot * Vector3.right) * keyH + (viewRot * Vector3.up) * keyV) * (panSpeed * 2.5f * dt);
                 targetPanOffset = ClampPanOffset(targetPanOffset + panMove);
 
-                if (syncWithLinkedCamera && linkedCamera != null)
+                if (syncWithLinkedCamera && linkedCamera != null && linkedCamera.HasMotionImported())
                 {
                     linkedCamera.targetPanOffset = targetPanOffset;
                 }
@@ -698,7 +741,7 @@ namespace LeSoCo.SplitScreen
             {
                 CancelFlight();
                 targetYaw += keyOrbit * rotationSpeed * 0.85f * dt;
-                if (syncWithLinkedCamera && linkedCamera != null)
+                if (syncWithLinkedCamera && linkedCamera != null && linkedCamera.HasMotionImported())
                 {
                     linkedCamera.CopyAnglesFrom(targetYaw, targetPitch);
                 }
