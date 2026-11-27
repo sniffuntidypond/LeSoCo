@@ -755,31 +755,32 @@ namespace LeSoCo.EditorScripts
                 fileMgr.ringBuffer = ringBuffer;
                 fileMgr.replayManager = replayMgr;
 
-                // 1. Initially idle: glow must be inactive
+                // 1. Initially idle: glow must be inactive and attached only to the top-left IconFrame picture
                 dashboard.UpdateRecordingGlowVisuals();
+                Transform iconFrameT = panelGO.transform.Find("Top_Header_Bar/IconFrame");
+                Assert(iconFrameT != null, "Top_Header_Bar/IconFrame should exist.");
                 Assert(!dashboard.IsSessionRecording(), "Session should not be recording initially.");
                 Assert(!dashboard.IsRecordingGlowActive, "Recording glow should be inactive before recording starts.");
                 Assert(dashboard.recordingGlowFrame != null && !dashboard.recordingGlowFrame.activeSelf, "Recording_Glow_Frame should exist and be inactive initially.");
-                Assert(dashboard.recordButtonGlowFrame != null && !dashboard.recordButtonGlowFrame.activeSelf, "Record_Button_Glow should exist and be inactive initially.");
+                Assert(dashboard.recordingGlowFrame.transform.parent == iconFrameT, "Recording_Glow_Frame must be attached exclusively to the IconFrame picture.");
+                Assert(panelGO.transform.Find("Recording_Glow_Frame") == null, "Main dashboard panel must not have a full-panel glow frame.");
 
-                // 2. Start recording: glow must immediately activate
+                // 2. Start recording: only the icon picture glow must activate
                 dashboard.OnRecordClicked();
                 Assert(ringBuffer.isManualRecording, "RingBuffer.isManualRecording should be true after clicking Record.");
                 Assert(dashboard.IsSessionRecording(), "IsSessionRecording() should return true while recording.");
-                Assert(dashboard.IsRecordingGlowActive, "Recording dashboard glow must be active while session is being recorded.");
-                Assert(dashboard.recordingGlowFrame.activeSelf, "Recording_Glow_Frame must be active during recording.");
-                Assert(dashboard.recordButtonGlowFrame.activeSelf, "Record_Button_Glow must be active during recording.");
+                Assert(dashboard.IsRecordingGlowActive, "Recording icon picture glow must be active while session is being recorded.");
+                Assert(dashboard.recordingGlowFrame.activeSelf, "Recording_Glow_Frame on IconFrame must be active during recording.");
 
-                var panelOutline = panelGO.GetComponent<UnityEngine.UI.Outline>();
-                Assert(panelOutline != null && panelOutline.effectColor.r > 0.85f, "Panel outline should glow crimson red during recording.");
+                var iconOutline = iconFrameT.GetComponent<UnityEngine.UI.Outline>();
+                Assert(iconOutline != null && iconOutline.enabled && iconOutline.effectColor.r > 0.85f, "IconFrame outline should glow crimson red during recording.");
 
-                // 3. Stop recording: glow must immediately deactivate
+                // 3. Stop recording: icon picture glow must immediately deactivate
                 dashboard.OnStopClicked();
                 Assert(!ringBuffer.isManualRecording, "RingBuffer.isManualRecording should be false after clicking Stop.");
                 Assert(!dashboard.IsSessionRecording(), "IsSessionRecording() should return false after stopping.");
-                Assert(!dashboard.IsRecordingGlowActive, "Recording dashboard glow must turn off when recording stops.");
+                Assert(!dashboard.IsRecordingGlowActive, "Recording icon picture glow must turn off when recording stops.");
                 Assert(!dashboard.recordingGlowFrame.activeSelf, "Recording_Glow_Frame must be inactive after stopping.");
-                Assert(!dashboard.recordButtonGlowFrame.activeSelf, "Record_Button_Glow must be inactive after stopping.");
 
                 // 4. Reset session and start recording again, then reset while recording
                 dashboard.OnResetSessionClicked();

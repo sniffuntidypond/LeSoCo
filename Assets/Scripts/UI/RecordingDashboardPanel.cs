@@ -53,20 +53,16 @@ namespace LeSoCo.UI
         [Header("Recording Session Glow")]
         public GameObject dashboardPanelRoot;
         public GameObject recordingGlowFrame;
-        public GameObject recordButtonGlowFrame;
         private readonly List<Image> glowBorderImages = new List<Image>();
         private readonly List<Image> glowInnerRimImages = new List<Image>();
         private readonly List<Image> glowHaloImages = new List<Image>();
-        private readonly List<Image> glowOuterHaloImages = new List<Image>();
-        private readonly List<Image> recordBtnGlowImages = new List<Image>();
-        private Outline dashboardPanelOutline;
-        private Shadow dashboardPanelShadow;
-        private Image dashboardHeaderImage;
+        private Image iconRadialGlowImage;
         private Image dashboardIconFrameImage;
         private Outline dashboardIconFrameOutline;
+        private static Sprite s_RecordingIconRadialGlowSprite;
 
         /// <summary>
-        /// True when the Recording Dashboard is actively displaying its live recording glow.
+        /// True when the Recording Dashboard icon picture is actively displaying its live recording glow.
         /// </summary>
         public bool IsRecordingGlowActive => recordingGlowFrame != null && recordingGlowFrame.activeSelf;
 
@@ -647,102 +643,70 @@ namespace LeSoCo.UI
         }
 
         /// <summary>
-        /// Ensures the non-blocking multi-layered Recording Glow Frame and Record Button Glow Halo exist
-        /// on the Recording Dashboard panel so that active recording sessions display an unmistakable crimson glow.
+        /// Ensures the recording glow exists exclusively on the top-left Recording Dashboard icon picture
+        /// (Top_Header_Bar/IconFrame) so only the recording icon picture glows while a session is being recorded.
         /// </summary>
         public void EnsureRecordingGlowUI()
         {
             GameObject panelGO = ResolveDashboardPanelObject();
-            if (panelGO != null)
+            if (panelGO == null) return;
+
+            // Clean up any legacy full-panel or record-button glow objects if present
+            Transform legacyPanelGlow = panelGO.transform.Find("Recording_Glow_Frame");
+            if (legacyPanelGlow != null)
             {
-                dashboardPanelOutline = panelGO.GetComponent<Outline>();
-                if (dashboardPanelOutline == null)
-                {
-                    dashboardPanelOutline = panelGO.AddComponent<Outline>();
-                    dashboardPanelOutline.effectColor = ModernUITheme.PanelBorder;
-                    dashboardPanelOutline.effectDistance = new Vector2(1f, -1f);
-                }
-
-                dashboardPanelShadow = panelGO.GetComponent<Shadow>();
-                if (dashboardPanelShadow == null)
-                {
-                    dashboardPanelShadow = panelGO.AddComponent<Shadow>();
-                    dashboardPanelShadow.effectColor = ModernUITheme.DropShadow;
-                    dashboardPanelShadow.effectDistance = new Vector2(0f, -4f);
-                }
-
-                Transform headerT = panelGO.transform.Find("Top_Header_Bar");
-                if (headerT != null)
-                {
-                    dashboardHeaderImage = headerT.GetComponent<Image>();
-                    Transform iconFrameT = headerT.Find("IconFrame");
-                    if (iconFrameT != null)
-                    {
-                        dashboardIconFrameImage = iconFrameT.GetComponent<Image>();
-                        dashboardIconFrameOutline = iconFrameT.GetComponent<Outline>();
-                        if (dashboardIconFrameOutline == null)
-                        {
-                            dashboardIconFrameOutline = iconFrameT.gameObject.AddComponent<Outline>();
-                            dashboardIconFrameOutline.effectColor = new Color(1f, 0.30f, 0.30f, 0.85f);
-                            dashboardIconFrameOutline.effectDistance = new Vector2(1.5f, -1.5f);
-                            dashboardIconFrameOutline.enabled = false;
-                        }
-                    }
-                }
-
-                if (recordingGlowFrame == null)
-                {
-                    Transform existingGlow = panelGO.transform.Find("Recording_Glow_Frame");
-                    if (existingGlow != null)
-                    {
-                        recordingGlowFrame = existingGlow.gameObject;
-                        BindRecordingGlowFrameImages(recordingGlowFrame.transform);
-                    }
-                    else
-                    {
-                        recordingGlowFrame = BuildRecordingGlowFrame(panelGO.transform);
-                    }
-                }
-                else if (glowBorderImages.Count == 0)
-                {
-                    BindRecordingGlowFrameImages(recordingGlowFrame.transform);
-                }
-            }
-
-            if (recordButton == null)
-            {
-                if (panelGO != null)
-                {
-                    recordButton = panelGO.transform.Find("Content_Container/Record_Row/Record_Button")?.GetComponent<Button>();
-                }
+                if (recordingGlowFrame == legacyPanelGlow.gameObject) recordingGlowFrame = null;
+                if (Application.isPlaying) Destroy(legacyPanelGlow.gameObject);
+                else DestroyImmediate(legacyPanelGlow.gameObject);
             }
 
             if (recordButton != null)
             {
-                if (recordButtonGlowFrame == null)
+                Transform legacyBtnGlow = recordButton.transform.Find("Record_Button_Glow");
+                if (legacyBtnGlow != null)
                 {
-                    Transform existingBtnGlow = recordButton.transform.Find("Record_Button_Glow");
-                    if (existingBtnGlow != null)
-                    {
-                        recordButtonGlowFrame = existingBtnGlow.gameObject;
-                        BindRecordButtonGlowImages(recordButtonGlowFrame.transform);
-                    }
-                    else
-                    {
-                        recordButtonGlowFrame = BuildRecordButtonGlowFrame(recordButton.transform);
-                    }
+                    if (Application.isPlaying) Destroy(legacyBtnGlow.gameObject);
+                    else DestroyImmediate(legacyBtnGlow.gameObject);
                 }
-                else if (recordBtnGlowImages.Count == 0)
+            }
+
+            Transform headerT = panelGO.transform.Find("Top_Header_Bar");
+            Transform iconFrameT = headerT != null ? headerT.Find("IconFrame") : panelGO.transform.Find("IconFrame");
+            if (iconFrameT == null) return;
+
+            dashboardIconFrameImage = iconFrameT.GetComponent<Image>();
+            dashboardIconFrameOutline = iconFrameT.GetComponent<Outline>();
+            if (dashboardIconFrameOutline == null)
+            {
+                dashboardIconFrameOutline = iconFrameT.gameObject.AddComponent<Outline>();
+                dashboardIconFrameOutline.effectColor = new Color(1f, 0.25f, 0.25f, 0.90f);
+                dashboardIconFrameOutline.effectDistance = new Vector2(2f, -2f);
+                dashboardIconFrameOutline.enabled = false;
+            }
+
+            if (recordingGlowFrame == null || recordingGlowFrame.transform.parent != iconFrameT)
+            {
+                Transform existingGlow = iconFrameT.Find("Recording_Glow_Frame");
+                if (existingGlow != null)
                 {
-                    BindRecordButtonGlowImages(recordButtonGlowFrame.transform);
+                    recordingGlowFrame = existingGlow.gameObject;
+                    BindRecordingGlowFrameImages(recordingGlowFrame.transform);
                 }
+                else
+                {
+                    recordingGlowFrame = BuildIconPictureGlowFrame(iconFrameT);
+                }
+            }
+            else if (glowBorderImages.Count == 0 && iconRadialGlowImage == null)
+            {
+                BindRecordingGlowFrameImages(recordingGlowFrame.transform);
             }
         }
 
-        private GameObject BuildRecordingGlowFrame(Transform parent)
+        private GameObject BuildIconPictureGlowFrame(Transform iconFrameParent)
         {
             GameObject frameGO = new GameObject("Recording_Glow_Frame", typeof(RectTransform), typeof(CanvasGroup), typeof(LayoutElement));
-            frameGO.transform.SetParent(parent, false);
+            frameGO.transform.SetParent(iconFrameParent, false);
             frameGO.transform.SetAsLastSibling();
 
             RectTransform rt = frameGO.GetComponent<RectTransform>();
@@ -758,34 +722,44 @@ namespace LeSoCo.UI
             LayoutElement le = frameGO.GetComponent<LayoutElement>();
             le.ignoreLayout = true;
 
-            glowOuterHaloImages.Clear();
             glowHaloImages.Clear();
             glowInnerRimImages.Clear();
             glowBorderImages.Clear();
 
-            Color outerHaloCol = new Color(0.94f, 0.14f, 0.14f, 0.18f);
-            glowOuterHaloImages.Add(CreateGlowEdge("OuterHalo_Top", frameGO.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0f), new Vector2(32f, 16f), Vector2.zero, outerHaloCol));
-            glowOuterHaloImages.Add(CreateGlowEdge("OuterHalo_Bottom", frameGO.transform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 1f), new Vector2(32f, 16f), Vector2.zero, outerHaloCol));
-            glowOuterHaloImages.Add(CreateGlowEdge("OuterHalo_Left", frameGO.transform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 0.5f), new Vector2(16f, 32f), Vector2.zero, outerHaloCol));
-            glowOuterHaloImages.Add(CreateGlowEdge("OuterHalo_Right", frameGO.transform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 0.5f), new Vector2(16f, 32f), Vector2.zero, outerHaloCol));
+            // 1. Radial LED bloom directly over the circular recording icon picture
+            GameObject radialGO = new GameObject("Icon_Radial_Glow", typeof(RectTransform), typeof(Image));
+            radialGO.transform.SetParent(frameGO.transform, false);
+            RectTransform radialRT = radialGO.GetComponent<RectTransform>();
+            radialRT.anchorMin = Vector2.zero;
+            radialRT.anchorMax = Vector2.one;
+            radialRT.offsetMin = new Vector2(-4f, -4f);
+            radialRT.offsetMax = new Vector2(4f, 4f);
+            iconRadialGlowImage = radialGO.GetComponent<Image>();
+            iconRadialGlowImage.sprite = GetRecordingIconRadialGlowSprite();
+            iconRadialGlowImage.color = new Color(1f, 0.22f, 0.22f, 0.85f);
+            iconRadialGlowImage.raycastTarget = false;
+            iconRadialGlowImage.maskable = false;
 
-            Color haloCol = new Color(0.98f, 0.20f, 0.20f, 0.36f);
-            glowHaloImages.Add(CreateGlowEdge("Halo_Top", frameGO.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0f), new Vector2(16f, 8f), Vector2.zero, haloCol));
-            glowHaloImages.Add(CreateGlowEdge("Halo_Bottom", frameGO.transform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 1f), new Vector2(16f, 8f), Vector2.zero, haloCol));
-            glowHaloImages.Add(CreateGlowEdge("Halo_Left", frameGO.transform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 0.5f), new Vector2(8f, 16f), Vector2.zero, haloCol));
-            glowHaloImages.Add(CreateGlowEdge("Halo_Right", frameGO.transform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 0.5f), new Vector2(8f, 16f), Vector2.zero, haloCol));
+            // 2. Soft outer halo around the 45x45 picture frame (maskable = false so IconFrame's Mask does not clip it)
+            Color haloCol = new Color(1.00f, 0.18f, 0.18f, 0.45f);
+            glowHaloImages.Add(CreateGlowEdge("Halo_Top", frameGO.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0f), new Vector2(10f, 5f), Vector2.zero, haloCol));
+            glowHaloImages.Add(CreateGlowEdge("Halo_Bottom", frameGO.transform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 1f), new Vector2(10f, 5f), Vector2.zero, haloCol));
+            glowHaloImages.Add(CreateGlowEdge("Halo_Left", frameGO.transform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 0.5f), new Vector2(5f, 10f), Vector2.zero, haloCol));
+            glowHaloImages.Add(CreateGlowEdge("Halo_Right", frameGO.transform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 0.5f), new Vector2(5f, 10f), Vector2.zero, haloCol));
 
-            Color innerCol = new Color(0.98f, 0.22f, 0.22f, 0.24f);
-            glowInnerRimImages.Add(CreateGlowEdge("InnerGlow_Top", frameGO.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(-6f, 6f), new Vector2(0f, -3f), innerCol));
-            glowInnerRimImages.Add(CreateGlowEdge("InnerGlow_Bottom", frameGO.transform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(-6f, 6f), new Vector2(0f, 3f), innerCol));
-            glowInnerRimImages.Add(CreateGlowEdge("InnerGlow_Left", frameGO.transform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(6f, -6f), new Vector2(3f, 0f), innerCol));
-            glowInnerRimImages.Add(CreateGlowEdge("InnerGlow_Right", frameGO.transform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(6f, -6f), new Vector2(-3f, 0f), innerCol));
+            // 3. Soft inner rim glow inside the 45x45 picture frame
+            Color innerCol = new Color(1.00f, 0.22f, 0.22f, 0.32f);
+            glowInnerRimImages.Add(CreateGlowEdge("InnerGlow_Top", frameGO.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(-4f, 4f), new Vector2(0f, -2f), innerCol));
+            glowInnerRimImages.Add(CreateGlowEdge("InnerGlow_Bottom", frameGO.transform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(-4f, 4f), new Vector2(0f, 2f), innerCol));
+            glowInnerRimImages.Add(CreateGlowEdge("InnerGlow_Left", frameGO.transform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(4f, -4f), new Vector2(2f, 0f), innerCol));
+            glowInnerRimImages.Add(CreateGlowEdge("InnerGlow_Right", frameGO.transform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(4f, -4f), new Vector2(-2f, 0f), innerCol));
 
+            // 4. Crisp glowing border right around the 45x45 picture frame
             Color borderCol = new Color(1.00f, 0.28f, 0.28f, 0.95f);
-            glowBorderImages.Add(CreateGlowEdge("Border_Top", frameGO.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, 3.5f), Vector2.zero, borderCol));
-            glowBorderImages.Add(CreateGlowEdge("Border_Bottom", frameGO.transform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 3.5f), Vector2.zero, borderCol));
-            glowBorderImages.Add(CreateGlowEdge("Border_Left", frameGO.transform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(3.5f, 0f), Vector2.zero, borderCol));
-            glowBorderImages.Add(CreateGlowEdge("Border_Right", frameGO.transform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(3.5f, 0f), Vector2.zero, borderCol));
+            glowBorderImages.Add(CreateGlowEdge("Border_Top", frameGO.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, 2f), Vector2.zero, borderCol));
+            glowBorderImages.Add(CreateGlowEdge("Border_Bottom", frameGO.transform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 2f), Vector2.zero, borderCol));
+            glowBorderImages.Add(CreateGlowEdge("Border_Left", frameGO.transform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(2f, 0f), Vector2.zero, borderCol));
+            glowBorderImages.Add(CreateGlowEdge("Border_Right", frameGO.transform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(2f, 0f), Vector2.zero, borderCol));
 
             frameGO.SetActive(false);
             return frameGO;
@@ -794,18 +768,23 @@ namespace LeSoCo.UI
         private void BindRecordingGlowFrameImages(Transform frameT)
         {
             if (frameT == null) return;
-            glowOuterHaloImages.Clear();
             glowHaloImages.Clear();
             glowInnerRimImages.Clear();
             glowBorderImages.Clear();
+            iconRadialGlowImage = null;
 
             foreach (Transform child in frameT)
             {
                 Image img = child.GetComponent<Image>();
                 if (img == null) continue;
                 img.raycastTarget = false;
-                if (child.name.StartsWith("OuterHalo_", System.StringComparison.Ordinal))
-                    glowOuterHaloImages.Add(img);
+                img.maskable = false;
+                if (child.name == "Icon_Radial_Glow")
+                {
+                    iconRadialGlowImage = img;
+                    if (iconRadialGlowImage.sprite == null)
+                        iconRadialGlowImage.sprite = GetRecordingIconRadialGlowSprite();
+                }
                 else if (child.name.StartsWith("Halo_", System.StringComparison.Ordinal))
                     glowHaloImages.Add(img);
                 else if (child.name.StartsWith("InnerGlow_", System.StringComparison.Ordinal))
@@ -815,49 +794,52 @@ namespace LeSoCo.UI
             }
         }
 
-        private GameObject BuildRecordButtonGlowFrame(Transform btnParent)
+        private static Sprite GetRecordingIconRadialGlowSprite()
         {
-            GameObject btnGlowGO = new GameObject("Record_Button_Glow", typeof(RectTransform), typeof(CanvasGroup), typeof(LayoutElement));
-            btnGlowGO.transform.SetParent(btnParent, false);
-            btnGlowGO.transform.SetAsFirstSibling();
+            if (s_RecordingIconRadialGlowSprite != null) return s_RecordingIconRadialGlowSprite;
 
-            RectTransform rt = btnGlowGO.GetComponent<RectTransform>();
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = Vector2.zero;
-            rt.offsetMax = Vector2.zero;
-
-            CanvasGroup cg = btnGlowGO.GetComponent<CanvasGroup>();
-            cg.blocksRaycasts = false;
-            cg.interactable = false;
-
-            LayoutElement le = btnGlowGO.GetComponent<LayoutElement>();
-            le.ignoreLayout = true;
-
-            recordBtnGlowImages.Clear();
-            Color btnHaloCol = new Color(1.00f, 0.24f, 0.24f, 0.35f);
-            recordBtnGlowImages.Add(CreateGlowEdge("Halo_Top", btnGlowGO.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0f), new Vector2(12f, 6f), Vector2.zero, btnHaloCol));
-            recordBtnGlowImages.Add(CreateGlowEdge("Halo_Bottom", btnGlowGO.transform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 1f), new Vector2(12f, 6f), Vector2.zero, btnHaloCol));
-            recordBtnGlowImages.Add(CreateGlowEdge("Halo_Left", btnGlowGO.transform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 0.5f), new Vector2(6f, 12f), Vector2.zero, btnHaloCol));
-            recordBtnGlowImages.Add(CreateGlowEdge("Halo_Right", btnGlowGO.transform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 0.5f), new Vector2(6f, 12f), Vector2.zero, btnHaloCol));
-
-            btnGlowGO.SetActive(false);
-            return btnGlowGO;
-        }
-
-        private void BindRecordButtonGlowImages(Transform btnGlowT)
-        {
-            if (btnGlowT == null) return;
-            recordBtnGlowImages.Clear();
-            foreach (Transform child in btnGlowT)
+            const int size = 128;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
             {
-                Image img = child.GetComponent<Image>();
-                if (img != null)
+                name = "LeSoCo_RecordingIcon_RadialGlow",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.DontSaveInBuild | HideFlags.DontSaveInEditor
+            };
+
+            Color32[] pixels = new Color32[size * size];
+            float center = size * 0.5f;
+
+            for (int y = 0; y < size; y++)
+            {
+                float dy = ((y + 0.5f) - center) / center;
+                for (int x = 0; x < size; x++)
                 {
-                    img.raycastTarget = false;
-                    recordBtnGlowImages.Add(img);
+                    float dx = ((x + 0.5f) - center) / center;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+
+                    // Core bloom over the center red dot (d <= 0.28) + ring glow over the outer ring (d ~ 0.43) + soft radial halo
+                    float coreGlow = Mathf.Exp(-d * d * 9.5f);
+                    float ringDist = d - 0.43f;
+                    float ringGlow = Mathf.Exp(-ringDist * ringDist * 85f) * 0.65f;
+                    float radialFalloff = Mathf.Clamp01(1f - d);
+                    float ambientHalo = radialFalloff * radialFalloff * 0.40f;
+
+                    float alpha = Mathf.Clamp01(coreGlow * 0.72f + ringGlow + ambientHalo);
+                    byte r = 255;
+                    byte g = (byte)Mathf.Clamp(Mathf.RoundToInt(40f + coreGlow * 70f), 0, 255);
+                    byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(40f + coreGlow * 70f), 0, 255);
+                    byte a = (byte)Mathf.RoundToInt(alpha * 255f);
+                    pixels[y * size + x] = new Color32(r, g, b, a);
                 }
             }
+
+            tex.SetPixels32(pixels);
+            tex.Apply(false, false);
+
+            s_RecordingIconRadialGlowSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+            s_RecordingIconRadialGlowSprite.name = "LeSoCo_RecordingIcon_RadialGlow";
+            return s_RecordingIconRadialGlowSprite;
         }
 
         private static Image CreateGlowEdge(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 sizeDelta, Vector2 pos, Color color)
@@ -873,6 +855,7 @@ namespace LeSoCo.UI
             Image img = go.GetComponent<Image>();
             img.color = color;
             img.raycastTarget = false;
+            img.maskable = false;
             return img;
         }
 
@@ -890,7 +873,7 @@ namespace LeSoCo.UI
         }
 
         /// <summary>
-        /// Updates the Recording Dashboard's live recording glow effect to indicate
+        /// Updates the Recording Dashboard's top-left icon picture glow effect to indicate
         /// whether the session is currently being recorded.
         /// </summary>
         public void UpdateRecordingGlowVisuals(bool? isRecordingOverride = null)
@@ -911,13 +894,17 @@ namespace LeSoCo.UI
                 {
                     recordingGlowFrame.transform.SetAsLastSibling();
 
+                    if (iconRadialGlowImage != null)
+                    {
+                        iconRadialGlowImage.color = new Color(1f, 0.25f, 0.25f, Mathf.Lerp(0.45f, 0.90f, pulse));
+                    }
+
                     Color borderCol = Color.Lerp(
-                        new Color(0.94f, 0.20f, 0.20f, 0.82f),
-                        new Color(1.00f, 0.38f, 0.38f, 1.00f),
+                        new Color(0.94f, 0.18f, 0.18f, 0.85f),
+                        new Color(1.00f, 0.40f, 0.40f, 1.00f),
                         pulse);
-                    Color innerCol = new Color(0.98f, 0.22f, 0.22f, Mathf.Lerp(0.14f, 0.30f, pulse));
-                    Color haloCol = new Color(0.98f, 0.20f, 0.20f, Mathf.Lerp(0.24f, 0.46f, pulse));
-                    Color outerHaloCol = new Color(0.94f, 0.14f, 0.14f, Mathf.Lerp(0.10f, 0.24f, pulse));
+                    Color innerCol = new Color(1.00f, 0.22f, 0.22f, Mathf.Lerp(0.18f, 0.38f, pulse));
+                    Color haloCol = new Color(1.00f, 0.18f, 0.18f, Mathf.Lerp(0.25f, 0.52f, pulse));
 
                     for (int i = 0; i < glowBorderImages.Count; i++)
                     {
@@ -931,74 +918,6 @@ namespace LeSoCo.UI
                     {
                         if (glowHaloImages[i] != null) glowHaloImages[i].color = haloCol;
                     }
-                    for (int i = 0; i < glowOuterHaloImages.Count; i++)
-                    {
-                        if (glowOuterHaloImages[i] != null) glowOuterHaloImages[i].color = outerHaloCol;
-                    }
-                }
-            }
-
-            if (recordButtonGlowFrame != null)
-            {
-                if (recordButtonGlowFrame.activeSelf != isRec)
-                {
-                    recordButtonGlowFrame.SetActive(isRec);
-                }
-                if (isRec)
-                {
-                    Color btnHaloCol = new Color(1.00f, 0.24f, 0.24f, Mathf.Lerp(0.22f, 0.45f, pulse));
-                    for (int i = 0; i < recordBtnGlowImages.Count; i++)
-                    {
-                        if (recordBtnGlowImages[i] != null) recordBtnGlowImages[i].color = btnHaloCol;
-                    }
-                }
-            }
-
-            if (dashboardPanelOutline != null)
-            {
-                if (isRec)
-                {
-                    dashboardPanelOutline.effectColor = Color.Lerp(
-                        new Color(0.94f, 0.22f, 0.22f, 0.78f),
-                        new Color(1.00f, 0.42f, 0.42f, 1.00f),
-                        pulse);
-                    dashboardPanelOutline.effectDistance = new Vector2(2f, -2f);
-                    dashboardPanelOutline.enabled = true;
-                }
-                else
-                {
-                    dashboardPanelOutline.effectColor = ModernUITheme.PanelBorder;
-                    dashboardPanelOutline.effectDistance = new Vector2(1f, -1f);
-                }
-            }
-
-            if (dashboardPanelShadow != null)
-            {
-                if (isRec)
-                {
-                    dashboardPanelShadow.effectColor = new Color(0.95f, 0.15f, 0.15f, Mathf.Lerp(0.35f, 0.62f, pulse));
-                    dashboardPanelShadow.effectDistance = new Vector2(0f, -4f);
-                    dashboardPanelShadow.enabled = true;
-                }
-                else
-                {
-                    dashboardPanelShadow.effectColor = ModernUITheme.DropShadow;
-                    dashboardPanelShadow.effectDistance = new Vector2(0f, -4f);
-                }
-            }
-
-            if (dashboardHeaderImage != null)
-            {
-                if (isRec)
-                {
-                    dashboardHeaderImage.color = Color.Lerp(
-                        ModernUITheme.PanelHeader,
-                        new Color(0.28f, 0.10f, 0.14f, 0.98f),
-                        Mathf.Lerp(0.45f, 0.85f, pulse));
-                }
-                else
-                {
-                    dashboardHeaderImage.color = ModernUITheme.PanelHeader;
                 }
             }
 
@@ -1022,8 +941,8 @@ namespace LeSoCo.UI
                 dashboardIconFrameOutline.enabled = isRec;
                 if (isRec)
                 {
-                    dashboardIconFrameOutline.effectColor = new Color(1f, 0.32f, 0.32f, Mathf.Lerp(0.55f, 0.95f, pulse));
-                    dashboardIconFrameOutline.effectDistance = new Vector2(1.5f, -1.5f);
+                    dashboardIconFrameOutline.effectColor = new Color(1f, 0.30f, 0.30f, Mathf.Lerp(0.60f, 1.00f, pulse));
+                    dashboardIconFrameOutline.effectDistance = new Vector2(2f, -2f);
                 }
             }
         }
@@ -1926,7 +1845,6 @@ namespace LeSoCo.UI
                 var img = recordButton.GetComponent<Image>();
                 var tt = recordButton.GetComponent<TooltipTrigger>();
                 bool isRec = isCurrentlyRec;
-                float recPulse = (Mathf.Sin(Time.unscaledTime * 5f) + 1f) * 0.5f;
 
                 if (isRec)
                 {
@@ -1938,27 +1856,16 @@ namespace LeSoCo.UI
                 bool canRecord = !hasRecordedThisSession && !isRec;
                 recordButton.interactable = canRecord;
 
-                var recColors = recordButton.colors;
-                recColors.disabledColor = isRec ? Color.white : new Color(0.78f, 0.78f, 0.78f, 0.5f);
-                recordButton.colors = recColors;
-
                 if (txt != null)
                 {
                     txt.text = "<size=200%>\u25CF</size>";
-                    if (isRec)
-                    {
-                        txt.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.75f, 1f, recPulse));
-                    }
-                    else
-                    {
-                        txt.color = canRecord ? ModernUITheme.TextPrimary : new Color(1f, 1f, 1f, 0.40f);
-                    }
+                    txt.color = canRecord ? ModernUITheme.TextPrimary : new Color(1f, 1f, 1f, 0.40f);
                 }
                 if (img != null)
                 {
                     if (isRec)
                     {
-                        img.color = Color.Lerp(ModernUITheme.BtnRecord, new Color(1f, 0.38f, 0.38f, 1f), recPulse);
+                        img.color = new Color(0.55f, 0.18f, 0.2f, 0.6f);
                     }
                     else if (hasRecordedThisSession)
                     {
@@ -1967,20 +1874,6 @@ namespace LeSoCo.UI
                     else
                     {
                         img.color = ModernUITheme.BtnRecord;
-                    }
-                }
-                var recOutline = recordButton.GetComponent<Outline>();
-                if (recOutline != null)
-                {
-                    if (isRec)
-                    {
-                        recOutline.effectColor = Color.Lerp(new Color(0.96f, 0.25f, 0.25f, 0.75f), new Color(1f, 0.65f, 0.65f, 1f), recPulse);
-                        recOutline.effectDistance = new Vector2(2f, -2f);
-                    }
-                    else
-                    {
-                        recOutline.effectColor = new Color(0.94f, 0.27f, 0.27f, 0.45f);
-                        recOutline.effectDistance = new Vector2(1f, -1f);
                     }
                 }
                 if (isRec)
