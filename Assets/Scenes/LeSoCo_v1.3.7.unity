@@ -1667,6 +1667,8 @@ MonoBehaviour:
   searchWiderButton: {fileID: 0}
   statusText: {fileID: 1548819196}
   currentlyLoadedText: {fileID: 1381202496}
+  dashboardPanelRoot: {fileID: 0}
+  recordingGlowFrame: {fileID: 0}
 --- !u!114 &114058248
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1707,6 +1709,7 @@ MonoBehaviour:
   tutorialBtn: {fileID: 0}
   videoEditorBtn: {fileID: 0}
   splitScreenBtn: {fileID: 0}
+  quitAppBtn: {fileID: 0}
   presetDropdown: {fileID: 1924467258}
   loadBtn: {fileID: 1103912804}
   newPresetInput: {fileID: 879756470}
@@ -7013,6 +7016,7 @@ MonoBehaviour:
   expandedHeight: 390
   expandedWidth: 300
   foldedHeight: 45
+  allowSnapping: 1
   parentPanel: {fileID: 0}
   childPanels: []
 --- !u!114 &383652525
@@ -11353,6 +11357,7 @@ MonoBehaviour:
   expandedHeight: 360
   expandedWidth: 400
   foldedHeight: 45
+  allowSnapping: 1
   parentPanel: {fileID: 0}
   childPanels: []
 --- !u!114 &647911831
@@ -12753,6 +12758,7 @@ MonoBehaviour:
   expandedHeight: 250
   expandedWidth: 1000
   foldedHeight: 75
+  allowSnapping: 1
   parentPanel: {fileID: 0}
   childPanels: []
 --- !u!114 &766813299
@@ -12788,6 +12794,7 @@ MonoBehaviour:
   slideDuration: 0.3
   expandedPosition: {x: 0, y: 0}
   collapsedPosition: {x: 0, y: 0}
+  isUserScrubbing: 0
 --- !u!114 &766813300
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18076,6 +18083,15 @@ MonoBehaviour:
       hasKeyPoses: 1
       hasAnnotations: 1
       polishNotes: Contact spike smoothed
+      trialMetadata:
+        trialName: PK_EXP01_S01_NAT_R_UR_T03_v1.0
+        participantPseudonym: EXP01
+        sessionId: S01
+        natVarBlock: NAT
+        kickingFoot: R
+        intendedZone: UR
+        trialId: T03
+        metadataVersion: 1.0
     rawMotion:
       trackType: raw
       space: local
@@ -18121,6 +18137,15 @@ MonoBehaviour:
       hasKeyPoses: 1
       hasAnnotations: 1
       polishNotes: Contact spike smoothed
+      trialMetadata:
+        trialName: PK_EXP01_S01_NAT_R_UR_T03_v1.0
+        participantPseudonym: EXP01
+        sessionId: S01
+        natVarBlock: NAT
+        kickingFoot: R
+        intendedZone: UR
+        trialId: T03
+        metadataVersion: 1.0
     rawMotion:
       trackType: raw
       space: local
@@ -20500,6 +20525,15 @@ MonoBehaviour:
       hasKeyPoses: 1
       hasAnnotations: 1
       polishNotes: Contact spike smoothed
+      trialMetadata:
+        trialName: PK_EXP01_S01_NAT_R_UR_T03_v1.0
+        participantPseudonym: EXP01
+        sessionId: S01
+        natVarBlock: NAT
+        kickingFoot: R
+        intendedZone: UR
+        trialId: T03
+        metadataVersion: 1.0
     rawMotion:
       trackType: raw
       space: local
@@ -20545,6 +20579,15 @@ MonoBehaviour:
       hasKeyPoses: 1
       hasAnnotations: 1
       polishNotes: Contact spike smoothed
+      trialMetadata:
+        trialName: PK_EXP01_S01_NAT_R_UR_T03_v1.0
+        participantPseudonym: EXP01
+        sessionId: S01
+        natVarBlock: NAT
+        kickingFoot: R
+        intendedZone: UR
+        trialId: T03
+        metadataVersion: 1.0
     rawMotion:
       trackType: raw
       space: local
@@ -26969,6 +27012,7 @@ MonoBehaviour:
   expandedHeight: 480
   expandedWidth: 400
   foldedHeight: 45
+  allowSnapping: 1
   parentPanel: {fileID: 0}
   childPanels: []
 --- !u!114 &1639893332
@@ -29651,6 +29695,7 @@ MonoBehaviour:
   expandedHeight: 480
   expandedWidth: 400
   foldedHeight: 45
+  allowSnapping: 1
   parentPanel: {fileID: 0}
   childPanels: []
 --- !u!114 &1850233650
@@ -31239,7 +31284,7 @@ PrefabInstance:
     - target: {fileID: 3426386118288138879, guid: ce87f61bdd33836438fede1850dc6fc7,
         type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0.10563996
       objectReference: {fileID: 0}
     - target: {fileID: 3426386118288138879, guid: ce87f61bdd33836438fede1850dc6fc7,
         type: 3}
@@ -31249,7 +31294,7 @@ PrefabInstance:
     - target: {fileID: 3426386118288138879, guid: ce87f61bdd33836438fede1850dc6fc7,
         type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0
+      value: 0.9944045
       objectReference: {fileID: 0}
     - target: {fileID: 3426386118288138879, guid: ce87f61bdd33836438fede1850dc6fc7,
         type: 3}
@@ -31264,7 +31309,7 @@ PrefabInstance:
     - target: {fileID: 3426386118288138879, guid: ce87f61bdd33836438fede1850dc6fc7,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 180
+      value: 527.872
       objectReference: {fileID: 0}
     - target: {fileID: 3426386118288138879, guid: ce87f61bdd33836438fede1850dc6fc7,
         type: 3}
