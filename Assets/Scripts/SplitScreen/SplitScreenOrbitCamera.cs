@@ -30,11 +30,11 @@ namespace LeSoCo.SplitScreen
         [Header("Target Tracking")]
         [Tooltip("Target transform to orbit around (e.g. avatar Hips or root). Automatically resolves active hips if available.")]
         public Transform target;
-        public Vector3 focusOffset = new Vector3(0f, 1.0f, 0f);
+        public Vector3 focusOffset = new Vector3(0f, 0.85f, 0f);
         [Tooltip("Vertical screen margin above the head when framing the character from feet to head (in meters).")]
         public float topHeadMarginMeters = 0.25f;
-        [Tooltip("Bottom viewport offset below ground level so the feet rest cleanly where the camera view ends (in meters).")]
-        public float bottomFeetOffsetMeters = 0.0f;
+        [Tooltip("Bottom viewport offset below ground level so the feet rest cleanly where the visible camera view ends above the bottom timeline deck (in meters).")]
+        public float bottomFeetOffsetMeters = 0.35f;
         [Tooltip("When enabled, automatically calculates focusOffset.y and distance so the feet sit where the camera view ends and the top frames the user's height.")]
         public bool autoFrameFeetToHead = true;
 
@@ -220,13 +220,15 @@ namespace LeSoCo.SplitScreen
 
         /// <summary>
         /// Calculates the exact vertical pivot height (focusOffset.y) and camera distance so that
-        /// the feet sit right at the bottom edge of the camera view (y = 0) and the top frames the user's height.
+        /// the feet sit right where the visible camera view ends at the bottom (above the 96px timeline deck)
+        /// and the top frames the user's height.
         /// </summary>
         public void CalculateFramingForHeight(float heightMeters, out float outFocusY, out float outDistance)
         {
             float clampedHeight = Mathf.Clamp(heightMeters, 1.0f, 2.5f);
-            float bottomY = -Mathf.Max(0f, bottomFeetOffsetMeters);
-            float topY = clampedHeight + Mathf.Max(0.05f, topHeadMarginMeters);
+            float effectiveBottomOffset = Mathf.Max(0.35f, bottomFeetOffsetMeters);
+            float bottomY = -effectiveBottomOffset;
+            float topY = clampedHeight + Mathf.Max(0.20f, topHeadMarginMeters);
 
             outFocusY = (bottomY + topY) * 0.5f;
             float halfVerticalSpan = (topY - bottomY) * 0.5f;
@@ -239,7 +241,7 @@ namespace LeSoCo.SplitScreen
         }
 
         /// <summary>
-        /// Updates focusOffset and defaultDistance to frame the character from feet (bottom of camera view) to head height.
+        /// Updates focusOffset and defaultDistance to frame the character from feet (where the camera view ends) to head height.
         /// </summary>
         public void ApplyHeightFraming(float heightMeters, bool updateCurrentDistance = true)
         {
@@ -255,7 +257,98 @@ namespace LeSoCo.SplitScreen
                 targetDistance = distance = framedDist;
                 targetPanOffset = currentPanOffset = Vector3.zero;
                 targetPitch = currentPitch = defaultPitch;
+                UpdateCameraTransformImmediate();
             }
+        }
+
+        /// <summary>
+        /// Immediately updates the camera transform position and rotation to match the current orbit/framing state.
+        /// </summary>
+        public void UpdateCameraTransformImmediate()
+        {
+            Vector3 rawCenter = GetRawTargetCenter();
+            smoothedTargetCenter = rawCenter;
+            hasSmoothedTargetCenter = true;
+
+            Vector3 pivot = smoothedTargetCenter + focusOffset + currentPanOffset;
+            Quaternion rotation = Quaternion.Euler(currentPitch, currentYaw, 0f);
+            float effectiveDist = CalculateFootAwareFramingDistance(pivot, rotation, distance);
+            Vector3 position = pivot - (rotation * Vector3.forward * effectiveDist);
+
+            transform.rotation = rotation;
+            transform.position = position;
+        }
+
+        /// <summary>
+        /// Ensures that when auto-framing from feet to head, the athlete's lowest/closest foot sole in 3D space
+        /// never dips below the bottom edge of the visible camera view (above the 96px bottom timeline deck) during a stride or kick.
+        /// </summary>
+        public float CalculateFootAwareFramingDistance(Vector3 pivot, Quaternion rotation, float baseDistance)
+        {
+            if (!autoFrameFeetToHead) return baseDistance;
+            if (currentPanOffset.sqrMagnitude > 0.002f || Mathf.Abs(currentPitch) > 5f) return baseDistance;
+            if (Mathf.Abs(targetDistance - defaultDistance) > 0.08f) return baseDistance;
+
+            ResolveTargetIfMissing();
+            if (target == null || !target.gameObject.activeInHierarchy) return baseDistance;
+
+            Animator anim = target.GetComponent<Animator>() ?? target.GetComponentInChildren<Animator>();
+            if (anim == null || !anim.isHuman) return baseDistance;
+
+            Transform leftFoot = anim.GetBoneTransform(HumanBodyBones.LeftFoot);
+            Transform rightFoot = anim.GetBoneTransform(HumanBodyBones.RightFoot);
+            Transform leftToes = anim.GetBoneTransform(HumanBodyBones.LeftToes);
+            Transform rightToes = anim.GetBoneTransform(HumanBodyBones.RightToes);
+
+            if (leftFoot == null && rightFoot == null && leftToes == null && rightToes == null)
+            {
+                return baseDistance;
+            }
+
+            float scaleY = Mathf.Max(0.1f, target.lossyScale.y);
+            float footSoleOffset = 0.085f * scaleY;
+            float toeSoleOffset = 0.035f * scaleY;
+
+            var controller = CoachTraineeSplitScreenController.Instance;
+            bool isUiHidden = controller != null && controller.isUIHidden;
+            // Visible camera view ends above the 96px bottom timeline deck + 3px selection frame border (viewport.y ≈ 0.092),
+            // with a clean clearance so the bottom of the shoe sole rests right where the camera view ends (~0.115).
+            float minFootViewportY = isUiHidden ? 0.035f : 0.115f;
+            float bottomSpanFactor = Mathf.Max(0.1f, 0.5f - minFootViewportY);
+
+            float fovDeg = (cam != null && cam.fieldOfView > 10f) ? cam.fieldOfView : 60f;
+            float tanHalfFov = Mathf.Tan(fovDeg * 0.5f * Mathf.Deg2Rad);
+            if (tanHalfFov < 0.01f) tanHalfFov = 0.57735f;
+
+            Vector3 camForward = rotation * Vector3.forward;
+            Vector3 camUp = rotation * Vector3.up;
+
+            float requiredDist = baseDistance;
+
+            void CheckBoneSole(Transform bone, float soleOffset)
+            {
+                if (bone == null) return;
+                Vector3 solePos = bone.position - Vector3.up * soleOffset;
+                Vector3 rel = solePos - pivot;
+                float dz = Vector3.Dot(rel, camForward);
+                float dy = Vector3.Dot(rel, camUp);
+                if (dy < -0.05f)
+                {
+                    float reqDepth = (-dy) / (2f * bottomSpanFactor * tanHalfFov);
+                    float reqCamDist = reqDepth - dz;
+                    if (reqCamDist > requiredDist)
+                    {
+                        requiredDist = reqCamDist;
+                    }
+                }
+            }
+
+            CheckBoneSole(leftFoot, footSoleOffset);
+            CheckBoneSole(rightFoot, footSoleOffset);
+            CheckBoneSole(leftToes, toeSoleOffset);
+            CheckBoneSole(rightToes, toeSoleOffset);
+
+            return Mathf.Clamp(requiredDist, minDistance, maxDistance);
         }
 
         public void SetTarget(Transform newTarget)
