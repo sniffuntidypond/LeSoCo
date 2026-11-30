@@ -38,6 +38,7 @@ namespace LeSoCo.EditorScripts
             Test("JVC Shrink Button Folds Panel Instead Of Closing", TestJVCShrinkFoldsInsteadOfClosing, ref passed, ref failed);
             Test("Recording Dashboard Layout Fits Within Panel", TestRecordingDashboardLayoutFitsWithinPanel, ref passed, ref failed);
             Test("Recording Dashboard Displays Glow When Session Is Being Recorded", TestRecordingDashboardDisplaysGlowWhileRecording, ref passed, ref failed);
+            Test("Character Foot And Toe Hitboxes Allow Annotation Placement", TestCharacterFootAnnotationRaycastHitsBothFeetAndToes, ref passed, ref failed);
 
             Debug.Log("=========================================================");
             Debug.Log($"[TEST SUMMARY] Total: {passed + failed} | Passed: {passed} | Failed: {failed}");
@@ -848,6 +849,51 @@ namespace LeSoCo.EditorScripts
                 GameObject wmGO = GameObject.Find("WorkspaceManager");
                 if (wmGO != null) UnityEngine.Object.DestroyImmediate(wmGO);
                 if (canvasGO != null) UnityEngine.Object.DestroyImmediate(canvasGO);
+            }
+        }
+
+        private static void TestCharacterFootAnnotationRaycastHitsBothFeetAndToes()
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Soccer_Player.prefab");
+            if (prefab == null) return;
+
+            GameObject instance = UnityEngine.Object.Instantiate(prefab, Vector3.zero, Quaternion.identity);
+            try
+            {
+                Animator anim = instance.GetComponentInChildren<Animator>(true);
+                Assert(anim != null && anim.isHuman, "Soccer_Player prefab should contain a Humanoid Animator.");
+
+                CharacterHitboxHelper.EnsureCharacterColliders();
+
+                Transform leftFoot = anim.GetBoneTransform(HumanBodyBones.LeftFoot);
+                Transform rightFoot = anim.GetBoneTransform(HumanBodyBones.RightFoot);
+                Transform leftToes = anim.GetBoneTransform(HumanBodyBones.LeftToes);
+                Transform rightToes = anim.GetBoneTransform(HumanBodyBones.RightToes);
+
+                Assert(leftFoot != null && rightFoot != null, "Humanoid foot bones must exist.");
+                Assert(leftFoot.Find("FootHitbox") != null && rightFoot.Find("FootHitbox") != null,
+                    "FootHitbox child colliders must be created on both LeftFoot and RightFoot.");
+
+                Vector3 leftMidfoot = leftToes != null ? Vector3.Lerp(leftFoot.position, leftToes.position, 0.7f) : leftFoot.position;
+                Vector3 rightMidfoot = rightToes != null ? Vector3.Lerp(rightFoot.position, rightToes.position, 0.7f) : rightFoot.position;
+
+                Ray rayLeft = new Ray(leftMidfoot + new Vector3(0f, 0.25f, 1.5f), (leftMidfoot - (leftMidfoot + new Vector3(0f, 0.25f, 1.5f))).normalized);
+                Assert(CharacterHitboxHelper.RaycastCharacter(rayLeft, out RaycastHit hitLeft),
+                    "Raycast toward Left Foot midfoot/instep must hit character surface.");
+                var leftSurface = hitLeft.collider.GetComponentInParent<CharacterModelSurface>();
+                Assert(leftSurface != null && leftSurface.bodyPartName == "Left Foot",
+                    $"Expected Left Foot surface hit, got {leftSurface?.bodyPartName}");
+
+                Ray rayRight = new Ray(rightMidfoot + new Vector3(0f, 0.25f, 1.5f), (rightMidfoot - (rightMidfoot + new Vector3(0f, 0.25f, 1.5f))).normalized);
+                Assert(CharacterHitboxHelper.RaycastCharacter(rayRight, out RaycastHit hitRight),
+                    "Raycast toward Right Foot midfoot/instep must hit character surface.");
+                var rightSurface = hitRight.collider.GetComponentInParent<CharacterModelSurface>();
+                Assert(rightSurface != null && rightSurface.bodyPartName == "Right Foot",
+                    $"Expected Right Foot surface hit, got {rightSurface?.bodyPartName}");
+            }
+            finally
+            {
+                if (instance != null) UnityEngine.Object.DestroyImmediate(instance);
             }
         }
 
