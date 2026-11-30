@@ -1,3 +1,683 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:b44b7a3c4e53c1ac6447f38226ff3296ac8627c2890634cd552aaf1e15deed04
-size 25869
+using UnityEngine;
+using TMPro;
+using LeSoCo.Serialization;
+using UnityEngine.EventSystems;
+
+namespace LeSoCo.UI
+{
+    public class Annotation3DMarker : MonoBehaviour
+    {
+        public SpatialAnnotation annotationData;
+        public TextMeshPro textMesh;
+        public GameObject visualBubble;
+        public AnnotationNoteCard noteCard;
+        public bool isNoteOpen = false;
+
+        public static Annotation3DMarker ActiveMarker;
+
+        private Camera mainCamera;
+        private ReplayManager replayManager;
+        public Renderer rimRenderer;
+        public Renderer bubbleRenderer;
+        private Color normalBubbleColor = new Color(0.2f, 0.22f, 0.28f, 0.85f);
+        private Color activeBubbleColor = new Color(0.15f, 0.70f, 1.0f, 1.0f);
+
+        private void Start()
+        {
+            if (mainCamera == null) mainCamera = Camera.main;
+            if (replayManager == null) replayManager = FindFirstObjectByType<ReplayManager>();
+
+            EnsureAlwaysOnTop();
+
+            if (visualBubble != null)
+            {
+                if (bubbleRenderer == null) bubbleRenderer = visualBubble.GetComponent<Renderer>();
+                if (bubbleRenderer != null)
+                {
+                    bubbleRenderer.material.color = isNoteOpen ? activeBubbleColor : normalBubbleColor;
+                }
+            }
+
+            // Ensure note card is built
+            if (noteCard == null && annotationData != null)
+            {
+                noteCard = GetComponentInChildren<AnnotationNoteCard>(true);
+                if (noteCard == null)
+                {
+                    noteCard = AnnotationNoteCard.Build(this, annotationData);
+                }
+            }
+        }
+
+        public void EnsureAlwaysOnTop()
+        {
+            if (visualBubble != null && bubbleRenderer == null)
+            {
+                bubbleRenderer = visualBubble.GetComponent<Renderer>();
+            }
+
+            if (rimRenderer == null)
+            {
+                Transform rimT = transform.Find("Rim");
+                if (rimT != null)
+                {
+                    rimRenderer = rimT.GetComponent<Renderer>();
+                }
+                else
+                {
+                    for (int i = 0; i < transform.childCount; i++)
+                    {
+                        var child = transform.GetChild(i);
+                        if (child.gameObject != visualBubble && (child.name.Contains("Rim") || child.name.Contains("Sphere")))
+                        {
+                            rimRenderer = child.GetComponent<Renderer>();
+                            break;
+                        }
+                    }
+                }
+            }
+
+            Shader unlitOverlay = Shader.Find("LeSoCo/AlwaysOnTopUnlit");
+            if (unlitOverlay != null)
+            {
+                if (rimRenderer != null && (rimRenderer.material == null || rimRenderer.material.shader != unlitOverlay))
+                {
+                    Material m = new Material(unlitOverlay);
+                    m.color = new Color(0.55f, 0.55f, 0.58f, 0.85f);
+                    m.renderQueue = 4000;
+                    rimRenderer.material = m;
+                }
+
+                if (bubbleRenderer != null && (bubbleRenderer.material == null || bubbleRenderer.material.shader != unlitOverlay))
+                {
+                    Material m = new Material(unlitOverlay);
+                    m.color = isNoteOpen ? activeBubbleColor : normalBubbleColor;
+                    m.renderQueue = 4001;
+                    bubbleRenderer.material = m;
+                }
+            }
+
+            ApplyTextOverlay();
+        }
+
+        public void ApplyTextOverlay()
+        {
+            if (textMesh == null)
+            {
+                textMesh = GetComponentInChildren<TextMeshPro>(true);
+            }
+            if (textMesh == null) return;
+
+            // Make sure the number is displayed
+            int tagNum = 1;
+            if (annotationData != null)
+            {
+                tagNum = annotationData.tagID;
+                textMesh.text = tagNum.ToString();
+            }
+
+            textMesh.fontSize = tagNum >= 10 ? 0.46f : 0.62f;
+            textMesh.fontStyle = FontStyles.Bold;
+            textMesh.alignment = TextAlignmentOptions.Center;
+            textMesh.color = Color.white;
+            textMesh.outlineWidth = 0.22f;
+            textMesh.outlineColor = Color.black;
+
+            Shader tmpOverlay = Shader.Find("TextMeshPro/Distance Field Overlay");
+            if (tmpOverlay == null) tmpOverlay = Shader.Find("TextMeshPro/Mobile/Distance Field Overlay");
+            if (tmpOverlay != null)
+            {
+                Material baseMat = textMesh.font != null ? textMesh.font.material : textMesh.fontSharedMaterial;
+                if (baseMat != null && (textMesh.fontSharedMaterial == null || textMesh.fontSharedMaterial.shader != tmpOverlay))
+                {
+                    Material m = new Material(baseMat);
+                    m.shader = tmpOverlay;
+                    m.renderQueue = 4005;
+                    textMesh.fontSharedMaterial = m;
+                }
+            }
+        }
+
+        private int openedFrameIndex = -1;
+
+        private int lastClickFrame = -1;
+        private Vector2 pointerDownScreenPos;
+        private bool pendingOutsideClickCheck = false;
+        private Vector2 pinDownScreenPos;
+        private bool pendingPinClick = false;
+        private const float MaxClickDragThresholdPx = 6f;
+
+        private void Update()
+        {
+            var annoMgr = AnnotationManager.Instance;
+            bool isEditingCamView = annoMgr != null && annoMgr.IsEditingCameraView;
+            bool toolOrPlacementBusy = annoMgr != null && (annoMgr.IsAnyDrawingToolActive || annoMgr.IsPlacementActive || isEditingCamView);
+
+            if (Input.GetMouseButtonDown(0) && !toolOrPlacementBusy)
+            {
+                // Latch potential click on this marker pin, but wait for MouseButtonUp so orbit drags never trigger camera flights
+                if (IsMouseOverThisMarker())
+                {
+                    pendingPinClick = true;
+                    pinDownScreenPos = Input.mousePosition;
+                    pendingOutsideClickCheck = false;
+                    return;
+                }
+                else
+                {
+                    pendingPinClick = false;
+                }
+            }
+            else if (Input.GetMouseButtonUp(0) && pendingPinClick)
+            {
+                pendingPinClick = false;
+                if (!toolOrPlacementBusy && Vector2.Distance((Vector2)Input.mousePosition, pinDownScreenPos) <= MaxClickDragThresholdPx)
+                {
+                    HandleMarkerClick();
+                    return;
+                }
+            }
+
+            if (ActiveMarker == this && isNoteOpen)
+            {
+                // Pressing Escape exits inline edit first, or closes the active note
+                if (Input.GetKeyDown(KeyCode.Escape) && !SaveReminderPrompt.IsOpen && !MotionSavedPrompt.IsOpen && !MotionStagesPrompt.IsOpen)
+                {
+                    if (annoMgr != null && (annoMgr.IsPlacementActive || annoMgr.IsEditingCameraView)) return;
+
+                    if (noteCard != null && noteCard.IsEditingInline)
+                    {
+                        noteCard.CancelInlineEdit();
+                        return;
+                    }
+
+                    CloseNote();
+                    return;
+                }
+
+                // Distinguish a quick empty-space click from a left-mouse camera orbit drag
+                if (Input.GetMouseButtonDown(0) && !toolOrPlacementBusy)
+                {
+                    if (Time.frameCount == openedFrameIndex)
+                    {
+                        pendingOutsideClickCheck = false;
+                        return;
+                    }
+
+                    bool isInlineEditing = noteCard != null && noteCard.IsEditingInline;
+                    pendingOutsideClickCheck = !isInlineEditing;
+                    pointerDownScreenPos = Input.mousePosition;
+                }
+                else if (Input.GetMouseButtonUp(0) && pendingOutsideClickCheck)
+                {
+                    pendingOutsideClickCheck = false;
+                    if (!toolOrPlacementBusy && Vector2.Distance((Vector2)Input.mousePosition, pointerDownScreenPos) <= MaxClickDragThresholdPx)
+                    {
+                        CheckClickOutsideToClose();
+                    }
+                }
+            }
+            else
+            {
+                pendingOutsideClickCheck = false;
+            }
+        }
+
+        private bool IsMouseOverThisMarker()
+        {
+            if (mainCamera == null) mainCamera = Camera.main;
+            if (mainCamera == null) return false;
+
+            // Don't intercept if clicking 2D screen UI or any 3D AnnotationNoteCard UI
+            if (EventSystem.current != null)
+            {
+                PointerEventData ped = new PointerEventData(EventSystem.current) { position = Input.mousePosition };
+                var results = new System.Collections.Generic.List<RaycastResult>();
+                EventSystem.current.RaycastAll(ped, results);
+                foreach (var res in results)
+                {
+                    if (res.gameObject == null) continue;
+                    if (res.gameObject.GetComponentInParent<AnnotationNoteCard>() != null)
+                    {
+                        return false; // Let NoteCard UI buttons and input fields receive the click
+                    }
+                    Canvas c = res.gameObject.GetComponentInParent<Canvas>();
+                    if (c != null && c.renderMode != RenderMode.WorldSpace)
+                    {
+                        return false; // Screen UI in the way (Toolbox, Slider, etc.)
+                    }
+                }
+            }
+
+            Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
+            RaycastHit[] hits = Physics.RaycastAll(ray, 100f);
+            foreach (var h in hits)
+            {
+                if (h.transform == null) continue;
+
+                // Ignore the NoteCard's BoxCollider so clicking the card doesn't toggle-close the pin
+                if (noteCard != null && (h.transform == noteCard.transform || h.transform.IsChildOf(noteCard.transform)))
+                {
+                    continue;
+                }
+                if (h.transform.GetComponentInParent<AnnotationNoteCard>() != null)
+                {
+                    continue;
+                }
+
+                if (h.transform == transform || h.transform.IsChildOf(transform))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public void HandleMarkerClick()
+        {
+            if (Time.frameCount == lastClickFrame) return;
+            lastClickFrame = Time.frameCount;
+
+            if (annotationData == null) return;
+
+            Debug.Log($"[Annotation3DMarker] Clicked number marker #{annotationData.tagID}: {annotationData.title}");
+
+            if (isNoteOpen)
+            {
+                // If already open, clicking the number closes the note and drawing together
+                CloseNote();
+            }
+            else
+            {
+                // If closed, clicking the number pops up the note, drawing, and toolbox edit view together
+                SelectMarker();
+                OpenNote(syncToToolboxForEdit: true);
+            }
+        }
+
+        private void CheckClickOutsideToClose()
+        {
+            // 1. Check if clicking on UI
+            if (EventSystem.current != null)
+            {
+                PointerEventData ped = new PointerEventData(EventSystem.current) { position = Input.mousePosition };
+                var results = new System.Collections.Generic.List<RaycastResult>();
+                EventSystem.current.RaycastAll(ped, results);
+
+                bool hitNoteCardUI = false;
+                bool hitScreenUI = false;
+
+                foreach (var res in results)
+                {
+                    if (res.gameObject == null) continue;
+
+                    // If clicked on this marker or its note card UI
+                    if (res.gameObject.transform.IsChildOf(transform) ||
+                        (noteCard != null && res.gameObject.transform.IsChildOf(noteCard.transform)))
+                    {
+                        hitNoteCardUI = true;
+                        break;
+                    }
+                    else
+                    {
+                        // Check if it's a 2D screen Canvas (e.g. Toolbox, Timeline, Menu)
+                        Canvas c = res.gameObject.GetComponentInParent<Canvas>();
+                        if (c != null && c.renderMode != RenderMode.WorldSpace)
+                        {
+                            hitScreenUI = true;
+                        }
+                    }
+                }
+
+                if (hitNoteCardUI)
+                {
+                    return; // Clicked on note card UI -> keep open
+                }
+
+                if (hitScreenUI)
+                {
+                    return; // Clicked on 2D Screen UI -> keep open
+                }
+            }
+
+            // 2. 3D Raycast check
+            if (mainCamera == null) mainCamera = Camera.main;
+            if (mainCamera != null)
+            {
+                Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
+                RaycastHit[] hits = Physics.RaycastAll(ray, 100f);
+                foreach (var h in hits)
+                {
+                    // If clicked on this marker or its note card collider
+                    if (h.transform != null && (h.transform.IsChildOf(transform) || 
+                        (noteCard != null && h.transform.IsChildOf(noteCard.transform))))
+                    {
+                        return; // Clicked on this pin or note card -> keep open
+                    }
+
+                    // If clicked on another 3D marker, let that marker's click handler open it
+                    if (h.collider != null && h.collider.GetComponentInParent<Annotation3DMarker>() != null)
+                    {
+                        return;
+                    }
+                }
+            }
+
+            // Clicked on empty space (sky, ground, character model off-pin, etc.) -> Close note!
+            CloseNote();
+        }
+
+        private void LateUpdate()
+        {
+            if (mainCamera == null) mainCamera = Camera.main;
+
+            if (mainCamera != null)
+            {
+                // Align billboard parallel to camera view plane so pin and note card stay flat & face camera cleanly
+                transform.rotation = mainCamera.transform.rotation;
+            }
+        }
+
+
+        /// <summary>
+        /// Called when the user clicks on the note card itself
+        /// </summary>
+        public void OnNoteClicked()
+        {
+            Debug.Log($"[Annotation3DMarker] Clicked note card for #{annotationData?.tagID}: {annotationData?.title}");
+            if (!isNoteOpen)
+            {
+                SelectMarker();
+                OpenNote(syncToToolboxForEdit: true);
+            }
+            else if (AnnotationManager.Instance != null &&
+                     annotationData != null &&
+                     AnnotationManager.Instance.EditingAnnotation != annotationData)
+            {
+                AnnotationManager.Instance.BeginEditingAnnotation(annotationData, this, openInlineOnCard: false);
+            }
+
+            if (noteCard != null)
+            {
+                noteCard.SetHighlight(true);
+            }
+        }
+
+        /// <summary>
+        /// Synchronizes the 3D camera, timeline scrubber, drawn elements, and toolbox with this annotation
+        /// </summary>
+        public void SelectMarker()
+        {
+            if (annotationData == null) return;
+
+            // 1. Scrub timeline to annotation frame
+            if (replayManager == null) replayManager = FindFirstObjectByType<ReplayManager>();
+            if (replayManager != null)
+            {
+                replayManager.ForceScrub(annotationData.frameIndex);
+            }
+
+            // 2. Smoothly flow camera and zoom into the selected number pin (Sketchfab style)
+            if (mainCamera == null) mainCamera = Camera.main;
+            if (mainCamera != null)
+            {
+                var orbitCam = mainCamera.GetComponent<CoachOrbitCamera>();
+                if (orbitCam != null)
+                {
+                    orbitCam.FlyToAnnotation(annotationData);
+                }
+                else if (annotationData.cameraPosition != Vector3.zero)
+                {
+                    mainCamera.transform.position = annotationData.cameraPosition;
+                    mainCamera.transform.rotation = annotationData.cameraRotation;
+                    mainCamera.fieldOfView = annotationData.fieldOfView;
+                }
+            }
+
+            // 3. Show drawing lines on character model
+            if (AnnotationManager.Instance != null)
+            {
+                AnnotationManager.Instance.DisplayAnnotationLines(annotationData);
+            }
+
+            // 4. Update ReplayControllerPanel timeline markers and title
+            var ctrl = FindFirstObjectByType<ReplayControllerPanel>();
+            if (ctrl != null)
+            {
+                ctrl.SelectAnnotation(annotationData);
+            }
+        }
+
+        /// <summary>
+        /// Opens the note card on the character model and closes other notes
+        /// </summary>
+        public void OpenNote(bool syncToToolboxForEdit = true)
+        {
+            CloseAllOtherNotes(this);
+
+            isNoteOpen = true;
+            ActiveMarker = this;
+            openedFrameIndex = Time.frameCount;
+
+            if (noteCard != null)
+            {
+                noteCard.gameObject.SetActive(true);
+                noteCard.Refresh();
+                noteCard.SetHighlight(true);
+            }
+
+            // Highlight number bubble on character model
+            if (bubbleRenderer != null)
+            {
+                bubbleRenderer.material.color = activeBubbleColor;
+            }
+
+            // Pop up drawing strokes and sync with AnnotationToolboxPanel if requested
+            if (AnnotationManager.Instance != null && annotationData != null)
+            {
+                if (syncToToolboxForEdit)
+                {
+                    AnnotationManager.Instance.BeginEditingAnnotation(annotationData, this, openInlineOnCard: false);
+                }
+                else
+                {
+                    AnnotationManager.Instance.DisplayAnnotationLines(annotationData);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Closes the note card on the character model
+        /// </summary>
+        public void CloseNote()
+        {
+            isNoteOpen = false;
+
+            if (noteCard != null)
+            {
+                if (noteCard.IsEditingInline)
+                {
+                    noteCard.ExitInlineEditWithoutSaving();
+                }
+                noteCard.SetHighlight(false);
+                noteCard.gameObject.SetActive(false);
+            }
+
+            // Reset number bubble color
+            if (bubbleRenderer != null)
+            {
+                bubbleRenderer.material.color = normalBubbleColor;
+            }
+
+            if (ActiveMarker == this)
+            {
+                ActiveMarker = null;
+            }
+
+            // Also close and clear drawing lines on the screen/character & exit Edit Mode if editing this note
+            if (AnnotationManager.Instance != null)
+            {
+                if (AnnotationManager.Instance.EditingAnnotation == annotationData)
+                {
+                    AnnotationManager.Instance.CancelEditingAnnotation(closeMarkerNote: false);
+                }
+                AnnotationManager.Instance.ClearDrawing();
+                AnnotationManager.Instance.ResetToolboxInputs();
+            }
+        }
+
+        /// <summary>
+        /// Toggles note card visibility
+        /// </summary>
+        public void ToggleNote()
+        {
+            if (isNoteOpen)
+            {
+                CloseNote();
+            }
+            else
+            {
+                OpenNote(syncToToolboxForEdit: true);
+            }
+        }
+
+        /// <summary>
+        /// Updates the text and pin number shown in the marker and note card
+        /// </summary>
+        public void RefreshNoteContent()
+        {
+            ApplyTextOverlay();
+            if (noteCard != null)
+            {
+                noteCard.Refresh();
+            }
+        }
+
+        /// <summary>
+        /// Closes all other notes in the scene so only one note is active at a time
+        /// </summary>
+        public static void CloseAllOtherNotes(Annotation3DMarker except = null)
+        {
+            var markers = Object.FindObjectsByType<Annotation3DMarker>(FindObjectsSortMode.None);
+            foreach (var m in markers)
+            {
+                if (m != null && m != except && m.isNoteOpen)
+                {
+                    m.CloseNote();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Finds the marker for the given annotation data and opens its note
+        /// </summary>
+        public static void OpenMarkerForAnnotation(SpatialAnnotation data, bool syncToToolboxForEdit = true)
+        {
+            if (data == null) return;
+            var markers = Object.FindObjectsByType<Annotation3DMarker>(FindObjectsSortMode.None);
+            foreach (var m in markers)
+            {
+                if (m != null && (m.annotationData == data || (m.annotationData != null && m.annotationData.tagID == data.tagID)))
+                {
+                    m.OpenNote(syncToToolboxForEdit);
+                    return;
+                }
+            }
+        }
+
+        public static Annotation3DMarker SpawnMarker(SpatialAnnotation data, Transform parentBone = null)
+        {
+            GameObject markerGO = new GameObject($"Marker_{data.tagID}");
+            markerGO.transform.position = data.cameraFocusPoint;
+            
+            Transform targetBone = parentBone;
+            if (targetBone == null)
+            {
+                targetBone = CharacterHitboxHelper.FindNearestBone(data.cameraFocusPoint);
+            }
+            if (targetBone != null)
+            {
+                markerGO.transform.SetParent(targetBone, true);
+            }
+
+            // 1. Outer Rim (Subtle light grey rim around the pin like Sketchfab)
+            GameObject rim = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            rim.name = "Rim";
+            rim.transform.SetParent(markerGO.transform, false);
+            rim.transform.localPosition = Vector3.zero;
+            rim.transform.localScale = Vector3.one * 0.112f;
+            Collider rimCol = rim.GetComponent<Collider>();
+            if (rimCol != null) Destroy(rimCol);
+
+            Shader unlitOverlayShader = Shader.Find("LeSoCo/AlwaysOnTopUnlit");
+            if (unlitOverlayShader == null) unlitOverlayShader = Shader.Find("Sprites/Default");
+
+            Renderer rimRend = rim.GetComponent<Renderer>();
+            if (rimRend != null)
+            {
+                Material rimMat = new Material(unlitOverlayShader);
+                rimMat.color = new Color(0.55f, 0.55f, 0.58f, 0.85f);
+                rimMat.renderQueue = 4000;
+                rimRend.material = rimMat;
+            }
+
+            // 2. Inner Circle (Dark charcoal core)
+            GameObject bubble = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            bubble.name = "Bubble";
+            bubble.transform.SetParent(markerGO.transform, false);
+            bubble.transform.localPosition = new Vector3(0, 0, -0.005f);
+            bubble.transform.localScale = Vector3.one * 0.100f;
+            
+            Collider defaultCol = bubble.GetComponent<Collider>();
+            if (defaultCol != null) Destroy(defaultCol);
+
+            Renderer bRend = bubble.GetComponent<Renderer>();
+            if (bRend != null)
+            {
+                Material bMat = new Material(unlitOverlayShader);
+                bMat.color = new Color(0.20f, 0.20f, 0.22f, 0.98f);
+                bMat.renderQueue = 4001;
+                bRend.material = bMat;
+            }
+            
+            // Tuned click collider for the pin
+            SphereCollider col = markerGO.AddComponent<SphereCollider>();
+            col.radius = 0.15f;
+
+            // 3. Number Text centered on the pin
+            GameObject textGO = new GameObject("Text");
+            textGO.transform.SetParent(markerGO.transform, false);
+            textGO.transform.localPosition = new Vector3(0, 0, -0.060f);
+            TextMeshPro tmp = textGO.AddComponent<TextMeshPro>();
+            tmp.text = data.tagID.ToString();
+            tmp.fontSize = 0.62f;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.outlineWidth = 0.22f;
+            tmp.outlineColor = Color.black;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = Color.white;
+            
+            Annotation3DMarker marker = markerGO.AddComponent<Annotation3DMarker>();
+            marker.annotationData = data;
+            marker.textMesh = tmp;
+            marker.rimRenderer = rimRend;
+            marker.visualBubble = bubble;
+            marker.bubbleRenderer = bRend;
+
+            // Apply overlay shader to text and wire styling
+            marker.ApplyTextOverlay();
+
+            // Initial alignment facing camera
+            Camera cam = Camera.main;
+            if (cam != null)
+            {
+                markerGO.transform.rotation = cam.transform.rotation;
+            }
+
+            // Build Note Card right away
+            marker.noteCard = AnnotationNoteCard.Build(marker, data);
+
+            return marker;
+        }
+    }
+}

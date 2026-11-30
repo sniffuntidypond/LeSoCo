@@ -39,6 +39,7 @@ namespace LeSoCo.EditorScripts
             Test("Recording Dashboard Layout Fits Within Panel", TestRecordingDashboardLayoutFitsWithinPanel, ref passed, ref failed);
             Test("Recording Dashboard Displays Glow When Session Is Being Recorded", TestRecordingDashboardDisplaysGlowWhileRecording, ref passed, ref failed);
             Test("Character Foot And Toe Hitboxes Allow Annotation Placement", TestCharacterFootAnnotationRaycastHitsBothFeetAndToes, ref passed, ref failed);
+            Test("More Than Three Annotations Allowed On Character Model", TestMoreThanThreeAnnotationsAllowedOnCharacterModel, ref passed, ref failed);
 
             Debug.Log("=========================================================");
             Debug.Log($"[TEST SUMMARY] Total: {passed + failed} | Passed: {passed} | Failed: {failed}");
@@ -894,6 +895,50 @@ namespace LeSoCo.EditorScripts
             finally
             {
                 if (instance != null) UnityEngine.Object.DestroyImmediate(instance);
+            }
+        }
+
+        private static void TestMoreThanThreeAnnotationsAllowedOnCharacterModel()
+        {
+            GameObject root = new GameObject("Test_MultiAnno_Root");
+            try
+            {
+                var fileMgr = root.AddComponent<LeSoCo.Serialization.MotionFileManager>();
+                var annoMgr = root.AddComponent<AnnotationManager>();
+
+                var clip = fileMgr.EnsureSessionAttempt();
+                clip.keyPoses.Clear();
+                clip.annotations.Clear();
+                clip.keyPoses.Add(new LeSoCo.Serialization.KeyPoseData
+                {
+                    poseID = 1,
+                    name = "Impact",
+                    frameIndex = 24
+                });
+
+                // Add 6 annotations on the exact same Key Pose and verify none are blocked at 3
+                for (int i = 1; i <= 6; i++)
+                {
+                    bool canAdd = annoMgr.CanAddAnnotation(24, out string reason, out var matchedPose);
+                    Assert(canAdd, $"Expected CanAddAnnotation to succeed for annotation #{i}, but got false: {reason}");
+                    Assert(matchedPose != null && matchedPose.poseID == 1, "Expected matching Key Pose #1.");
+
+                    clip.annotations.Add(new LeSoCo.Serialization.SpatialAnnotation
+                    {
+                        tagID = i,
+                        keyPoseID = 1,
+                        frameIndex = 24,
+                        title = $"Note_{i}",
+                        commentText = $"Coaching note {i}"
+                    });
+                }
+
+                Assert(clip.GetAnnotationCountForPose(1) == 6,
+                    $"Expected all 6 annotations stored on Key Pose #1, got {clip.GetAnnotationCountForPose(1)}");
+            }
+            finally
+            {
+                if (root != null) UnityEngine.Object.DestroyImmediate(root);
             }
         }
 

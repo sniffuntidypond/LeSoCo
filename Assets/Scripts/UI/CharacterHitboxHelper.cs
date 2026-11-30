@@ -348,6 +348,8 @@ namespace LeSoCo.UI
             foreach (var h in hits)
             {
                 if (h.collider == null) continue;
+                // Ignore existing 3D annotation pin spheres so placing multiple pins close together always hits the character surface
+                if (h.collider.GetComponentInParent<Annotation3DMarker>() != null) continue;
                 CharacterModelSurface cms = h.collider.GetComponentInParent<CharacterModelSurface>();
                 if (cms != null && (cms.rootAnimator == null || IsAnimatorRendered(cms.rootAnimator)))
                 {

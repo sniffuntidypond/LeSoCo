@@ -100,14 +100,14 @@ namespace LeSoCo.Serialization
     /// <summary>
     /// The universal modular container for an `.lsc` (LeSoCo Motion Clip) v1.3 file.
     /// Stores rawMotion (permanent QC data), polishedMotion (filtered data), keyPoses (up to 5),
-    /// and spatial annotations (up to 3 per pose).
+    /// and spatial annotations.
     /// Provides full backward compatibility with legacy v1.2 clips.
     /// </summary>
     [System.Serializable]
     public class LeSoCoClip
     {
         public const int MAX_KEY_POSES_PER_CLIP = 5;
-        public const int MAX_ANNOTATIONS_PER_KEY_POSE = 3;
+        public const int MAX_ANNOTATIONS_PER_KEY_POSE = int.MaxValue;
 
         public string format = "LSC";
         public string formatVersion = "1.3";

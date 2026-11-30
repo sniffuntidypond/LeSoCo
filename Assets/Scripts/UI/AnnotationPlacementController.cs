@@ -77,7 +77,11 @@ namespace LeSoCo.UI
             if (bannerSubText != null) bannerSubText.text = defaultSubtext;
             if (bannerOutline != null) bannerOutline.effectColor = new Color(0.2f, 0.75f, 1f, 0.9f);
 
-            if (previewPinTMP != null) previewPinTMP.text = tagID.ToString();
+            if (previewPinTMP != null)
+            {
+                previewPinTMP.text = tagID.ToString();
+                previewPinTMP.fontSize = tagID >= 10 ? 0.46f : 0.62f;
+            }
             if (previewPinGO != null) previewPinGO.SetActive(false);
 
             Debug.Log($"[AnnotationPlacementController] Entered Sketchfab Placement Mode for Note #{tagID} (relocating={relocatingExisting}).");
