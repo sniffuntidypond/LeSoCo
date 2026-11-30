@@ -35,6 +35,7 @@ namespace LeSoCo.EditorScripts
             Test("Fold Bottom Does Not Move Top", TestFoldBottomDoesNotMoveTop, ref passed, ref failed);
             Test("Snap Right With JVC Gap", TestSnapRightWithJVCGap, ref passed, ref failed);
             Test("JVC Unfold Pushes Right Attached Panel", TestJVCUnfoldPushesRightAttachedPanel, ref passed, ref failed);
+            Test("JVC Shrink Button Folds Panel Instead Of Closing", TestJVCShrinkFoldsInsteadOfClosing, ref passed, ref failed);
             Test("Recording Dashboard Layout Fits Within Panel", TestRecordingDashboardLayoutFitsWithinPanel, ref passed, ref failed);
             Test("Recording Dashboard Displays Glow When Session Is Being Recorded", TestRecordingDashboardDisplaysGlowWhileRecording, ref passed, ref failed);
 
@@ -675,6 +676,54 @@ namespace LeSoCo.EditorScripts
             finally
             {
                 UnityEngine.Object.DestroyImmediate(harness.canvasGO);
+            }
+        }
+
+        private static void TestJVCShrinkFoldsInsteadOfClosing()
+        {
+            GameObject canvasGO = new GameObject("TestCanvas", typeof(RectTransform), typeof(Canvas));
+            Canvas canvas = canvasGO.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            try
+            {
+                GameObject jvcGO = ReplayUIBuilder.BuildJVCPanel(canvas);
+                Assert(jvcGO != null, "JVC_SubPanel should be created.");
+
+                SubPanelSlider slider = jvcGO.GetComponent<SubPanelSlider>();
+                Assert(slider != null, "SubPanelSlider should exist on JVC_SubPanel.");
+                slider.SetupHeaderControls();
+
+                Transform headerT = jvcGO.transform.Find("Top_Header_Bar");
+                Transform contentT = jvcGO.transform.Find("Content_Container");
+                Transform arrowBtnT = headerT != null ? headerT.Find("Collapse_Arrow_Btn") : null;
+                UnityEngine.UI.Button arrowBtn = arrowBtnT != null ? arrowBtnT.GetComponent<UnityEngine.UI.Button>() : null;
+
+                Assert(headerT != null && contentT != null && arrowBtn != null,
+                    "JVC_SubPanel should have Top_Header_Bar, Content_Container, and Collapse_Arrow_Btn.");
+
+                float initialHeight = slider.panelRect.sizeDelta.y;
+                float expectedFoldedHeight = headerT.GetComponent<RectTransform>().sizeDelta.y;
+
+                // 1. Click shrink arrow: should fold JVC to header height without closing/hiding it
+                arrowBtn.onClick.Invoke();
+                Assert(slider.IsVisible, "Shrinking JVC panel must keep IsVisible true instead of closing it.");
+                Assert(slider.IsFolded, "JVC panel should be marked IsFolded after clicking shrink button.");
+                Assert(headerT.gameObject.activeSelf, "Top_Header_Bar must remain active when JVC is folded.");
+                Assert(!contentT.gameObject.activeSelf, "Content_Container should be hidden when JVC is folded.");
+                Assert(Mathf.Abs(slider.panelRect.sizeDelta.y - expectedFoldedHeight) < 0.5f,
+                    $"Folded JVC height should match header height ({expectedFoldedHeight}), got {slider.panelRect.sizeDelta.y}");
+
+                // 2. Click shrink arrow again: should expand JVC back to full height
+                arrowBtn.onClick.Invoke();
+                Assert(slider.IsVisible, "Unfolding JVC panel must keep IsVisible true.");
+                Assert(!slider.IsFolded, "JVC panel should no longer be folded after second click.");
+                Assert(contentT.gameObject.activeSelf, "Content_Container should be active again after unfolding.");
+                Assert(Mathf.Abs(slider.panelRect.sizeDelta.y - initialHeight) < 0.5f,
+                    $"Unfolded JVC height should restore to {initialHeight}, got {slider.panelRect.sizeDelta.y}");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(canvasGO);
             }
         }
 
