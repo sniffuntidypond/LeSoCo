@@ -167,7 +167,7 @@ namespace LeSoCo.EditorScripts
             string[] scenePaths = new string[]
             {
                 "Assets/Scenes/Tutorial_Level.unity",
-                "Assets/Scenes/LeSoCo_v1.3.7.unity",
+                "Assets/Scenes/LeSoCo_v1.3.8.unity",
                 "Assets/Scenes/CoachTraineeSplitScreen.unity",
                 "Assets/Scenes/VideoEditor.unity"
             };
