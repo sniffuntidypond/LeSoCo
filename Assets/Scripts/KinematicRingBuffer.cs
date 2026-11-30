@@ -484,6 +484,7 @@ public class KinematicRingBuffer : MonoBehaviour
             };
             var clip = LeSoCo.Serialization.LeSoCoClip.CreateFromBuffer(buffer, meta, rawBuffer, autoKeyPoses);
             fileManager.SetCurrentTraineeAttempt(clip);
+            LeSoCo.SplitScreen.CoachTraineeSplitScreenController.ClearTraineeAutoDetectHandoff();
         }
 
         var replayPanel = FindFirstObjectByType<LeSoCo.UI.ReplayControllerPanel>();

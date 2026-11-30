@@ -482,20 +482,39 @@ namespace LeSoCo.UI
                 replayCtrl.UpdateLoadedStatusBar();
             }
 
-            // Check if user clicked "AUTO DETECT" in the Video Editor before returning to the Coach UI
-            bool shouldShowStagesPopup = VideoEditorController.ShowStagesPopupOnReturn ||
-                                         PlayerPrefs.GetInt(VideoEditorController.PREF_KEY_SHOW_STAGES_POPUP, 0) == 1;
+            // Check if user explicitly clicked "AUTO DETECT" before returning to the Coach UI
+            MotionStagePlayingPopup.EnsureInstance();
 
-            if (shouldShowStagesPopup)
+            bool splitAutoDetected = CoachTraineeSplitScreenController.HandoffCoachAutoDetected ||
+                                     CoachTraineeSplitScreenController.HandoffTraineeAutoDetected;
+            bool editorAutoDetected = VideoEditorController.ShowStagesPopupOnReturn &&
+                                      VideoEditorController.LastAutoDetectResult != null;
+
+            if (PlayerPrefs.HasKey(VideoEditorController.PREF_KEY_SHOW_STAGES_POPUP))
+            {
+                PlayerPrefs.DeleteKey(VideoEditorController.PREF_KEY_SHOW_STAGES_POPUP);
+                PlayerPrefs.Save();
+            }
+
+            if (splitAutoDetected)
+            {
+                var fileMgr = MotionFileManager.Instance ?? FindFirstObjectByType<MotionFileManager>(FindObjectsInactive.Include);
+                LeSoCoClip coachPopupClip = fileMgr != null ? fileMgr.CurrentCoachStandard : CoachTraineeSplitScreenController.HandoffCoachClip;
+                LeSoCoClip traineePopupClip = fileMgr != null ? fileMgr.CurrentTraineeAttempt : CoachTraineeSplitScreenController.HandoffTraineeClip;
+
+                MotionStagePlayingPopup.ArmFromSplitScreenAutoDetect(
+                    CoachTraineeSplitScreenController.HandoffCoachAutoDetected ? CoachTraineeSplitScreenController.HandoffCoachDetectionResult : null,
+                    coachPopupClip,
+                    CoachTraineeSplitScreenController.HandoffTraineeAutoDetected ? CoachTraineeSplitScreenController.HandoffTraineeDetectionResult : null,
+                    traineePopupClip,
+                    currentTargetMode == RecordTargetMode.Coach);
+
+                Debug.Log("[RecordingDashboardPanel] Auto-detected Split Screen motion stages armed for Coach UI top pop-up display.");
+            }
+            else if (editorAutoDetected)
             {
                 VideoEditorController.ShowStagesPopupOnReturn = false;
-                if (PlayerPrefs.HasKey(VideoEditorController.PREF_KEY_SHOW_STAGES_POPUP))
-                {
-                    PlayerPrefs.DeleteKey(VideoEditorController.PREF_KEY_SHOW_STAGES_POPUP);
-                }
-                PlayerPrefs.Save();
 
-                // Retrieve the active focused clip (Coach standard or Trainee attempt)
                 var fileMgr = MotionFileManager.Instance ?? FindFirstObjectByType<MotionFileManager>(FindObjectsInactive.Include);
                 LeSoCoClip popupClip = (currentTargetMode == RecordTargetMode.Coach && fileMgr != null && fileMgr.CurrentCoachStandard != null)
                     ? fileMgr.CurrentCoachStandard
@@ -507,7 +526,6 @@ namespace LeSoCo.UI
                 }
 
                 var stageResult = VideoEditorController.LastAutoDetectResult;
-                MotionStagePlayingPopup.EnsureInstance();
                 MotionStagePlayingPopup.SetDetectionResult(stageResult, popupClip);
                 Debug.Log("[RecordingDashboardPanel] Auto-detected motion stages armed for playback top pop-up display.");
             }
@@ -1646,6 +1664,7 @@ namespace LeSoCo.UI
 
                 if (loadedAsCoach)
                 {
+                    CoachTraineeSplitScreenController.ClearCoachAutoDetectHandoff();
                     if (isCoachTab)
                     {
                         ShowStatus($"LOADED COACH: {loadedName}", ModernUITheme.TextAccentGold);
@@ -1666,6 +1685,7 @@ namespace LeSoCo.UI
                 }
                 else
                 {
+                    CoachTraineeSplitScreenController.ClearTraineeAutoDetectHandoff();
                     if (!isCoachTab)
                     {
                         ShowStatus($"LOADED TRAINEE: {loadedName}", ModernUITheme.TextAccentCyan);
@@ -2151,6 +2171,7 @@ namespace LeSoCo.UI
 
                 if (loadedAsCoach)
                 {
+                    CoachTraineeSplitScreenController.ClearCoachAutoDetectHandoff();
                     if (isCoachTab)
                     {
                         ShowStatus($"LOADED COACH: {fileName}", ModernUITheme.TextAccentGold);
@@ -2171,6 +2192,7 @@ namespace LeSoCo.UI
                 }
                 else
                 {
+                    CoachTraineeSplitScreenController.ClearTraineeAutoDetectHandoff();
                     if (!isCoachTab)
                     {
                         ShowStatus($"LOADED TRAINEE: {fileName}", ModernUITheme.TextAccentCyan);
@@ -2413,7 +2435,7 @@ namespace LeSoCo.UI
             SaveReminderPrompt.Dismiss();
             MotionSavedPrompt.Dismiss();
             MotionStagesPrompt.Dismiss();
-            MotionStagePlayingPopup.ClearStages();
+            CoachTraineeSplitScreenController.ClearAllAutoDetectHandoff();
 
             // 1. Unlock Record button for the new session
             hasRecordedThisSession = false;
@@ -2605,6 +2627,8 @@ namespace LeSoCo.UI
                 MotionStagesPrompt.Dismiss();
                 hasRecordedThisSession = true;
                 bool isCoach = currentTargetMode == RecordTargetMode.Coach;
+                if (isCoach) CoachTraineeSplitScreenController.ClearCoachAutoDetectHandoff();
+                else CoachTraineeSplitScreenController.ClearTraineeAutoDetectHandoff();
                 ringBuffer.StartRecordingUI(isCoach);
                 UpdateRecordingGlowVisuals(true);
                 ShowStatus(isCoach ? "RECORDING COACH BENCHMARK... Click Stop (■) when finished." : "RECORDING TRAINEE ATTEMPT... Click Stop (■) when finished.", Color.red);

@@ -275,7 +275,34 @@ namespace LeSoCo.SplitScreen
         public static string HandoffTitle = "";
         public static string HandoffAthlete = "";
         public static bool HandoffHasRecordedThisSession = false;
+        public static bool HandoffCoachAutoDetected = false;
+        public static KickStageDetectionResult HandoffCoachDetectionResult = null;
+        public static bool HandoffTraineeAutoDetected = false;
+        public static KickStageDetectionResult HandoffTraineeDetectionResult = null;
         private static bool isClearingHandoff = false;
+
+        public static void ClearCoachAutoDetectHandoff()
+        {
+            HandoffCoachAutoDetected = false;
+            HandoffCoachDetectionResult = null;
+            MotionStagePlayingPopup.ClearCoachStages();
+        }
+
+        public static void ClearTraineeAutoDetectHandoff()
+        {
+            HandoffTraineeAutoDetected = false;
+            HandoffTraineeDetectionResult = null;
+            MotionStagePlayingPopup.ClearTraineeStages();
+        }
+
+        public static void ClearAllAutoDetectHandoff()
+        {
+            HandoffCoachAutoDetected = false;
+            HandoffCoachDetectionResult = null;
+            HandoffTraineeAutoDetected = false;
+            HandoffTraineeDetectionResult = null;
+            MotionStagePlayingPopup.ClearStages();
+        }
         private bool isResettingSession = false;
 
         /// <summary>
@@ -296,6 +323,10 @@ namespace LeSoCo.SplitScreen
                 HandoffTitle = "";
                 HandoffAthlete = "";
                 HandoffHasRecordedThisSession = false;
+                HandoffCoachAutoDetected = false;
+                HandoffCoachDetectionResult = null;
+                HandoffTraineeAutoDetected = false;
+                HandoffTraineeDetectionResult = null;
                 IsReturningFromSplitScreen = false;
                 if (PlayerPrefs.HasKey(PREF_KEY_RETURNING_FROM_SPLITSCREEN))
                 {
@@ -1059,11 +1090,13 @@ namespace LeSoCo.SplitScreen
                 return false;
             }
 
+            LeSoCoClip prevCoachClip = currentCoachClip;
             currentCoachClip = clip;
             HandoffCoachClip = clip;
             HandoffCoachPath = filePath;
             coachDetectionResult = null;
-            if (ActiveClip == currentCoachClip) { ActiveDetectionResult = null; ActiveClip = null; }
+            if (ActiveClip == prevCoachClip) { ActiveDetectionResult = null; ActiveClip = null; }
+            ClearCoachAutoDetectHandoff();
             coachFrames = clip.ToRuntimeFrames(useRaw: false);
             if (coachFrames == null || coachFrames.Count == 0)
             {
@@ -1095,11 +1128,13 @@ namespace LeSoCo.SplitScreen
                 return false;
             }
 
+            LeSoCoClip prevTraineeClip = currentTraineeClip;
             currentTraineeClip = clip;
             HandoffTraineeClip = clip;
             HandoffTraineePath = filePath;
             traineeDetectionResult = null;
-            if (ActiveClip == currentTraineeClip) { ActiveDetectionResult = null; ActiveClip = null; }
+            if (ActiveClip == prevTraineeClip) { ActiveDetectionResult = null; ActiveClip = null; }
+            ClearTraineeAutoDetectHandoff();
             traineeFrames = clip.ToRuntimeFrames(useRaw: false);
             if (traineeFrames == null || traineeFrames.Count == 0)
             {
@@ -2832,7 +2867,7 @@ namespace LeSoCo.SplitScreen
             var stages = GetDetectedStageBoundaries();
             if (stages == null || stages.Count == 0)
             {
-                AutoDetectFourStages();
+                AutoDetectFourStagesInternal(triggeredByUserButton: false);
                 stages = GetDetectedStageBoundaries();
             }
 
@@ -2885,7 +2920,7 @@ namespace LeSoCo.SplitScreen
             var stages = GetDetectedStageBoundaries();
             if (stages == null || stages.Count == 0)
             {
-                AutoDetectFourStages();
+                AutoDetectFourStagesInternal(triggeredByUserButton: false);
                 stages = GetDetectedStageBoundaries();
             }
 
@@ -2922,16 +2957,24 @@ namespace LeSoCo.SplitScreen
 
         /// <summary>
         /// Automatically detects the 4 biomechanical motion stages (Run-Up, Preparation, Kick, and Follow-Through)
-        /// for BOTH Coach benchmark and Trainee attempt simultaneously, but only if motion frames are loaded for each.
+        /// for BOTH Coach benchmark and Trainee attempt simultaneously when the user clicks "AUTO DETECT".
         /// </summary>
         public void AutoDetectFourStages()
+        {
+            AutoDetectFourStagesInternal(triggeredByUserButton: true);
+        }
+
+        private void AutoDetectFourStagesInternal(bool triggeredByUserButton)
         {
             bool hasCoach = coachFrames != null && coachFrames.Count >= 10;
             bool hasTrainee = traineeFrames != null && traineeFrames.Count >= 10;
 
             if (!hasCoach && !hasTrainee)
             {
-                ShowStatus("⚠ Cannot auto-detect stages: No motion clip loaded for Coach or Trainee.", ModernUITheme.BtnRecord);
+                if (triggeredByUserButton)
+                {
+                    ShowStatus("⚠ Cannot auto-detect stages: No motion clip loaded for Coach or Trainee.", ModernUITheme.BtnRecord);
+                }
                 return;
             }
 
@@ -2986,7 +3029,7 @@ namespace LeSoCo.SplitScreen
                 }
             }
 
-            // Select active detection result to feed MotionStagePlayingPopup and MotionStagesPrompt
+            // Select active detection result
             KickStageDetectionResult activeResult = null;
             LeSoCoClip activeClip = null;
 
@@ -3014,11 +3057,26 @@ namespace LeSoCo.SplitScreen
             ActiveDetectionResult = activeResult;
             ActiveClip = activeClip;
 
-            // Arm MotionStagePlayingPopup HUD
-            if (activeResult != null)
+            if (!triggeredByUserButton)
+            {
+                return;
+            }
+
+            // Arm Coach UI & Split Screen stage playback HUD exclusively when user clicked "AUTO DETECT"
+            HandoffCoachAutoDetected = hasCoach && coachDetectionResult != null && coachDetectionResult.success;
+            HandoffCoachDetectionResult = HandoffCoachAutoDetected ? coachDetectionResult : null;
+            HandoffTraineeAutoDetected = hasTrainee && traineeDetectionResult != null && traineeDetectionResult.success;
+            HandoffTraineeDetectionResult = HandoffTraineeAutoDetected ? traineeDetectionResult : null;
+
+            if (HandoffCoachAutoDetected || HandoffTraineeAutoDetected)
             {
                 MotionStagePlayingPopup.EnsureInstance();
-                MotionStagePlayingPopup.SetDetectionResult(activeResult, activeClip);
+                MotionStagePlayingPopup.ArmFromSplitScreenAutoDetect(
+                    HandoffCoachDetectionResult,
+                    currentCoachClip,
+                    HandoffTraineeDetectionResult,
+                    currentTraineeClip,
+                    lastClickedSide == SplitScreenTargetSide.Coach);
             }
 
             // Update Timeline visuals (stage colored highlights / markers on scrubber)
@@ -3038,7 +3096,7 @@ namespace LeSoCo.SplitScreen
                 ShowStatus($"Auto-detected 4 stages for Trainee Attempt ({detectedTraineeCount} stages)! (Coach clip not loaded)", ModernUITheme.TextAccentCyan);
             }
 
-            // Present MotionStagesPrompt summary dialog
+            // Present MotionStagesPrompt summary dialog inside Split Screen
             if (activeResult != null)
             {
                 MotionStagesPrompt.Show(activeClip, activeResult);
@@ -3236,7 +3294,7 @@ namespace LeSoCo.SplitScreen
             bool hasTrainee = traineeFrames != null && traineeFrames.Count >= 10;
             if (hasCoach || hasTrainee)
             {
-                AutoDetectFourStages();
+                AutoDetectFourStagesInternal(triggeredByUserButton: false);
             }
         }
 
@@ -4452,7 +4510,7 @@ namespace LeSoCo.SplitScreen
                 traineeDetectionResult = null;
                 ActiveDetectionResult = null;
                 ActiveClip = null;
-                MotionStagePlayingPopup.ClearStages();
+                ClearAllAutoDetectHandoff();
                 MotionStagesPrompt.Dismiss();
 
                 // 3. Reset playback position and timing offset

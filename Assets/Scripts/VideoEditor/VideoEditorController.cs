@@ -347,6 +347,7 @@ namespace LeSoCo.VideoEditor
             ShowStagesPopupOnReturn = false;
             LastAutoDetectResult = null;
             LastAutoDetectClipTitle = "";
+            LeSoCo.UI.MotionStagePlayingPopup.ClearStages();
             if (PlayerPrefs.HasKey(PREF_KEY_SESSION_CLIP_PATH))
             {
                 PlayerPrefs.DeleteKey(PREF_KEY_SESSION_CLIP_PATH);
@@ -2511,7 +2512,7 @@ namespace LeSoCo.VideoEditor
 
             if (currentClip != null && runtimeFrames != null && runtimeFrames.Count >= 10)
             {
-                AutoDetectFourStages();
+                AutoDetectFourStagesInternal(triggeredByUserButton: false);
             }
         }
 
@@ -2634,9 +2635,17 @@ namespace LeSoCo.VideoEditor
         /// </summary>
         public LeSoCo.PoseAssess.KickStageDetectionResult AutoDetectFourStages()
         {
+            return AutoDetectFourStagesInternal(triggeredByUserButton: true);
+        }
+
+        private LeSoCo.PoseAssess.KickStageDetectionResult AutoDetectFourStagesInternal(bool triggeredByUserButton)
+        {
             if (currentClip == null || runtimeFrames == null || runtimeFrames.Count < 10)
             {
-                ShowNotification("Cannot auto-detect stages: clip too short or not loaded.", 3f);
+                if (triggeredByUserButton)
+                {
+                    ShowNotification("Cannot auto-detect stages: clip too short or not loaded.", 3f);
+                }
                 return null;
             }
 
@@ -2758,13 +2767,14 @@ namespace LeSoCo.VideoEditor
                 // Rebuild timeline keypose markers, RED run, YELLOW preparation, GREEN kick & BLUE follow-through highlights in the Motion Editor
                 RebuildTimelinePoseMarkers();
 
-                // Record detection handoff so returning to Coach UI displays the Auto-Detected Stages pop-up
-                ShowStagesPopupOnReturn = true;
-                LastAutoDetectResult = result;
-                LastAutoDetectClipTitle = currentClip?.metadata?.title ?? "Motion Clip";
-                PlayerPrefs.SetInt(PREF_KEY_SHOW_STAGES_POPUP, 1);
-                PlayerPrefs.Save();
-                Debug.Log($"[VideoEditorController] Auto-detected motion stages recorded for Coach UI pop-up (Total: {result.totalFrameCount} frames, Run={result.isRunDetected}, Prep={result.isPreparationDetected}, Kick={result.isKickDetected}, Follow={result.isFollowThroughDetected}).");
+                if (triggeredByUserButton)
+                {
+                    // Record detection handoff so returning to Coach UI displays the Auto-Detected Stages pop-up
+                    ShowStagesPopupOnReturn = true;
+                    LastAutoDetectResult = result;
+                    LastAutoDetectClipTitle = currentClip?.metadata?.title ?? "Motion Clip";
+                    Debug.Log($"[VideoEditorController] Auto-detected motion stages recorded for Coach UI pop-up (Total: {result.totalFrameCount} frames, Run={result.isRunDetected}, Prep={result.isPreparationDetected}, Kick={result.isKickDetected}, Follow={result.isFollowThroughDetected}).");
+                }
 
                 var detectedStageSummaries = new List<string>();
                 if (hasDetectedRunSegment)
@@ -4772,11 +4782,13 @@ namespace LeSoCo.VideoEditor
                         {
                             SessionCoachClip = handoffClip;
                             SessionCoachClipPath = handoffPath;
+                            if (isTrimmed) LeSoCo.SplitScreen.CoachTraineeSplitScreenController.ClearCoachAutoDetectHandoff();
                         }
                         else
                         {
                             SessionTraineeClip = handoffClip;
                             SessionTraineeClipPath = handoffPath;
+                            if (isTrimmed) LeSoCo.SplitScreen.CoachTraineeSplitScreenController.ClearTraineeAutoDetectHandoff();
                         }
 
                         // Persist to temp cache only (NEVER saves to user's recordings folder unless user clicked save)
