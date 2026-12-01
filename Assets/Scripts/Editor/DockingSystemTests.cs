@@ -40,6 +40,8 @@ namespace LeSoCo.EditorScripts
             Test("Recording Dashboard Displays Glow When Session Is Being Recorded", TestRecordingDashboardDisplaysGlowWhileRecording, ref passed, ref failed);
             Test("Character Foot And Toe Hitboxes Allow Annotation Placement", TestCharacterFootAnnotationRaycastHitsBothFeetAndToes, ref passed, ref failed);
             Test("More Than Three Annotations Allowed On Character Model", TestMoreThanThreeAnnotationsAllowedOnCharacterModel, ref passed, ref failed);
+            Test("Coach UI Layout Preserved On Return From Split View And Motion Editor", TestCoachUILayoutPreservedOnReturnFromSplitViewAndMotionEditor, ref passed, ref failed);
+            Test("Null Clip Return From Split View Preserves Pre-Existing Coach UI", TestNullClipReturnFromSplitViewPreservesPreExistingUI, ref passed, ref failed);
 
             Debug.Log("=========================================================");
             Debug.Log($"[TEST SUMMARY] Total: {passed + failed} | Passed: {passed} | Failed: {failed}");
@@ -939,6 +941,301 @@ namespace LeSoCo.EditorScripts
             finally
             {
                 if (root != null) UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static GameObject BuildMockCoachUIHierarchy(
+            out WorkspaceManager wm,
+            out DockingManager dm,
+            out DockablePanel recPanel,
+            out DockablePanel anaPanel,
+            out DockablePanel annoPanel,
+            out DockablePanel wsPanel,
+            out DockablePanel timelinePanel,
+            out SubPanelSlider jvcSlider,
+            out JVCTabToggle jvcToggle,
+            out CoachOrbitCamera orbitCam)
+        {
+            GameObject root = new GameObject("MockCoachUISceneRoot");
+
+            GameObject canvasGO = new GameObject("MainCanvas", typeof(RectTransform), typeof(Canvas));
+            canvasGO.transform.SetParent(root.transform, false);
+            Canvas canvas = canvasGO.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvasGO.GetComponent<RectTransform>().sizeDelta = new Vector2(3840f, 2160f);
+
+            GameObject dmGO = new GameObject("DockingManager", typeof(DockingManager));
+            dmGO.transform.SetParent(canvasGO.transform, false);
+            dm = dmGO.GetComponent<DockingManager>();
+
+            GameObject wmGO = new GameObject("WorkspaceManager", typeof(WorkspaceManager));
+            wmGO.transform.SetParent(canvasGO.transform, false);
+            wm = wmGO.GetComponent<WorkspaceManager>();
+            wm.EnsureParkingLotExists();
+
+            DockablePanel MakePanel(string name, string id, Vector2 defaultPos, Vector2 defaultSize)
+            {
+                GameObject pGO = new GameObject(name, typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(DockablePanel));
+                pGO.transform.SetParent(canvasGO.transform, false);
+                RectTransform rt = pGO.GetComponent<RectTransform>();
+                rt.anchorMin = new Vector2(0f, 1f);
+                rt.anchorMax = new Vector2(0f, 1f);
+                rt.pivot = new Vector2(0f, 1f);
+                rt.anchoredPosition = defaultPos;
+                rt.sizeDelta = defaultSize;
+
+                GameObject header = new GameObject("Top_Header_Bar", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                header.transform.SetParent(pGO.transform, false);
+                header.GetComponent<RectTransform>().sizeDelta = new Vector2(defaultSize.x, 45f);
+
+                GameObject iconFrame = new GameObject("IconFrame", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                iconFrame.transform.SetParent(header.transform, false);
+                iconFrame.GetComponent<RectTransform>().sizeDelta = new Vector2(36f, 36f);
+
+                GameObject colBtn = new GameObject("Collapse_Arrow_Btn", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Button));
+                colBtn.transform.SetParent(header.transform, false);
+                GameObject colTxt = new GameObject("Text", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI));
+                colTxt.transform.SetParent(colBtn.transform, false);
+                colTxt.GetComponent<TMPro.TextMeshProUGUI>().text = "\u25BC";
+
+                GameObject content = new GameObject("Content_Container", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                content.transform.SetParent(pGO.transform, false);
+
+                DockablePanel dp = pGO.GetComponent<DockablePanel>();
+                dp.panelID = id;
+                dp.panelRect = rt;
+                dp.headerContainer = header;
+                dp.contentContainer = content;
+                dp.expandedWidth = defaultSize.x;
+                dp.expandedHeight = defaultSize.y;
+                dp.foldedHeight = 45f;
+                dp.EnsureInitialized();
+                return dp;
+            }
+
+            recPanel = MakePanel("RecordingDashboard_AutoBuilt", "RecordingDashboard", new Vector2(40f, -40f), new Vector2(420f, 520f));
+            anaPanel = MakePanel("AnalyticsDashboard_AutoBuilt", "AnalyticsDashboard", new Vector2(40f, -600f), new Vector2(400f, 390f));
+            annoPanel = MakePanel("AnnotationToolbox_AutoBuilt", "AnnotationToolbox", new Vector2(3380f, -40f), new Vector2(400f, 360f));
+            wsPanel = MakePanel("WorkspaceMenu_AutoBuilt", "WorkspaceMenu", new Vector2(3380f, -440f), new Vector2(400f, 480f));
+            timelinePanel = MakePanel("Timeline_Collapsible", "Timeline_01", new Vector2(920f, -1820f), new Vector2(1000f, 240f));
+
+            // JVC slideout tag & subpanel under RecordingDashboard
+            GameObject jvcTagGO = new GameObject("JVC_Slideout_Tag", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Button), typeof(JVCTabToggle));
+            jvcTagGO.transform.SetParent(recPanel.transform, false);
+            jvcTagGO.GetComponent<RectTransform>().sizeDelta = new Vector2(60f, 36f);
+            jvcToggle = jvcTagGO.GetComponent<JVCTabToggle>();
+
+            GameObject jvcGO = new GameObject("JVC_SubPanel", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(CanvasGroup), typeof(SubPanelSlider));
+            jvcGO.transform.SetParent(recPanel.transform, false);
+            RectTransform jvcRect = jvcGO.GetComponent<RectTransform>();
+            jvcRect.anchoredPosition = new Vector2(0f, 0f);
+            jvcRect.sizeDelta = new Vector2(600f, 480f);
+
+            GameObject jvcHeader = new GameObject("Top_Header_Bar", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            jvcHeader.transform.SetParent(jvcGO.transform, false);
+            jvcHeader.GetComponent<RectTransform>().sizeDelta = new Vector2(600f, 40f);
+
+            GameObject jvcContent = new GameObject("Content_Container", typeof(RectTransform));
+            jvcContent.transform.SetParent(jvcGO.transform, false);
+
+            jvcSlider = jvcGO.GetComponent<SubPanelSlider>();
+            jvcSlider.panelRect = jvcRect;
+            jvcSlider.canvasGroup = jvcGO.GetComponent<CanvasGroup>();
+            jvcSlider.expandedHeight = 480f;
+            jvcSlider.foldedHeight = 40f;
+            jvcSlider.SetupHeaderControls();
+
+            jvcToggle.slider = jvcSlider;
+            jvcToggle.FindSlider();
+            jvcToggle.UpdateVisual();
+
+            GameObject camGO = new GameObject("CoachMainCamera", typeof(Camera), typeof(CoachOrbitCamera));
+            camGO.transform.SetParent(root.transform, false);
+            camGO.transform.position = new Vector3(0f, 1.2f, -2.4f);
+            orbitCam = camGO.GetComponent<CoachOrbitCamera>();
+
+            return root;
+        }
+
+        private static void TestCoachUILayoutPreservedOnReturnFromSplitViewAndMotionEditor()
+        {
+            WorkspaceManager.ClearCapturedCoachUISnapshot();
+            GameObject scene1 = null;
+            GameObject scene2 = null;
+            try
+            {
+                // 1. User sets custom UI layout in Coach UI before navigating to Split View / Motion Editor
+                scene1 = BuildMockCoachUIHierarchy(
+                    out var wm1, out _, out var rec1, out var ana1, out var anno1, out var ws1,
+                    out var timeline1, out var jvc1, out var jvcToggle1, out var cam1);
+
+                // Move & pin RecordingDashboard
+                rec1.panelRect.anchoredPosition = new Vector2(210f, -165f);
+                rec1.ChangeState(DockState.Pinned);
+
+                // Close JVC panel first, then snap AnalyticsDashboard to Right of RecordingDashboard and fold AnalyticsDashboard
+                jvc1.Collapse();
+                jvcToggle1.UpdateVisual();
+                ana1.SnapTo(rec1, SnapSide.Right, new Vector2(700f, -165f));
+                Vector2 expectedAnaPos = ana1.panelRect.anchoredPosition;
+                ana1.ToggleFold();
+
+                // Minimize AnnotationToolbox to Parking Lot
+                anno1.panelRect.anchoredPosition = new Vector2(1850f, -220f);
+                anno1.MinimizeToCornerTab();
+                wm1.UpdateParkingSlotVisual("AnnotationToolbox", true);
+
+                // Move WorkspaceMenu and bring to front
+                ws1.panelRect.anchoredPosition = new Vector2(2460f, -310f);
+                ws1.BringChainToFront();
+
+                // Resize Timeline horizontally and fold it
+                timeline1.panelRect.anchoredPosition = new Vector2(640f, -1650f);
+                timeline1.panelRect.sizeDelta = new Vector2(1480f, 240f);
+                timeline1.ToggleFold();
+
+                // Orbit, zoom, and pan camera
+                cam1.RestoreCameraState(48f, 22f, 1.65f, new Vector3(0.12f, 0.18f, -0.05f));
+
+                // 2. Leaving Coach UI for Split View / Motion Editor captures snapshot
+                var captured = WorkspaceManager.CaptureCoachUISnapshot(markPendingRestore: true);
+                Assert(captured != null, "Expected Coach UI snapshot to be captured.");
+                Assert(WorkspaceManager.HasPendingCoachUIRestore, "Expected HasPendingCoachUIRestore to be armed.");
+
+                // Unload Coach UI scene completely
+                UnityEngine.Object.DestroyImmediate(scene1);
+                scene1 = null;
+
+                // 3. Reload fresh Coach UI scene with default positions/states (simulating return from Split View / Motion Editor)
+                scene2 = BuildMockCoachUIHierarchy(
+                    out var wm2, out _, out var rec2, out var ana2, out var anno2, out var ws2,
+                    out var timeline2, out var jvc2, out var jvcToggle2, out var cam2);
+
+                bool restored = WorkspaceManager.ApplyCapturedCoachUISnapshotIfPending(consumePendingFlag: true, applyCameraState: true);
+                Assert(restored, "Expected Coach UI snapshot to be restored upon return.");
+                Assert(!WorkspaceManager.HasPendingCoachUIRestore, "Expected pending restore flag to be consumed.");
+
+                // 4. Verify every customized UI element was preserved instead of reset
+                Assert(Vector2.Distance(rec2.panelRect.anchoredPosition, new Vector2(210f, -165f)) < 0.5f,
+                    $"RecordingDashboard position should be (210, -165), got {rec2.panelRect.anchoredPosition}");
+                Assert(rec2.CurrentState == DockState.Pinned,
+                    $"RecordingDashboard should remain Pinned, got {rec2.CurrentState}");
+
+                Assert(ana2.parentPanel == rec2 && rec2.childPanels.Contains(ana2),
+                    "AnalyticsDashboard should remain snapped as child of RecordingDashboard.");
+                Assert(ana2.SnappedSide == SnapSide.Right,
+                    $"AnalyticsDashboard SnappedSide should remain Right, got {ana2.SnappedSide}");
+                Assert(Vector2.Distance(ana2.panelRect.anchoredPosition, expectedAnaPos) < 0.5f,
+                    $"AnalyticsDashboard position should remain {expectedAnaPos}, got {ana2.panelRect.anchoredPosition}");
+                Assert(ana2.IsFolded && Mathf.Abs(ana2.panelRect.sizeDelta.y - 45f) < 0.5f,
+                    $"AnalyticsDashboard should remain folded at height 45, got IsFolded={ana2.IsFolded}, h={ana2.panelRect.sizeDelta.y}");
+
+                Assert(anno2.CurrentState == DockState.Minimized && !anno2.gameObject.activeSelf,
+                    "AnnotationToolbox should remain Minimized in the Parking Lot.");
+
+                Assert(Vector2.Distance(ws2.panelRect.anchoredPosition, new Vector2(2460f, -310f)) < 0.5f,
+                    $"WorkspaceMenu position should remain (2460, -310), got {ws2.panelRect.anchoredPosition}");
+                Assert(ws2.transform.GetSiblingIndex() > rec2.transform.GetSiblingIndex(),
+                    "WorkspaceMenu Z-order (brought to front) should remain above RecordingDashboard.");
+
+                Assert(Vector2.Distance(timeline2.panelRect.anchoredPosition, new Vector2(640f, -1650f)) < 0.5f,
+                    $"Timeline position should remain (640, -1650), got {timeline2.panelRect.anchoredPosition}");
+                Assert(Mathf.Abs(timeline2.panelRect.sizeDelta.x - 1480f) < 0.5f,
+                    $"Timeline custom width 1480 should be preserved, got {timeline2.panelRect.sizeDelta.x}");
+                Assert(timeline2.IsFolded && Mathf.Abs(timeline2.panelRect.sizeDelta.y - 45f) < 0.5f,
+                    "Timeline should remain folded.");
+
+                // Unfolding Timeline after return should restore its 240px expandedHeight
+                timeline2.ToggleFold();
+                Assert(!timeline2.IsFolded && Mathf.Abs(timeline2.panelRect.sizeDelta.y - 240f) < 0.5f,
+                    $"Unfolding Timeline after return should restore 240px height, got {timeline2.panelRect.sizeDelta.y}");
+
+                Assert(!jvc2.IsVisible && Mathf.Abs(jvc2.canvasGroup.alpha) < 0.01f,
+                    "JVC_SubPanel should remain closed (IsVisible == false, alpha == 0).");
+                Assert(jvcToggle2.outline != null && !jvcToggle2.outline.enabled,
+                    "JVC_Slideout_Tag yellow outline should match closed JVC state.");
+
+                Assert(Mathf.Abs(cam2.CurrentYaw - 48f) < 0.5f &&
+                       Mathf.Abs(cam2.CurrentPitch - 22f) < 0.5f &&
+                       Mathf.Abs(cam2.CurrentDistance - 1.65f) < 0.05f,
+                    $"CoachOrbitCamera pose should be preserved (yaw={cam2.CurrentYaw}, pitch={cam2.CurrentPitch}, dist={cam2.CurrentDistance}).");
+
+                // Verify Factory Default reset still knows original scene positions
+                rec2.ChangeState(DockState.Floating);
+                wm2.ResetToDefault();
+                Assert(anno2.CurrentState != DockState.Minimized && anno2.gameObject.activeSelf,
+                    "ResetToDefault should restore minimized AnnotationToolbox to Factory Default.");
+            }
+            finally
+            {
+                if (scene1 != null) UnityEngine.Object.DestroyImmediate(scene1);
+                if (scene2 != null) UnityEngine.Object.DestroyImmediate(scene2);
+                WorkspaceManager.ClearCapturedCoachUISnapshot();
+            }
+        }
+
+        private static void TestNullClipReturnFromSplitViewPreservesPreExistingUI()
+        {
+            WorkspaceManager.ClearCapturedCoachUISnapshot();
+            GameObject scene1 = null;
+            GameObject scene2 = null;
+            try
+            {
+                // 1. User customizes Coach UI without importing any motion clip (switches to Trainee tab, shrinks JVC, moves panel)
+                scene1 = BuildMockCoachUIHierarchy(
+                    out _, out _, out var rec1, out _, out _, out _, out _, out var jvc1, out _, out _);
+
+                var dash1 = rec1.gameObject.AddComponent<RecordingDashboardPanel>();
+                dash1.currentTargetMode = RecordingDashboardPanel.RecordTargetMode.Trainee;
+                GameObject titleGO1 = new GameObject("Title_Input", typeof(RectTransform), typeof(TMPro.TMP_InputField));
+                titleGO1.transform.SetParent(rec1.contentContainer.transform, false);
+                dash1.titleInput = titleGO1.GetComponent<TMPro.TMP_InputField>();
+                dash1.titleInput.text = "Custom_Drill_Draft";
+
+                rec1.panelRect.anchoredPosition = new Vector2(315f, -190f);
+                jvc1.SetFolded(true); // User shrunk JVC to header bar while keeping it visible
+
+                WorkspaceManager.CaptureCoachUISnapshot(markPendingRestore: true);
+                LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffActiveMode = "Trainee";
+
+                UnityEngine.Object.DestroyImmediate(scene1);
+                scene1 = null;
+
+                // 2. Return from Split View with NO motion clips
+                scene2 = BuildMockCoachUIHierarchy(
+                    out _, out _, out var rec2, out _, out _, out _, out _, out var jvc2, out _, out _);
+
+                var fileMgr = scene2.AddComponent<LeSoCo.Serialization.MotionFileManager>();
+                var dash2 = rec2.gameObject.AddComponent<RecordingDashboardPanel>();
+                GameObject titleGO2 = new GameObject("Title_Input", typeof(RectTransform), typeof(TMPro.TMP_InputField));
+                titleGO2.transform.SetParent(rec2.contentContainer.transform, false);
+                dash2.titleInput = titleGO2.GetComponent<TMPro.TMP_InputField>();
+
+                LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffCoachClip = null;
+                LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffTraineeClip = null;
+                LeSoCo.VideoEditor.VideoEditorController.ActiveSessionClip = null;
+                LeSoCo.SplitScreen.CoachTraineeSplitScreenController.IsReturningFromSplitScreen = true;
+
+                dash2.CheckAndRestoreSessionFromVideoEditor();
+
+                Assert(Vector2.Distance(rec2.panelRect.anchoredPosition, new Vector2(315f, -190f)) < 0.5f,
+                    $"RecordingDashboard custom position should survive null-clip return, got {rec2.panelRect.anchoredPosition}");
+                Assert(jvc2.IsVisible && jvc2.IsFolded && Mathf.Abs(jvc2.panelRect.sizeDelta.y - 40f) < 0.5f,
+                    $"JVC shrunk/folded state should survive return, got IsVisible={jvc2.IsVisible}, IsFolded={jvc2.IsFolded}, h={jvc2.panelRect.sizeDelta.y}");
+                Assert(dash2.currentTargetMode == RecordingDashboardPanel.RecordTargetMode.Trainee,
+                    $"Target mode should remain Trainee on return, got {dash2.currentTargetMode}");
+                Assert(dash2.titleInput.text == "Custom_Drill_Draft",
+                    $"Draft title input should be preserved on empty return, got '{dash2.titleInput.text}'");
+                Assert(fileMgr.CurrentCoachStandard == null && fileMgr.CurrentTraineeAttempt == null,
+                    "Motion buffers should remain clean when no clips were loaded.");
+            }
+            finally
+            {
+                if (scene1 != null) UnityEngine.Object.DestroyImmediate(scene1);
+                if (scene2 != null) UnityEngine.Object.DestroyImmediate(scene2);
+                LeSoCo.SplitScreen.CoachTraineeSplitScreenController.IsReturningFromSplitScreen = false;
+                PlayerPrefs.DeleteKey(LeSoCo.SplitScreen.CoachTraineeSplitScreenController.PREF_KEY_RETURNING_FROM_SPLITSCREEN);
+                WorkspaceManager.ClearCapturedCoachUISnapshot();
             }
         }
 

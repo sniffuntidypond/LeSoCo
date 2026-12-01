@@ -248,6 +248,48 @@ namespace LeSoCo.UI
             IsVisible = true;
         }
 
+        public void RestoreStateImmediate(bool visible, bool folded, float savedExpandedHeight, float savedFoldedHeight, float savedPosY)
+        {
+            ResolvePanelReferences();
+
+            if (savedFoldedHeight > 0f)
+            {
+                foldedHeight = savedFoldedHeight;
+            }
+            if (savedExpandedHeight > foldedHeight)
+            {
+                expandedHeight = savedExpandedHeight;
+            }
+
+            isVisible = visible;
+            SetFolded(folded, clampParent: false);
+
+            if (savedExpandedHeight > foldedHeight)
+            {
+                expandedHeight = savedExpandedHeight;
+                if (!IsFolded && panelRect != null)
+                {
+                    panelRect.sizeDelta = new Vector2(panelRect.sizeDelta.x, expandedHeight);
+                }
+            }
+
+            if (panelRect != null)
+            {
+                float targetX = isVisible ? visibleX : hiddenX;
+                panelRect.anchoredPosition = new Vector2(targetX, savedPosY);
+            }
+
+            if (canvasGroup != null)
+            {
+                canvasGroup.alpha = isVisible ? 1f : 0f;
+                canvasGroup.blocksRaycasts = isVisible;
+                canvasGroup.interactable = isVisible;
+            }
+
+            UpdateArrowVisual();
+            onVisibilityChanged?.Invoke(isVisible);
+        }
+
         private DockablePanel ResolveParentDockable()
         {
             DockablePanel parentDockable = GetComponentInParent<DockablePanel>();

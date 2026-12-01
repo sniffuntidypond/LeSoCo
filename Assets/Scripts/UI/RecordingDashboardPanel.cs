@@ -302,6 +302,23 @@ namespace LeSoCo.UI
                 {
                     OnResetSessionClicked();
                 }
+
+                if (!string.IsNullOrEmpty(activeMode))
+                {
+                    currentTargetMode = (activeMode == "Trainee") ? RecordTargetMode.Trainee : RecordTargetMode.Coach;
+                }
+                else if (WorkspaceManager.CapturedCoachUISnapshot != null && WorkspaceManager.CapturedCoachUISnapshot.hasDashboardState)
+                {
+                    currentTargetMode = WorkspaceManager.CapturedCoachUISnapshot.targetMode;
+                }
+                UpdateModeButtonVisuals();
+                if (replayMgr != null)
+                {
+                    replayMgr.SetCoachMode(currentTargetMode == RecordTargetMode.Coach);
+                }
+
+                WorkspaceManager.ApplyCapturedCoachUISnapshotIfPending(consumePendingFlag: false);
+
                 VideoEditorController.IsReturningFromEditor = false;
                 if (PlayerPrefs.HasKey(VideoEditorController.PREF_KEY_RETURNING_FROM_EDITOR))
                 {
@@ -438,6 +455,9 @@ namespace LeSoCo.UI
             ShowStatus($"RESUMED SESSION: {clipTitle}", isCoachActive ? new Color(1f, 0.8f, 0.2f) : Color.cyan);
             Debug.Log($"[RecordingDashboardPanel] Successfully restored coach session from {sourceName}: '{clipTitle}' (Target: {(isCoachActive ? "Coach" : "Trainee")})");
 
+            // Restore pre-existing Coach UI layout and panel settings immediately
+            WorkspaceManager.ApplyCapturedCoachUISnapshotIfPending(consumePendingFlag: false);
+
             // Schedule a 1-frame deferred refresh to handle any late UI layout adjustments
             StartCoroutine(DeferredEditorReturnRefresh(focusedPath));
         }
@@ -456,6 +476,9 @@ namespace LeSoCo.UI
             {
                 tut.DismissTutorialImmediate();
             }
+
+            // Re-verify pre-existing Coach UI layout after all initial frame Start() / layout rebuilds complete
+            WorkspaceManager.ApplyCapturedCoachUISnapshotIfPending(consumePendingFlag: true, applyCameraState: false);
 
             // Clear the return flags now that all scene scripts (Awake, Start, UI layouts) have finished
             VideoEditorController.IsReturningFromEditor = false;
@@ -1371,7 +1394,7 @@ namespace LeSoCo.UI
             }
         }
 
-        private void UpdateModeButtonVisuals()
+        public void UpdateModeButtonVisuals()
         {
             bool isCoach = currentTargetMode == RecordTargetMode.Coach;
 

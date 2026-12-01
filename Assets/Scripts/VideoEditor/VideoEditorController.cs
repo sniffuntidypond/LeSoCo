@@ -203,6 +203,9 @@ namespace LeSoCo.VideoEditor
                 PlayerPrefs.Save();
             }
 
+            // Preserve the user's customized Coach UI layout & panel states before unloading the Coach UI scene
+            LeSoCo.UI.WorkspaceManager.CaptureCoachUISnapshot();
+
             // Capture active motion from the current session before unloading this scene
             CaptureMotionFromActiveSession();
 

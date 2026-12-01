@@ -434,6 +434,9 @@ namespace LeSoCo.SplitScreen
         /// </summary>
         public static void OpenSplitScreen()
         {
+            // Preserve the user's customized Coach UI layout & panel states before unloading the Coach UI scene
+            LeSoCo.UI.WorkspaceManager.CaptureCoachUISnapshot();
+
             CaptureSessionHandoff();
 
             string currentScene = SceneManager.GetActiveScene().name;
