@@ -1660,7 +1660,7 @@ public class AnnotationManager : MonoBehaviour
     {
         matchingPose = null;
         var fileMgr = MotionFileManager.Instance ?? FindFirstObjectByType<MotionFileManager>();
-        LeSoCoClip clip = fileMgr != null ? fileMgr.EnsureSessionAttempt() : null;
+        LeSoCoClip clip = fileMgr != null ? fileMgr.GetActiveModeClip(ensureExists: true) : null;
 
         var ringBuffer = fileMgr != null ? fileMgr.ringBuffer : FindFirstObjectByType<KinematicRingBuffer>();
         List<KeyPoseData> poses = (clip != null && clip.keyPoses != null && clip.keyPoses.Count > 0)
@@ -1775,11 +1775,11 @@ public class AnnotationManager : MonoBehaviour
             if (placementController == null) placementController = gameObject.AddComponent<LeSoCo.UI.AnnotationPlacementController>();
         }
 
-        var fileMgr = MotionFileManager.Instance;
-        if (fileMgr != null) fileMgr.EnsureSessionAttempt();
+        var fileMgr = MotionFileManager.Instance ?? FindFirstObjectByType<MotionFileManager>();
+        LeSoCoClip activeClip = fileMgr != null ? fileMgr.GetActiveModeClip(ensureExists: true) : null;
 
-        int existingCount = (fileMgr != null && fileMgr.CurrentTraineeAttempt != null) 
-            ? fileMgr.CurrentTraineeAttempt.annotations.Count 
+        int existingCount = (activeClip != null && activeClip.annotations != null)
+            ? activeClip.annotations.Count
             : Object.FindObjectsByType<LeSoCo.UI.Annotation3DMarker>(FindObjectsSortMode.None).Length;
         int nextTag = existingCount + 1;
 
@@ -1803,22 +1803,29 @@ public class AnnotationManager : MonoBehaviour
             return;
         }
 
-        var fileMgr = MotionFileManager.Instance;
-        LeSoCoClip attempt = fileMgr != null ? fileMgr.EnsureSessionAttempt() : null;
+        var fileMgr = MotionFileManager.Instance ?? FindFirstObjectByType<MotionFileManager>();
+        bool isCoachClip = fileMgr != null && fileMgr.IsCoachTabActive();
+        LeSoCoClip attempt = fileMgr != null ? fileMgr.GetActiveModeClip(ensureExists: true) : null;
         if (attempt == null)
         {
             attempt = new LeSoCoClip
             {
-                metadata = new ClipMetadata { title = "Coach Session" },
+                metadata = new ClipMetadata { title = "Coach Session", isCoachStandard = isCoachClip },
                 annotations = new List<SpatialAnnotation>()
             };
         }
 
+        float fps = (attempt.metadata != null && attempt.metadata.fps > 0f) ? attempt.metadata.fps : 60f;
         SpatialAnnotation annotation = new SpatialAnnotation();
         annotation.frameIndex = matchingPose != null ? matchingPose.frameIndex : frame;
+        annotation.timeStamp = annotation.frameIndex / fps;
         annotation.keyPoseID = matchingPose != null ? matchingPose.poseID : -1;
         annotation.viewMode = (replayManager != null && replayManager.ShouldShowGhost() && replayManager.isSideBySide) ? "SideBySide" : "Single";
         annotation.cameraFocusPoint = surfacePoint;
+
+        // Record exact body-part bone attachment so this annotation moves seamlessly with the character model
+        RecordBoneAttachmentOnAnnotation(annotation, surfacePoint, hitBone, surfaceNormal, isCoachClip);
+
         if (mainCamera == null) mainCamera = Camera.main;
         if (mainCamera != null)
         {
@@ -1873,7 +1880,7 @@ public class AnnotationManager : MonoBehaviour
         ResetToolboxInputs();
 
         // Spawn 3D Marker on the character model attached to the bone and display in View Mode
-        var marker = Annotation3DMarker.SpawnMarker(annotation, hitBone);
+        var marker = Annotation3DMarker.SpawnMarker(annotation, hitBone, isCoachClip);
         if (marker != null)
         {
             marker.OpenNote(syncToToolboxForEdit: false);
@@ -1887,6 +1894,72 @@ public class AnnotationManager : MonoBehaviour
         }
 
         PersistEditedClipIfBackedByFile();
+    }
+
+    private void RecordBoneAttachmentOnAnnotation(
+        SpatialAnnotation annotation,
+        Vector3 surfacePoint,
+        Transform hitBone,
+        Vector3 surfaceNormal,
+        bool isCoachClip)
+    {
+        if (annotation == null) return;
+
+        HumanBodyBones resolvedBone = (placementController != null)
+            ? placementController.LastPlacedBoneType
+            : HumanBodyBones.LastBone;
+        string partName = (placementController != null)
+            ? placementController.LastPlacedBodyPartName
+            : "";
+
+        Animator anim = hitBone != null
+            ? hitBone.GetComponentInParent<Animator>()
+            : CharacterHitboxHelper.ResolveAnimatorForClip(replayManager, isCoachClip);
+
+        if (resolvedBone == HumanBodyBones.LastBone && anim != null && anim.isHuman && hitBone != null)
+        {
+            foreach (HumanBodyBones b in System.Enum.GetValues(typeof(HumanBodyBones)))
+            {
+                if (b == HumanBodyBones.LastBone) continue;
+                if (anim.GetBoneTransform(b) == hitBone)
+                {
+                    resolvedBone = b;
+                    break;
+                }
+            }
+        }
+
+        if (resolvedBone != HumanBodyBones.LastBone && anim != null && anim.isHuman)
+        {
+            Transform mappedBone = anim.GetBoneTransform(resolvedBone);
+            if (mappedBone != null) hitBone = mappedBone;
+        }
+
+        if ((resolvedBone == HumanBodyBones.LastBone || hitBone == null) && anim != null && anim.isHuman)
+        {
+            if (CharacterHitboxHelper.TrySnapToNearestBodySurface(anim, surfacePoint, out var attach) && attach.isValid)
+            {
+                resolvedBone = attach.boneType;
+                hitBone = attach.boneTransform;
+                if (string.IsNullOrEmpty(partName)) partName = attach.bodyPartName;
+                annotation.hasBoneAttachment = true;
+                annotation.attachedBoneName = resolvedBone.ToString();
+                annotation.boneLocalPosition = attach.boneLocalPosition;
+                annotation.boneLocalNormal = attach.boneLocalNormal;
+                annotation.bodyPartName = partName;
+                annotation.cameraFocusPoint = attach.surfaceWorldPoint;
+                return;
+            }
+        }
+
+        if (resolvedBone != HumanBodyBones.LastBone && hitBone != null)
+        {
+            annotation.hasBoneAttachment = true;
+            annotation.attachedBoneName = resolvedBone.ToString();
+            annotation.boneLocalPosition = hitBone.InverseTransformPoint(surfacePoint);
+            annotation.boneLocalNormal = hitBone.InverseTransformDirection(surfaceNormal);
+            annotation.bodyPartName = !string.IsNullOrEmpty(partName) ? partName : resolvedBone.ToString();
+        }
     }
 
     private void OnNotePlacementCancelled()
@@ -2159,8 +2232,8 @@ public class AnnotationManager : MonoBehaviour
             return;
         }
 
-        var fileMgr = MotionFileManager.Instance;
-        LeSoCoClip attempt = fileMgr != null ? fileMgr.CurrentTraineeAttempt : null;
+        var fileMgr = MotionFileManager.Instance ?? FindFirstObjectByType<MotionFileManager>();
+        LeSoCoClip attempt = fileMgr != null ? fileMgr.GetActiveModeClip(ensureExists: false) : null;
         string clipPrefix = (attempt != null && attempt.metadata != null && !string.IsNullOrEmpty(attempt.metadata.title))
             ? attempt.metadata.title
             : "Anno";
@@ -2767,7 +2840,12 @@ public class AnnotationManager : MonoBehaviour
 
         if (mainCamera == null) mainCamera = Camera.main;
 
+        var fileMgr = MotionFileManager.Instance ?? FindFirstObjectByType<MotionFileManager>();
+        bool isCoachClip = EditingMarker != null ? EditingMarker.isCoachAnnotation : (fileMgr != null && fileMgr.IsCoachTabActive());
+
         EditingAnnotation.cameraFocusPoint = surfacePoint;
+        RecordBoneAttachmentOnAnnotation(EditingAnnotation, surfacePoint, hitBone, surfaceNormal, isCoachClip);
+
         if (mainCamera != null && !EditingAnnotation.hasCustomCameraView)
         {
             var orbitCam = mainCamera.GetComponent<CoachOrbitCamera>();
@@ -2791,14 +2869,17 @@ public class AnnotationManager : MonoBehaviour
         if (EditingMarker != null)
         {
             EditingMarker.gameObject.SetActive(true);
-            EditingMarker.transform.SetParent(null, true);
-            EditingMarker.transform.position = surfacePoint;
-
-            Transform targetBone = hitBone != null ? hitBone : CharacterHitboxHelper.FindNearestBone(surfacePoint);
-            if (targetBone != null)
+            EditingMarker.isCoachAnnotation = isCoachClip;
+            if (EditingAnnotation.TryGetAttachedBone(out HumanBodyBones movedBone))
             {
-                EditingMarker.transform.SetParent(targetBone, true);
+                EditingMarker.attachedBone = movedBone;
+                EditingMarker.boneLocalPosition = EditingAnnotation.boneLocalPosition;
             }
+            else
+            {
+                EditingMarker.attachedBone = HumanBodyBones.LastBone;
+            }
+            EditingMarker.SyncBodyPartAttachment();
 
             if (!EditingMarker.isNoteOpen)
             {
@@ -2975,7 +3056,16 @@ public class AnnotationManager : MonoBehaviour
         var fileMgr = MotionFileManager.Instance;
         if (fileMgr == null) return;
 
-        if (!string.IsNullOrEmpty(fileMgr.LoadedTraineeFilePath))
+        bool isCoachTab = fileMgr.IsCoachTabActive();
+        if (isCoachTab && !string.IsNullOrEmpty(fileMgr.LoadedCoachFilePath))
+        {
+            fileMgr.OverwriteCurrentCoachStandard();
+        }
+        else if (!isCoachTab && !string.IsNullOrEmpty(fileMgr.LoadedTraineeFilePath))
+        {
+            fileMgr.OverwriteCurrentTraineeAttempt();
+        }
+        else if (!string.IsNullOrEmpty(fileMgr.LoadedTraineeFilePath))
         {
             fileMgr.OverwriteCurrentTraineeAttempt();
         }
@@ -3060,23 +3150,58 @@ public class AnnotationManager : MonoBehaviour
         ResetCursor();
     }
 
-    public void LoadAnnotationsFromClip(LeSoCo.Serialization.LeSoCoClip clip)
+    public void RefreshMarkersForActiveMode()
+    {
+        var fileMgr = MotionFileManager.Instance ?? FindFirstObjectByType<MotionFileManager>();
+        if (fileMgr == null)
+        {
+            ClearAllAnnotations();
+            return;
+        }
+
+        bool isCoach = fileMgr.IsCoachTabActive();
+        LeSoCoClip activeClip = fileMgr.GetActiveModeClip(ensureExists: false);
+        LoadAnnotationsFromClip(activeClip, isCoach);
+    }
+
+    public void LoadAnnotationsFromClip(LeSoCo.Serialization.LeSoCoClip clip, bool? isCoachOverride = null)
     {
         ClearAllAnnotations();
-        
-        if (clip == null || clip.annotations == null || clip.annotations.Count == 0) return;
-        
+
+        if (clip == null || clip.annotations == null || clip.annotations.Count == 0)
+        {
+            ResetToolboxInputs();
+            return;
+        }
+
+        bool isCoachClip = isCoachOverride ?? (clip.metadata != null && clip.metadata.isCoachStandard);
+        if (replayManager == null) replayManager = FindFirstObjectByType<ReplayManager>();
+
+        Animator targetAnim = CharacterHitboxHelper.ResolveAnimatorForClip(replayManager, isCoachClip);
+        IReadOnlyList<KinematicRingBuffer.FrameData> runtimeFrames = null;
+        if (replayManager != null)
+        {
+            runtimeFrames = isCoachClip ? replayManager.coachBuffer : replayManager.ReviewBuffer;
+        }
+        CharacterHitboxHelper.ResolveAndAttachClipAnnotations(clip, targetAnim, runtimeFrames, replayManager);
+
         foreach (var ann in clip.annotations)
         {
-            Annotation3DMarker.SpawnMarker(ann);
+            if (ann != null)
+            {
+                Annotation3DMarker.SpawnMarker(ann, null, isCoachClip);
+            }
         }
-        
+
+        ResetToolboxInputs();
+
         var ctrl = FindFirstObjectByType<ReplayControllerPanel>();
         if (ctrl != null)
         {
             ctrl.RefreshAnnotationNavigation();
+            ctrl.RebuildTimelineMarkers();
         }
-        Debug.Log($"[AnnotationManager] Loaded {clip.annotations.Count} annotations from clip {clip.metadata.title}.");
+        Debug.Log($"[AnnotationManager] Loaded {clip.annotations.Count} annotations from clip {clip.metadata?.title}.");
     }
 
     public void DisplayAnnotationLines(LeSoCo.Serialization.SpatialAnnotation annotation)
@@ -3318,10 +3443,10 @@ public class AnnotationManager : MonoBehaviour
 
         if (prefixTMP != null)
         {
-            var fileMgr = MotionFileManager.Instance;
-            LeSoCoClip attempt = fileMgr != null ? fileMgr.CurrentTraineeAttempt : null;
+            var fileMgr = MotionFileManager.Instance ?? FindFirstObjectByType<MotionFileManager>();
+            LeSoCoClip attempt = fileMgr != null ? fileMgr.GetActiveModeClip(ensureExists: false) : null;
             int nextNumber = 1;
-            string clipTitle = "Tre_Clip";
+            string clipTitle = (fileMgr != null && fileMgr.IsCoachTabActive()) ? "Coach_Clip" : "Tre_Clip";
 
             if (attempt != null)
             {
