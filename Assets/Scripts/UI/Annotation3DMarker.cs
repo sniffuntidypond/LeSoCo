@@ -5,6 +5,7 @@ using UnityEngine.EventSystems;
 
 namespace LeSoCo.UI
 {
+    [DefaultExecutionOrder(500)]
     public class Annotation3DMarker : MonoBehaviour
     {
         public SpatialAnnotation annotationData;
@@ -12,6 +13,11 @@ namespace LeSoCo.UI
         public GameObject visualBubble;
         public AnnotationNoteCard noteCard;
         public bool isNoteOpen = false;
+
+        [Header("Body Part Attachment")]
+        public HumanBodyBones attachedBone = HumanBodyBones.LastBone;
+        public Vector3 boneLocalPosition = Vector3.zero;
+        public bool isCoachAnnotation = false;
 
         public static Annotation3DMarker ActiveMarker;
 
@@ -369,6 +375,11 @@ namespace LeSoCo.UI
 
         private void LateUpdate()
         {
+            if (replayManager == null) replayManager = FindFirstObjectByType<ReplayManager>();
+
+            // Keep this marker attached to its exact anatomical bone on the active avatar every frame
+            SyncBodyPartAttachment();
+
             if (mainCamera == null) mainCamera = Camera.main;
 
             if (mainCamera != null)
@@ -376,6 +387,82 @@ namespace LeSoCo.UI
                 // Align billboard parallel to camera view plane so pin and note card stay flat & face camera cleanly
                 transform.rotation = mainCamera.transform.rotation;
             }
+        }
+
+        public void SyncBodyPartAttachment(Animator explicitAnim = null)
+        {
+            Animator targetAnim = explicitAnim != null
+                ? explicitAnim
+                : CharacterHitboxHelper.ResolveAnimatorForClip(replayManager, isCoachAnnotation);
+
+            if (attachedBone == HumanBodyBones.LastBone && annotationData != null)
+            {
+                if (annotationData.TryGetAttachedBone(out HumanBodyBones savedBone))
+                {
+                    attachedBone = savedBone;
+                    boneLocalPosition = annotationData.boneLocalPosition;
+                }
+                else if (targetAnim != null && targetAnim.isHuman)
+                {
+                    if (CharacterHitboxHelper.TrySnapToNearestBodySurface(targetAnim, annotationData.cameraFocusPoint, out var attach) && attach.isValid)
+                    {
+                        attachedBone = attach.boneType;
+                        boneLocalPosition = attach.boneLocalPosition;
+                        annotationData.hasBoneAttachment = true;
+                        annotationData.attachedBoneName = attachedBone.ToString();
+                        annotationData.boneLocalPosition = boneLocalPosition;
+                        annotationData.boneLocalNormal = attach.boneLocalNormal;
+                        annotationData.bodyPartName = attach.bodyPartName;
+                    }
+                }
+            }
+
+            if (targetAnim != null && targetAnim.isHuman && attachedBone != HumanBodyBones.LastBone)
+            {
+                Transform desiredBone = targetAnim.GetBoneTransform(attachedBone);
+                if (desiredBone != null)
+                {
+                    if (transform.parent != desiredBone)
+                    {
+                        transform.SetParent(desiredBone, false);
+                    }
+                    transform.localPosition = boneLocalPosition;
+
+                    float parentUniformScale = Mathf.Abs(desiredBone.lossyScale.y);
+                    float invScale = parentUniformScale > 1e-4f ? (1f / parentUniformScale) : 1f;
+                    transform.localScale = Vector3.one * invScale;
+                }
+            }
+        }
+
+        public static Vector3 GetLiveAnnotationWorldPosition(SpatialAnnotation data, out bool foundLiveMarker)
+        {
+            foundLiveMarker = false;
+            if (data == null) return Vector3.zero;
+
+            var markers = Object.FindObjectsByType<Annotation3DMarker>(FindObjectsSortMode.None);
+            for (int i = 0; i < markers.Length; i++)
+            {
+                var m = markers[i];
+                if (m != null && m.annotationData == data)
+                {
+                    m.SyncBodyPartAttachment();
+                    foundLiveMarker = true;
+                    return m.transform.position;
+                }
+            }
+            for (int i = 0; i < markers.Length; i++)
+            {
+                var m = markers[i];
+                if (m != null && m.annotationData != null && m.annotationData.tagID == data.tagID)
+                {
+                    m.SyncBodyPartAttachment();
+                    foundLiveMarker = true;
+                    return m.transform.position;
+                }
+            }
+
+            return data.cameraFocusPoint;
         }
 
 
@@ -585,19 +672,81 @@ namespace LeSoCo.UI
             }
         }
 
-        public static Annotation3DMarker SpawnMarker(SpatialAnnotation data, Transform parentBone = null)
+        public static Annotation3DMarker SpawnMarker(SpatialAnnotation data, Transform parentBone = null, bool isCoachAnnotation = false)
         {
             GameObject markerGO = new GameObject($"Marker_{data.tagID}");
             markerGO.transform.position = data.cameraFocusPoint;
-            
+
+            ReplayManager replayMgr = Object.FindFirstObjectByType<ReplayManager>();
+            Animator targetAnim = parentBone != null
+                ? parentBone.GetComponentInParent<Animator>()
+                : CharacterHitboxHelper.ResolveAnimatorForClip(replayMgr, isCoachAnnotation);
+
+            HumanBodyBones resolvedBoneType = HumanBodyBones.LastBone;
+            Vector3 resolvedLocalPos = Vector3.zero;
             Transform targetBone = parentBone;
-            if (targetBone == null)
+
+            if (data != null && data.TryGetAttachedBone(out HumanBodyBones savedBone))
             {
-                targetBone = CharacterHitboxHelper.FindNearestBone(data.cameraFocusPoint);
+                resolvedBoneType = savedBone;
+                resolvedLocalPos = data.boneLocalPosition;
+                if (targetAnim != null && targetAnim.isHuman)
+                {
+                    Transform mapped = targetAnim.GetBoneTransform(savedBone);
+                    if (mapped != null) targetBone = mapped;
+                }
             }
+            else if (parentBone != null && targetAnim != null && targetAnim.isHuman)
+            {
+                foreach (HumanBodyBones b in System.Enum.GetValues(typeof(HumanBodyBones)))
+                {
+                    if (b == HumanBodyBones.LastBone) continue;
+                    if (targetAnim.GetBoneTransform(b) == parentBone)
+                    {
+                        resolvedBoneType = b;
+                        break;
+                    }
+                }
+                resolvedLocalPos = parentBone.InverseTransformPoint(data.cameraFocusPoint);
+                if (data != null && resolvedBoneType != HumanBodyBones.LastBone)
+                {
+                    data.hasBoneAttachment = true;
+                    data.attachedBoneName = resolvedBoneType.ToString();
+                    data.boneLocalPosition = resolvedLocalPos;
+                }
+            }
+            else if (targetAnim != null && targetAnim.isHuman && data != null)
+            {
+                if (CharacterHitboxHelper.TrySnapToNearestBodySurface(targetAnim, data.cameraFocusPoint, out var attach) && attach.isValid)
+                {
+                    resolvedBoneType = attach.boneType;
+                    resolvedLocalPos = attach.boneLocalPosition;
+                    targetBone = attach.boneTransform;
+                    data.hasBoneAttachment = true;
+                    data.attachedBoneName = resolvedBoneType.ToString();
+                    data.boneLocalPosition = resolvedLocalPos;
+                    data.boneLocalNormal = attach.boneLocalNormal;
+                    data.bodyPartName = attach.bodyPartName;
+                    data.cameraFocusPoint = attach.surfaceWorldPoint;
+                }
+            }
+
+            if (targetBone == null && data != null)
+            {
+                targetBone = CharacterHitboxHelper.FindNearestBoneOnAnimator(targetAnim, data.cameraFocusPoint, out resolvedBoneType);
+                if (targetBone != null)
+                {
+                    resolvedLocalPos = targetBone.InverseTransformPoint(data.cameraFocusPoint);
+                }
+            }
+
             if (targetBone != null)
             {
-                markerGO.transform.SetParent(targetBone, true);
+                markerGO.transform.SetParent(targetBone, false);
+                markerGO.transform.localPosition = resolvedLocalPos;
+                float parentUniformScale = Mathf.Abs(targetBone.lossyScale.y);
+                float invScale = parentUniformScale > 1e-4f ? (1f / parentUniformScale) : 1f;
+                markerGO.transform.localScale = Vector3.one * invScale;
             }
 
             // 1. Outer Rim (Subtle light grey rim around the pin like Sketchfab)
@@ -659,6 +808,9 @@ namespace LeSoCo.UI
             
             Annotation3DMarker marker = markerGO.AddComponent<Annotation3DMarker>();
             marker.annotationData = data;
+            marker.attachedBone = resolvedBoneType;
+            marker.boneLocalPosition = resolvedLocalPos;
+            marker.isCoachAnnotation = isCoachAnnotation;
             marker.textMesh = tmp;
             marker.rimRenderer = rimRend;
             marker.visualBubble = bubble;

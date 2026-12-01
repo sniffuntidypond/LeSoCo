@@ -579,7 +579,8 @@ public class CoachOrbitCamera : MonoBehaviour
         }
         else
         {
-            Vector3 pinPos = ann.cameraFocusPoint != Vector3.zero ? ann.cameraFocusPoint : charCenter;
+            Vector3 livePinPos = Annotation3DMarker.GetLiveAnnotationWorldPosition(ann, out bool hasLive);
+            Vector3 pinPos = hasLive ? livePinPos : (ann.cameraFocusPoint != Vector3.zero ? ann.cameraFocusPoint : charCenter);
             savedOffset = ClampOffsetToCharacter(pinPos - charCenter);
             savedDist = ann.cameraPosition != Vector3.zero
                 ? Mathf.Clamp(Vector3.Distance(ann.cameraPosition, pinPos), distanceMin, focusedZoomDistance)
@@ -611,7 +612,8 @@ public class CoachOrbitCamera : MonoBehaviour
             cam.fieldOfView = ann.fieldOfView;
         }
 
-        Vector3 pinPos = ann.cameraFocusPoint;
+        Vector3 livePinPos = Annotation3DMarker.GetLiveAnnotationWorldPosition(ann, out bool hasLiveMarker);
+        Vector3 pinPos = hasLiveMarker ? livePinPos : ann.cameraFocusPoint;
         if (pinPos == Vector3.zero)
         {
             // Fallback: search for spawned 3D marker

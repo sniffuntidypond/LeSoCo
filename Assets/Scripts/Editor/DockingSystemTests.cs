@@ -42,6 +42,7 @@ namespace LeSoCo.EditorScripts
             Test("More Than Three Annotations Allowed On Character Model", TestMoreThanThreeAnnotationsAllowedOnCharacterModel, ref passed, ref failed);
             Test("Coach UI Layout Preserved On Return From Split View And Motion Editor", TestCoachUILayoutPreservedOnReturnFromSplitViewAndMotionEditor, ref passed, ref failed);
             Test("Null Clip Return From Split View Preserves Pre-Existing Coach UI", TestNullClipReturnFromSplitViewPreservesPreExistingUI, ref passed, ref failed);
+            Test("Legacy Motion Import Realigns Annotation Numbering And Attaches Pins To Body Parts", TestLegacyMotionImportRealignsAndAttachesAnnotationsToBodyParts, ref passed, ref failed);
 
             Debug.Log("=========================================================");
             Debug.Log($"[TEST SUMMARY] Total: {passed + failed} | Passed: {passed} | Failed: {failed}");
@@ -1236,6 +1237,173 @@ namespace LeSoCo.EditorScripts
                 LeSoCo.SplitScreen.CoachTraineeSplitScreenController.IsReturningFromSplitScreen = false;
                 PlayerPrefs.DeleteKey(LeSoCo.SplitScreen.CoachTraineeSplitScreenController.PREF_KEY_RETURNING_FROM_SPLITSCREEN);
                 WorkspaceManager.ClearCapturedCoachUISnapshot();
+            }
+        }
+
+        private static void TestLegacyMotionImportRealignsAndAttachesAnnotationsToBodyParts()
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Soccer_Player.prefab");
+            if (prefab == null) return;
+
+            GameObject legacyAvatar = null;
+            GameObject testRoot = null;
+
+            try
+            {
+                // 1. Author a legacy .lsc clip under the old pre-v1.3.8 identity root where the player runs 2.4m forward across frames 0..59
+                legacyAvatar = UnityEngine.Object.Instantiate(prefab, Vector3.zero, Quaternion.identity);
+                Animator legacyAnim = legacyAvatar.GetComponentInChildren<Animator>(true);
+                Assert(legacyAnim != null && legacyAnim.isHuman, "Expected Humanoid Animator on Soccer_Player prefab.");
+
+                Transform legacyHips = legacyAnim.GetBoneTransform(HumanBodyBones.Hips);
+                Vector3 baseHipLocal = legacyHips.localPosition;
+
+                var buffer = new List<KinematicRingBuffer.FrameData>();
+                for (int f = 0; f < 60; f++)
+                {
+                    var fd = new KinematicRingBuffer.FrameData
+                    {
+                        timeStamp = f / 60f,
+                        hipPosition = baseHipLocal + new Vector3(0f, 0f, f * 0.04f) // Moves 2.4m forward by frame 59
+                    };
+                    foreach (HumanBodyBones b in Enum.GetValues(typeof(HumanBodyBones)))
+                    {
+                        if (b == HumanBodyBones.LastBone) continue;
+                        Transform bt = legacyAnim.GetBoneTransform(b);
+                        if (bt != null) fd.boneRotations[b] = bt.localRotation;
+                    }
+                    buffer.Add(fd);
+                }
+
+                // Pose at frame 15 to sample Chest world position under old identity root
+                legacyHips.localPosition = buffer[15].hipPosition;
+                Vector3 oldChestWorldAt15 = legacyAnim.GetBoneTransform(HumanBodyBones.Chest).position + new Vector3(0f, 0f, 0.14f);
+
+                // Pose at frame 45 to sample LeftHand world position under old identity root
+                legacyHips.localPosition = buffer[45].hipPosition;
+                Vector3 oldHandWorldAt45 = legacyAnim.GetBoneTransform(HumanBodyBones.LeftHand).position + new Vector3(-0.04f, 0f, 0f);
+
+                // Pose at frame 55 to sample RightFoot world position under old identity root
+                legacyHips.localPosition = buffer[55].hipPosition;
+                Vector3 oldFootWorldAt55 = legacyAnim.GetBoneTransform(HumanBodyBones.RightFoot).position + new Vector3(0f, 0.02f, 0.10f);
+
+                // Legacy annotations: no hasBoneAttachment, out-of-sequence tagIDs (0, 5, 9), only legacy world-space cameraFocusPoint
+                var legacyAnnotations = new List<LeSoCo.Serialization.SpatialAnnotation>
+                {
+                    new LeSoCo.Serialization.SpatialAnnotation
+                    {
+                        tagID = 0,
+                        frameIndex = 15,
+                        cameraFocusPoint = oldChestWorldAt15,
+                        title = "Legacy Chest Note",
+                        commentText = "Keep torso upright"
+                    },
+                    new LeSoCo.Serialization.SpatialAnnotation
+                    {
+                        tagID = 5,
+                        frameIndex = 45,
+                        cameraFocusPoint = oldHandWorldAt45,
+                        title = "Legacy Arm Note",
+                        commentText = "Balance arm out"
+                    },
+                    new LeSoCo.Serialization.SpatialAnnotation
+                    {
+                        tagID = 9,
+                        frameIndex = 55,
+                        cameraFocusPoint = oldFootWorldAt55,
+                        title = "Legacy Foot Note",
+                        commentText = "Lock ankle on strike"
+                    }
+                };
+
+                var meta = new LeSoCo.Serialization.ClipMetadata
+                {
+                    title = "Legacy_Coach_Kick",
+                    athleteName = "Coach",
+                    isCoachStandard = true,
+                    fps = 60f
+                };
+                var legacyClip = LeSoCo.Serialization.LeSoCoClip.CreateFromBuffer(buffer, meta, buffer, null, legacyAnnotations);
+
+                UnityEngine.Object.DestroyImmediate(legacyAvatar);
+                legacyAvatar = null;
+
+                // 2. Simulate current LeSoCo v1.3.8 scene where the character model is rotated ~167.87 deg to face front
+                testRoot = new GameObject("Test_LegacyImport_Root");
+                Quaternion v138Rotation = new Quaternion(0f, 0.9944045f, 0f, 0.10563996f);
+                GameObject currentAvatar = UnityEngine.Object.Instantiate(prefab, Vector3.zero, v138Rotation, testRoot.transform);
+                Animator currentAnim = currentAvatar.GetComponentInChildren<Animator>(true);
+
+                var replayMgr = testRoot.AddComponent<ReplayManager>();
+                replayMgr.liveAvatar = currentAvatar;
+                replayMgr.playerAnimator = currentAnim;
+                replayMgr.replayAvatarAnimator = currentAnim;
+                replayMgr.isCoachMode = true;
+
+                var fileMgr = testRoot.AddComponent<LeSoCo.Serialization.MotionFileManager>();
+                fileMgr.replayManager = replayMgr;
+
+                var annoMgr = testRoot.AddComponent<AnnotationManager>();
+                annoMgr.replayManager = replayMgr;
+
+                // Import the legacy Coach clip (which scrubs ReplayManager to frame 0 while annotations are at frames 15, 45, 55)
+                bool loaded = fileMgr.LoadClipInstance(legacyClip, "legacy_coach.lsc", setAsCoachStandard: true);
+                Assert(loaded, "Expected legacy clip to load cleanly.");
+
+                var markers = UnityEngine.Object.FindObjectsByType<Annotation3DMarker>(FindObjectsSortMode.None);
+                Assert(markers.Length == 3, $"Expected 3 spawned annotation markers, got {markers.Length}");
+
+                Array.Sort(markers, (a, b) => a.annotationData.tagID.CompareTo(b.annotationData.tagID));
+
+                // 3. Verify sequential numbering 1, 2, 3
+                Assert(markers[0].annotationData.tagID == 1 && markers[0].textMesh.text == "1", "First marker must be numbered 1.");
+                Assert(markers[1].annotationData.tagID == 2 && markers[1].textMesh.text == "2", "Second marker must be numbered 2.");
+                Assert(markers[2].annotationData.tagID == 3 && markers[2].textMesh.text == "3", "Third marker must be numbered 3.");
+
+                // 4. Verify every marker is parented to a bone on currentAnim (NEVER floating unparented in space)
+                for (int i = 0; i < markers.Length; i++)
+                {
+                    Assert(markers[i].transform.parent != null && markers[i].transform.IsChildOf(currentAnim.transform),
+                        $"Marker #{markers[i].annotationData.tagID} must be parented directly to a character bone, not floating.");
+                    Assert(markers[i].attachedBone != HumanBodyBones.LastBone,
+                        $"Marker #{markers[i].annotationData.tagID} must have a valid HumanBodyBones attachment.");
+                }
+
+                // 5. Even at Frame 0, markers must sit directly on the Frame-0 character's body parts (not meters away at Frame 55's old world pos!)
+                Transform currChest = currentAnim.GetBoneTransform(HumanBodyBones.Chest);
+                Transform currHand = currentAnim.GetBoneTransform(HumanBodyBones.LeftHand);
+                Transform currFoot = currentAnim.GetBoneTransform(HumanBodyBones.RightFoot);
+
+                Assert(Vector3.Distance(markers[0].transform.position, currChest.position) < 0.32f,
+                    $"Marker #1 should sit on the character's upper torso at Frame 0, dist={Vector3.Distance(markers[0].transform.position, currChest.position):F3}m");
+                Assert(Vector3.Distance(markers[1].transform.position, currHand.position) < 0.25f,
+                    $"Marker #2 should sit on the character's left hand/forearm at Frame 0, dist={Vector3.Distance(markers[1].transform.position, currHand.position):F3}m");
+                Assert(Vector3.Distance(markers[2].transform.position, currFoot.position) < 0.30f,
+                    $"Marker #3 should sit on the character's right foot at Frame 0, dist={Vector3.Distance(markers[2].transform.position, currFoot.position):F3}m");
+
+                // 6. Scrubbing to Frame 55 must move all markers seamlessly along with the character's moving body parts
+                Vector3 footMarkerAtFrame0 = markers[2].transform.position;
+                replayMgr.ScrubToFrame(55);
+                markers[2].SyncBodyPartAttachment(currentAnim);
+                Vector3 footMarkerAtFrame55 = markers[2].transform.position;
+
+                Assert(Vector3.Distance(footMarkerAtFrame0, footMarkerAtFrame55) > 1.5f,
+                    "Foot marker must move across the field with the character's foot rather than floating stationary.");
+                Assert(Vector3.Distance(footMarkerAtFrame55, currFoot.position) < 0.30f,
+                    "Foot marker must remain attached to the right foot at Frame 55.");
+            }
+            finally
+            {
+                if (legacyAvatar != null) UnityEngine.Object.DestroyImmediate(legacyAvatar);
+                if (testRoot != null)
+                {
+                    var allMarkers = UnityEngine.Object.FindObjectsByType<Annotation3DMarker>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                    for (int i = 0; i < allMarkers.Length; i++)
+                    {
+                        if (allMarkers[i] != null) UnityEngine.Object.DestroyImmediate(allMarkers[i].gameObject);
+                    }
+                    UnityEngine.Object.DestroyImmediate(testRoot);
+                }
             }
         }
 

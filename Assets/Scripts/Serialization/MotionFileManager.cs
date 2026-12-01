@@ -83,6 +83,82 @@ namespace LeSoCo.Serialization
             return currentTraineeAttempt;
         }
 
+        public bool IsCoachTabActive()
+        {
+            var dash = FindFirstObjectByType<RecordingDashboardPanel>(FindObjectsInactive.Include);
+            if (dash != null)
+            {
+                return dash.currentTargetMode == RecordingDashboardPanel.RecordTargetMode.Coach;
+            }
+            if (replayManager == null)
+            {
+                replayManager = GetComponent<ReplayManager>() ?? FindFirstObjectByType<ReplayManager>(FindObjectsInactive.Include);
+            }
+            if (replayManager != null && currentCoachStandard != null && currentTraineeAttempt == null)
+            {
+                return replayManager.IsCoachModeActive();
+            }
+            return false;
+        }
+
+        public LeSoCoClip GetActiveModeClip(bool ensureExists = false)
+        {
+            var dash = FindFirstObjectByType<RecordingDashboardPanel>(FindObjectsInactive.Include);
+            if (dash != null)
+            {
+                bool isCoach = dash.currentTargetMode == RecordingDashboardPanel.RecordTargetMode.Coach;
+                if (isCoach)
+                {
+                    if (currentCoachStandard != null)
+                    {
+                        if (currentCoachStandard.annotations == null)
+                            currentCoachStandard.annotations = new List<SpatialAnnotation>();
+                        return currentCoachStandard;
+                    }
+                    if (!ensureExists) return null;
+                    currentCoachStandard = new LeSoCoClip
+                    {
+                        metadata = new ClipMetadata
+                        {
+                            title = "Coach_Benchmark",
+                            athleteName = "Coach",
+                            isCoachStandard = true,
+                            fps = 60,
+                            durationSeconds = 10,
+                            sensorCount = 12
+                        },
+                        annotations = new List<SpatialAnnotation>()
+                    };
+                    return currentCoachStandard;
+                }
+
+                return ensureExists ? EnsureSessionAttempt() : currentTraineeAttempt;
+            }
+
+            if (replayManager != null && replayManager.IsCoachModeActive() && currentCoachStandard != null && currentTraineeAttempt == null)
+            {
+                if (currentCoachStandard.annotations == null)
+                    currentCoachStandard.annotations = new List<SpatialAnnotation>();
+                return currentCoachStandard;
+            }
+
+            if (currentTraineeAttempt != null)
+            {
+                if (currentTraineeAttempt.annotations == null)
+                    currentTraineeAttempt.annotations = new List<SpatialAnnotation>();
+                return currentTraineeAttempt;
+            }
+
+            if (currentCoachStandard != null)
+            {
+                if (currentCoachStandard.annotations == null)
+                    currentCoachStandard.annotations = new List<SpatialAnnotation>();
+                return currentCoachStandard;
+            }
+
+            return ensureExists ? EnsureSessionAttempt() : null;
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -360,21 +436,34 @@ namespace LeSoCo.Serialization
                 if (clip.metadata != null) clip.metadata.isCoachStandard = true;
                 Debug.Log($"[MotionFileManager] Set '{clip.metadata?.title}' strictly as the Coach Standard benchmark.");
 
+                List<KinematicRingBuffer.FrameData> runtimeFrames = null;
                 // Unpack strictly into Coach buffer of ReplayManager - never pollute trainee attempt or reviewBuffer
                 if (replayManager != null)
                 {
-                    var runtimeFrames = clip.ToRuntimeFrames(useRaw: false);
+                    runtimeFrames = clip.ToRuntimeFrames(useRaw: false);
                     var rawFrames = clip.ToRuntimeFrames(useRaw: true);
                     replayManager.SetCoachBuffer(runtimeFrames, false, rawFrames);
                     replayManager.StartManualReview();
                 }
-
-                if (clip.annotations != null && clip.annotations.Count > 0)
+                else if (clip.HasMotionFrames(0))
                 {
-                    if (AnnotationManager.Instance != null)
-                    {
-                        AnnotationManager.Instance.LoadAnnotationsFromClip(clip);
-                    }
+                    runtimeFrames = clip.ToRuntimeFrames(useRaw: false);
+                }
+
+                Animator coachAnim = CharacterHitboxHelper.ResolveAnimatorForClip(replayManager, isCoachClip: true);
+                CharacterHitboxHelper.ResolveAndAttachClipAnnotations(clip, coachAnim, runtimeFrames, replayManager);
+
+                var am = FindFirstObjectByType<AnnotationManager>(FindObjectsInactive.Include);
+                if (am == null && clip.annotations != null && clip.annotations.Count > 0 &&
+                    FindFirstObjectByType<AnnotationToolboxPanel>(FindObjectsInactive.Include) != null)
+                {
+                    am = AnnotationManager.Instance;
+                }
+                if (am != null)
+                {
+                    var dash = FindFirstObjectByType<RecordingDashboardPanel>(FindObjectsInactive.Include);
+                    if (dash != null) am.RefreshMarkersForActiveMode();
+                    else am.LoadAnnotationsFromClip(clip, true);
                 }
 
                 var ctrl = FindFirstObjectByType<ReplayControllerPanel>(FindObjectsInactive.Include);
@@ -392,31 +481,29 @@ namespace LeSoCo.Serialization
                 if (clip.metadata != null) clip.metadata.isCoachStandard = false;
                 Debug.Log($"[MotionFileManager] Set '{clip.metadata?.title}' strictly as the Trainee Attempt.");
 
+                List<KinematicRingBuffer.FrameData> runtimeFrames = null;
                 // Unpack into ReplayManager if available
                 if (replayManager != null)
                 {
-                    var runtimeFrames = clip.ToRuntimeFrames(useRaw: false);
+                    runtimeFrames = clip.ToRuntimeFrames(useRaw: false);
                     var rawFrames = clip.ToRuntimeFrames(useRaw: true);
 
+                    int total = runtimeFrames != null ? runtimeFrames.Count : 0;
                     int runUp = 0;
-                    int windUp = runtimeFrames.Count / 4;
-                    int impact = runtimeFrames.Count / 2;
-                    int followThru = runtimeFrames.Count - 1;
+                    int windUp = total / 4;
+                    int impact = total / 2;
+                    int followThru = Mathf.Max(0, total - 1);
 
                     if (clip.keyPoses != null && clip.keyPoses.Count > 0)
                     {
-                        var ruPose = clip.keyPoses.Find(p => p.stageType == KeyPoseStageType.RunUp.ToString());
                         var wuPose = clip.keyPoses.Find(p => p.stageType == KeyPoseStageType.WindUp.ToString());
                         var impPose = clip.keyPoses.Find(p => p.stageType == KeyPoseStageType.Impact.ToString());
-                        var ftPose = clip.keyPoses.Find(p => p.stageType == KeyPoseStageType.FollowThrough.ToString());
 
-                        if (ruPose != null) runUp = ruPose.frameIndex;
-                        if (wuPose != null) windUp = wuPose.frameIndex;
-                        if (impPose != null) impact = impPose.frameIndex;
-                        if (ftPose != null) followThru = ftPose.frameIndex;
+                        if (wuPose != null) windUp = Mathf.Clamp(wuPose.frameIndex, 0, followThru);
+                        if (impPose != null) impact = Mathf.Clamp(impPose.frameIndex, 0, followThru);
                     }
 
-                    // Load unpacked frames into ReplayManager with dual tracks
+                    // Load full clip frame span [0..total-1] into ReplayManager so all annotations and poses are reachable
                     replayManager.PrepareReviewData(runtimeFrames, rawFrames, runUp, windUp, impact, followThru);
                     if (clip.metadata != null && clip.metadata.hasPolishedMotion && clip.polishedMotion != null && clip.polishedMotion.frames.Count > 0)
                     {
@@ -424,15 +511,25 @@ namespace LeSoCo.Serialization
                     }
                     replayManager.StartManualReview();
                 }
-
-                if (AnnotationManager.Instance != null)
+                else if (clip.HasMotionFrames(0))
                 {
-                    AnnotationManager.Instance.LoadAnnotationsFromClip(clip);
+                    runtimeFrames = clip.ToRuntimeFrames(useRaw: false);
                 }
-                else
+
+                Animator traineeAnim = CharacterHitboxHelper.ResolveAnimatorForClip(replayManager, isCoachClip: false);
+                CharacterHitboxHelper.ResolveAndAttachClipAnnotations(clip, traineeAnim, runtimeFrames, replayManager);
+
+                var am = FindFirstObjectByType<AnnotationManager>(FindObjectsInactive.Include);
+                if (am == null && clip.annotations != null && clip.annotations.Count > 0 &&
+                    FindFirstObjectByType<AnnotationToolboxPanel>(FindObjectsInactive.Include) != null)
                 {
-                    var am = FindFirstObjectByType<AnnotationManager>();
-                    if (am != null) am.LoadAnnotationsFromClip(clip);
+                    am = AnnotationManager.Instance;
+                }
+                if (am != null)
+                {
+                    var dash = FindFirstObjectByType<RecordingDashboardPanel>(FindObjectsInactive.Include);
+                    if (dash != null) am.RefreshMarkersForActiveMode();
+                    else am.LoadAnnotationsFromClip(clip, false);
                 }
 
                 var ctrl = FindFirstObjectByType<ReplayControllerPanel>(FindObjectsInactive.Include);

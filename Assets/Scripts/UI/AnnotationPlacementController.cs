@@ -20,6 +20,8 @@ namespace LeSoCo.UI
         private string activeBannerTitle;
         private bool isRelocatingExisting = false;
         public bool IsRelocatingExisting => isRelocatingExisting;
+        public HumanBodyBones LastPlacedBoneType { get; private set; } = HumanBodyBones.LastBone;
+        public string LastPlacedBodyPartName { get; private set; } = "";
 
         private Camera mainCamera;
         private GameObject bannerGO;
@@ -136,11 +138,11 @@ namespace LeSoCo.UI
 
             if (hitCharacter)
             {
-                // Surface hit on character model: update 3D preview pin
+                // Surface hit on character model: update 3D preview pin flush on body surface
                 if (previewPinGO != null)
                 {
                     previewPinGO.SetActive(true);
-                    previewPinGO.transform.position = hit.point + hit.normal * 0.05f;
+                    previewPinGO.transform.position = hit.point + hit.normal * 0.012f;
                     previewPinGO.transform.rotation = Quaternion.LookRotation(previewPinGO.transform.position - mainCamera.transform.position);
                 }
 
@@ -180,14 +182,25 @@ namespace LeSoCo.UI
                         return;
                     }
 
-                    // Placed successfully on the character model!
-                    Vector3 surfacePoint = hit.point + hit.normal * 0.02f;
+                    // Placed successfully directly on the character model surface!
+                    Vector3 surfacePoint = hit.point + hit.normal * 0.008f;
                     Transform hitBone = hit.transform;
+                    LastPlacedBoneType = HumanBodyBones.LastBone;
+                    LastPlacedBodyPartName = hit.transform != null ? hit.transform.name : "";
+
                     var hitSurface = hit.collider != null ? hit.collider.GetComponentInParent<CharacterModelSurface>() : null;
-                    if (hitSurface != null && hitSurface.rootAnimator != null && hitSurface.boneType != HumanBodyBones.LastBone)
+                    if (hitSurface != null)
                     {
-                        Transform mappedBone = hitSurface.rootAnimator.GetBoneTransform(hitSurface.boneType);
-                        if (mappedBone != null) hitBone = mappedBone;
+                        LastPlacedBoneType = hitSurface.boneType;
+                        if (!string.IsNullOrEmpty(hitSurface.bodyPartName))
+                        {
+                            LastPlacedBodyPartName = hitSurface.bodyPartName;
+                        }
+                        if (hitSurface.rootAnimator != null && hitSurface.boneType != HumanBodyBones.LastBone)
+                        {
+                            Transform mappedBone = hitSurface.rootAnimator.GetBoneTransform(hitSurface.boneType);
+                            if (mappedBone != null) hitBone = mappedBone;
+                        }
                     }
                     Vector3 surfaceNormal = hit.normal;
 
