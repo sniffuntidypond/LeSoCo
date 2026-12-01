@@ -1370,10 +1370,18 @@ namespace LeSoCo.UI
                 }
             }
 
+            var activeAnnoMgr = FindFirstObjectByType<AnnotationManager>(FindObjectsInactive.Include);
+            if (activeAnnoMgr != null)
+            {
+                activeAnnoMgr.RefreshMarkersForActiveMode();
+            }
+
             UpdateCurrentlyLoadedText();
             var replayCtrl = FindFirstObjectByType<ReplayControllerPanel>(FindObjectsInactive.Include);
             if (replayCtrl != null)
             {
+                replayCtrl.RefreshAnnotationNavigation();
+                replayCtrl.RebuildTimelineMarkers();
                 replayCtrl.UpdateLoadedStatusBar();
             }
 

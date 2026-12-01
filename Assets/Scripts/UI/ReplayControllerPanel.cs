@@ -733,9 +733,10 @@ namespace LeSoCo.UI
             List<SpatialAnnotation> list = new List<SpatialAnnotation>();
 
             var fileMgr = MotionFileManager.Instance;
-            if (fileMgr != null && fileMgr.CurrentTraineeAttempt != null && fileMgr.CurrentTraineeAttempt.annotations != null)
+            LeSoCoClip activeClip = fileMgr != null ? fileMgr.GetActiveModeClip(ensureExists: false) : null;
+            if (activeClip != null && activeClip.annotations != null)
             {
-                foreach (var ann in fileMgr.CurrentTraineeAttempt.annotations)
+                foreach (var ann in activeClip.annotations)
                 {
                     if (ann != null && !list.Contains(ann))
                     {
@@ -744,13 +745,16 @@ namespace LeSoCo.UI
                 }
             }
 
-            // Also inspect active 3D markers in the scene
-            var markers = Object.FindObjectsByType<Annotation3DMarker>(FindObjectsSortMode.None);
-            foreach (var m in markers)
+            // Fallback: inspect active 3D markers in the scene when no clip container is bound
+            if (activeClip == null)
             {
-                if (m != null && m.annotationData != null && !list.Contains(m.annotationData))
+                var markers = Object.FindObjectsByType<Annotation3DMarker>(FindObjectsSortMode.None);
+                foreach (var m in markers)
                 {
-                    list.Add(m.annotationData);
+                    if (m != null && m.annotationData != null && !list.Contains(m.annotationData))
+                    {
+                        list.Add(m.annotationData);
+                    }
                 }
             }
 
@@ -1043,16 +1047,17 @@ namespace LeSoCo.UI
         {
             List<KeyPoseData> list = new List<KeyPoseData>();
             var fileMgr = MotionFileManager.Instance;
-            if (fileMgr != null && fileMgr.CurrentTraineeAttempt != null && fileMgr.CurrentTraineeAttempt.keyPoses != null)
+            LeSoCoClip activeClip = fileMgr != null ? fileMgr.GetActiveModeClip(ensureExists: false) : null;
+            if (activeClip != null && activeClip.keyPoses != null)
             {
-                foreach (var p in fileMgr.CurrentTraineeAttempt.keyPoses)
+                foreach (var p in activeClip.keyPoses)
                 {
                     if (p != null && !list.Contains(p)) list.Add(p);
                 }
             }
 
             var ringBuffer = fileMgr != null ? fileMgr.ringBuffer : FindFirstObjectByType<KinematicRingBuffer>();
-            if (ringBuffer != null && ringBuffer.autoKeyPoses != null)
+            if (activeClip == null && ringBuffer != null && ringBuffer.autoKeyPoses != null)
             {
                 foreach (var p in ringBuffer.autoKeyPoses)
                 {
@@ -1070,7 +1075,7 @@ namespace LeSoCo.UI
         public void TagCurrentPose()
         {
             var fileMgr = MotionFileManager.Instance ?? FindFirstObjectByType<MotionFileManager>();
-            LeSoCoClip clip = fileMgr != null ? fileMgr.EnsureSessionAttempt() : null;
+            LeSoCoClip clip = fileMgr != null ? fileMgr.GetActiveModeClip(ensureExists: true) : null;
 
             var ringBuffer = fileMgr != null ? fileMgr.ringBuffer : FindFirstObjectByType<KinematicRingBuffer>();
             List<KeyPoseData> poses = (clip != null && clip.keyPoses != null) 
@@ -1124,9 +1129,16 @@ namespace LeSoCo.UI
                 ringBuffer.autoKeyPoses.Add(newPose);
             }
 
-            if (fileMgr != null && !string.IsNullOrEmpty(fileMgr.LoadedTraineeFilePath))
+            if (fileMgr != null)
             {
-                fileMgr.OverwriteCurrentTraineeAttempt();
+                if (fileMgr.IsCoachTabActive() && !string.IsNullOrEmpty(fileMgr.LoadedCoachFilePath))
+                {
+                    fileMgr.OverwriteCurrentCoachStandard();
+                }
+                else if (!string.IsNullOrEmpty(fileMgr.LoadedTraineeFilePath))
+                {
+                    fileMgr.OverwriteCurrentTraineeAttempt();
+                }
             }
 
             if (helpText != null)

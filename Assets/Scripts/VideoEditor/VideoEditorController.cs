@@ -4411,23 +4411,32 @@ namespace LeSoCo.VideoEditor
                 {
                     if (anno == null) continue;
 
+                    bool keep = false;
                     if (anno.keyPoseID >= 0)
                     {
-                        if (retainedPoseIDs.Contains(anno.keyPoseID))
-                        {
-                            var aClone = anno.Clone();
-                            aClone.frameIndex = Mathf.Max(0, aClone.frameIndex - start);
-                            aClone.timeStamp = Mathf.Max(0f, aClone.timeStamp - startOffsetTime);
-                            trimmedAnnos.Add(aClone);
-                        }
+                        keep = retainedPoseIDs.Contains(anno.keyPoseID);
                     }
-                    else if (anno.timeStamp >= startOffsetTime && anno.timeStamp <= endTime)
+                    else if (anno.frameIndex >= start && anno.frameIndex <= end)
+                    {
+                        keep = true;
+                    }
+                    else if (anno.timeStamp > 0f && anno.timeStamp >= startOffsetTime && anno.timeStamp <= endTime)
+                    {
+                        keep = true;
+                    }
+
+                    if (keep)
                     {
                         var aClone = anno.Clone();
-                        aClone.frameIndex = Mathf.Max(0, aClone.frameIndex - start);
+                        aClone.frameIndex = Mathf.Clamp(aClone.frameIndex - start, 0, Mathf.Max(0, count - 1));
                         aClone.timeStamp = Mathf.Max(0f, aClone.timeStamp - startOffsetTime);
                         trimmedAnnos.Add(aClone);
                     }
+                }
+
+                for (int i = 0; i < trimmedAnnos.Count; i++)
+                {
+                    trimmedAnnos[i].tagID = i + 1;
                 }
             }
 
