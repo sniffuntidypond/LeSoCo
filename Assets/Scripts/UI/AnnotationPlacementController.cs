@@ -138,12 +138,12 @@ namespace LeSoCo.UI
 
             if (hitCharacter)
             {
-                // Surface hit on character model: update 3D preview pin flush on body surface
+                // Surface hit on character model: update 3D preview pin directly on body surface
                 if (previewPinGO != null)
                 {
                     previewPinGO.SetActive(true);
-                    previewPinGO.transform.position = hit.point + hit.normal * 0.012f;
-                    previewPinGO.transform.rotation = Quaternion.LookRotation(previewPinGO.transform.position - mainCamera.transform.position);
+                    previewPinGO.transform.position = hit.point;
+                    previewPinGO.transform.rotation = mainCamera.transform.rotation;
                 }
 
                 if (warningTimer <= 0f && bannerSubText != null)
@@ -183,7 +183,7 @@ namespace LeSoCo.UI
                     }
 
                     // Placed successfully directly on the character model surface!
-                    Vector3 surfacePoint = hit.point + hit.normal * 0.008f;
+                    Vector3 surfacePoint = hit.point;
                     Transform hitBone = hit.transform;
                     LastPlacedBoneType = HumanBodyBones.LastBone;
                     LastPlacedBodyPartName = hit.transform != null ? hit.transform.name : "";
@@ -414,37 +414,42 @@ namespace LeSoCo.UI
             previewPinGO = new GameObject("PlacementPreviewPin");
             previewPinGO.transform.position = Vector3.zero;
 
-            // 1. Preview Outer Rim
+            Shader unlitOverlayShader = Shader.Find("LeSoCo/AlwaysOnTopUnlit");
+            if (unlitOverlayShader == null) unlitOverlayShader = Shader.Find("Sprites/Default");
+
+            // 1. Preview Outer Rim (Flat disc at origin)
             GameObject rim = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             rim.transform.SetParent(previewPinGO.transform, false);
             rim.transform.localPosition = Vector3.zero;
-            rim.transform.localScale = Vector3.one * 0.112f;
+            rim.transform.localScale = new Vector3(0.112f, 0.112f, 0.001f);
             Destroy(rim.GetComponent<Collider>());
             Renderer rimRend = rim.GetComponent<Renderer>();
             if (rimRend != null)
             {
-                rimRend.material = new Material(Shader.Find("Sprites/Default"));
+                rimRend.material = new Material(unlitOverlayShader);
                 rimRend.material.color = new Color(0.2f, 0.8f, 1f, 0.7f); // Glowing cyan rim preview
+                rimRend.material.renderQueue = 4000;
             }
 
-            // 2. Preview Inner Sphere
+            // 2. Preview Inner Sphere (Co-planar core at origin)
             GameObject sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             sphere.transform.SetParent(previewPinGO.transform, false);
-            sphere.transform.localPosition = new Vector3(0, 0, -0.005f);
-            sphere.transform.localScale = Vector3.one * 0.100f;
+            sphere.transform.localPosition = Vector3.zero;
+            sphere.transform.localScale = new Vector3(0.100f, 0.100f, 0.001f);
             Destroy(sphere.GetComponent<Collider>()); // Don't block raycasts
 
             previewPinRenderer = sphere.GetComponent<Renderer>();
             if (previewPinRenderer != null)
             {
-                previewPinRenderer.material = new Material(Shader.Find("Sprites/Default"));
+                previewPinRenderer.material = new Material(unlitOverlayShader);
                 previewPinRenderer.material.color = new Color(0.18f, 0.18f, 0.20f, 0.95f);
+                previewPinRenderer.material.renderQueue = 4001;
             }
 
-            // 3. Preview Number Text
+            // 3. Preview Number Text centered strictly at pin origin (zero parallax)
             GameObject textGO = new GameObject("Text");
             textGO.transform.SetParent(previewPinGO.transform, false);
-            textGO.transform.localPosition = new Vector3(0, 0, -0.05f);
+            textGO.transform.localPosition = Vector3.zero;
             previewPinTMP = textGO.AddComponent<TextMeshPro>();
             previewPinTMP.text = "1";
             previewPinTMP.fontSize = 0.62f;
@@ -452,6 +457,20 @@ namespace LeSoCo.UI
             previewPinTMP.outlineWidth = 0f;
             previewPinTMP.alignment = TextAlignmentOptions.Center;
             previewPinTMP.color = Color.white;
+
+            Shader tmpOverlay = Shader.Find("TextMeshPro/Distance Field Overlay");
+            if (tmpOverlay == null) tmpOverlay = Shader.Find("TextMeshPro/Mobile/Distance Field Overlay");
+            if (tmpOverlay != null)
+            {
+                Material baseMat = previewPinTMP.font != null ? previewPinTMP.font.material : previewPinTMP.fontSharedMaterial;
+                if (baseMat != null)
+                {
+                    Material m = new Material(baseMat);
+                    m.shader = tmpOverlay;
+                    m.renderQueue = 4005;
+                    previewPinTMP.fontSharedMaterial = m;
+                }
+            }
 
             previewPinGO.SetActive(false);
         }
