@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 using LeSoCo.UI;
@@ -43,6 +44,7 @@ namespace LeSoCo.EditorScripts
             Test("Coach UI Layout Preserved On Return From Split View And Motion Editor", TestCoachUILayoutPreservedOnReturnFromSplitViewAndMotionEditor, ref passed, ref failed);
             Test("Null Clip Return From Split View Preserves Pre-Existing Coach UI", TestNullClipReturnFromSplitViewPreservesPreExistingUI, ref passed, ref failed);
             Test("Legacy Motion Import Realigns Annotation Numbering And Attaches Pins To Body Parts", TestLegacyMotionImportRealignsAndAttachesAnnotationsToBodyParts, ref passed, ref failed);
+            Test("Annotation Marker Numbering Does Not Shift Or Drift When Camera Turns", TestAnnotationMarkerDoesNotShiftOrDriftWhenCameraTurns, ref passed, ref failed);
 
             Debug.Log("=========================================================");
             Debug.Log($"[TEST SUMMARY] Total: {passed + failed} | Passed: {passed} | Failed: {failed}");
@@ -1404,6 +1406,126 @@ namespace LeSoCo.EditorScripts
                     }
                     UnityEngine.Object.DestroyImmediate(testRoot);
                 }
+            }
+        }
+
+        private static void TestAnnotationMarkerDoesNotShiftOrDriftWhenCameraTurns()
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Soccer_Player.prefab");
+            if (prefab == null) return;
+
+            GameObject testRoot = null;
+            Annotation3DMarker marker = null;
+
+            try
+            {
+                // 1. Verify DefaultExecutionOrder(1100) is strictly after CoachOrbitCamera's order
+                var markerOrderAttr = (DefaultExecutionOrder)Attribute.GetCustomAttribute(
+                    typeof(Annotation3DMarker), typeof(DefaultExecutionOrder));
+                var camOrderAttr = (DefaultExecutionOrder)Attribute.GetCustomAttribute(
+                    typeof(CoachOrbitCamera), typeof(DefaultExecutionOrder));
+                Assert(markerOrderAttr != null && markerOrderAttr.order >= 1100,
+                    $"Annotation3DMarker must run with DefaultExecutionOrder >= 1100, got {markerOrderAttr?.order}");
+                if (camOrderAttr != null)
+                {
+                    Assert(markerOrderAttr.order > camOrderAttr.order,
+                        $"Annotation3DMarker order ({markerOrderAttr.order}) must exceed CoachOrbitCamera order ({camOrderAttr.order}).");
+                }
+
+                // 2. Setup character + off-center surface annotation anchored on chest bone
+                testRoot = new GameObject("Test_MarkerParallax_Root");
+                GameObject avatar = UnityEngine.Object.Instantiate(prefab, Vector3.zero, Quaternion.identity, testRoot.transform);
+                Animator anim = avatar.GetComponentInChildren<Animator>(true);
+                Assert(anim != null && anim.isHuman, "Soccer_Player prefab must have a Humanoid Animator.");
+
+                Transform chestBone = anim.GetBoneTransform(HumanBodyBones.Chest);
+                Assert(chestBone != null, "Chest bone must exist.");
+
+                CharacterHitboxHelper.EnsureCharacterColliders();
+
+                var replayMgr = testRoot.AddComponent<ReplayManager>();
+                replayMgr.liveAvatar = avatar;
+                replayMgr.playerAnimator = anim;
+                replayMgr.replayAvatarAnimator = anim;
+                replayMgr.isCoachMode = true;
+
+                Vector3 chestQuery = chestBone.position + new Vector3(0.18f, 0.04f, 0.25f);
+                bool snapped = CharacterHitboxHelper.TrySnapToNearestBodySurface(anim, chestQuery, out var attach);
+                Assert(snapped && attach.isValid, "Expected TrySnapToNearestBodySurface to succeed.");
+
+                var anno = new LeSoCo.Serialization.SpatialAnnotation
+                {
+                    tagID = 1,
+                    frameIndex = 0,
+                    cameraFocusPoint = attach.surfaceWorldPoint,
+                    hasBoneAttachment = true,
+                    attachedBoneName = attach.boneType.ToString(),
+                    boneLocalPosition = attach.boneLocalPosition,
+                    boneLocalNormal = attach.boneLocalNormal,
+                    bodyPartName = attach.bodyPartName
+                };
+
+                marker = Annotation3DMarker.SpawnMarker(anno, attach.boneTransform, isCoachAnnotation: true);
+                Assert(marker != null, "SpawnMarker must succeed.");
+
+                // 3. Verify co-planar zero-parallax pin geometry and flattened discs
+                Transform rimT = marker.transform.Find("Rim");
+                Transform bubbleT = marker.visualBubble != null ? marker.visualBubble.transform : marker.transform.Find("Bubble");
+                Assert(rimT != null && bubbleT != null && marker.textMesh != null,
+                    "Marker must contain Rim, Bubble, and TextMeshPro children.");
+
+                Assert(Vector3.Distance(rimT.localPosition, Vector3.zero) < 1e-6f,
+                    $"Rim localPosition must be Vector3.zero, got {rimT.localPosition}");
+                Assert(Vector3.Distance(bubbleT.localPosition, Vector3.zero) < 1e-6f,
+                    $"Bubble localPosition must be Vector3.zero (no Z parallax), got {bubbleT.localPosition}");
+                Assert(Vector3.Distance(marker.textMesh.transform.localPosition, Vector3.zero) < 1e-6f,
+                    $"TextMeshPro localPosition must be Vector3.zero (no Z parallax), got {marker.textMesh.transform.localPosition}");
+                Assert(Mathf.Abs(rimT.localScale.z - 0.001f) < 1e-5f,
+                    $"Rim must be flattened in Z (0.001f), got {rimT.localScale.z}");
+                Assert(Mathf.Abs(bubbleT.localScale.z - 0.001f) < 1e-5f,
+                    $"Bubble must be flattened in Z (0.001f), got {bubbleT.localScale.z}");
+
+                // 4. Orbit camera across multiple yaw angles and run LateUpdate; world positions of marker pivot & number text must stay stationary
+                GameObject camGO = new GameObject("TestOrbitCam", typeof(Camera));
+                camGO.transform.SetParent(testRoot.transform, false);
+                Camera testCam = camGO.GetComponent<Camera>();
+
+                var mainCamField = typeof(Annotation3DMarker).GetField("mainCamera", BindingFlags.Instance | BindingFlags.NonPublic);
+                var replayMgrField = typeof(Annotation3DMarker).GetField("replayManager", BindingFlags.Instance | BindingFlags.NonPublic);
+                var lateUpdateMethod = typeof(Annotation3DMarker).GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert(mainCamField != null && replayMgrField != null && lateUpdateMethod != null,
+                    "Expected Annotation3DMarker private camera fields and LateUpdate method to exist.");
+
+                mainCamField.SetValue(marker, testCam);
+                replayMgrField.SetValue(marker, replayMgr);
+
+                Vector3 expectedWorldAnchor = marker.transform.position;
+                float[] yawAngles = new float[] { 0f, 45f, 90f, 180f, -60f };
+
+                for (int i = 0; i < yawAngles.Length; i++)
+                {
+                    Quaternion rot = Quaternion.Euler(15f, yawAngles[i], 0f);
+                    camGO.transform.rotation = rot;
+                    camGO.transform.position = expectedWorldAnchor - (rot * Vector3.forward) * 2.2f + new Vector3(0.45f, 0.10f, 0f);
+
+                    lateUpdateMethod.Invoke(marker, null);
+
+                    float markerDrift = Vector3.Distance(marker.transform.position, expectedWorldAnchor);
+                    float textDrift = Vector3.Distance(marker.textMesh.transform.position, expectedWorldAnchor);
+                    float bubbleDrift = Vector3.Distance(bubbleT.position, expectedWorldAnchor);
+
+                    Assert(markerDrift < 1e-5f,
+                        $"Marker world position drifted by {markerDrift}m when camera turned to {yawAngles[i]} deg.");
+                    Assert(textDrift < 1e-5f,
+                        $"Number text world position shifted from circle center by {textDrift}m at {yawAngles[i]} deg.");
+                    Assert(bubbleDrift < 1e-5f,
+                        $"Bubble world position drifted by {bubbleDrift}m at {yawAngles[i]} deg.");
+                }
+            }
+            finally
+            {
+                if (marker != null) UnityEngine.Object.DestroyImmediate(marker.gameObject);
+                if (testRoot != null) UnityEngine.Object.DestroyImmediate(testRoot);
             }
         }
 
