@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 
 namespace LeSoCo.UI
 {
-    [DefaultExecutionOrder(500)]
+    [DefaultExecutionOrder(1100)]
     public class Annotation3DMarker : MonoBehaviour
     {
         public SpatialAnnotation annotationData;
@@ -104,6 +104,28 @@ namespace LeSoCo.UI
             }
 
             ApplyTextOverlay();
+            NormalizePinGeometry();
+        }
+
+        public void NormalizePinGeometry()
+        {
+            if (rimRenderer != null)
+            {
+                rimRenderer.transform.localPosition = Vector3.zero;
+                rimRenderer.transform.localScale = new Vector3(0.112f, 0.112f, 0.001f);
+            }
+
+            Transform bubbleT = visualBubble != null ? visualBubble.transform : (bubbleRenderer != null ? bubbleRenderer.transform : null);
+            if (bubbleT != null)
+            {
+                bubbleT.localPosition = Vector3.zero;
+                bubbleT.localScale = new Vector3(0.100f, 0.100f, 0.001f);
+            }
+
+            if (textMesh != null)
+            {
+                textMesh.transform.localPosition = Vector3.zero;
+            }
         }
 
         public void ApplyTextOverlay()
@@ -749,12 +771,12 @@ namespace LeSoCo.UI
                 markerGO.transform.localScale = Vector3.one * invScale;
             }
 
-            // 1. Outer Rim (Subtle light grey rim around the pin like Sketchfab)
+            // 1. Outer Rim (Flat camera-facing disc so perspective projection never elongates into an oval)
             GameObject rim = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             rim.name = "Rim";
             rim.transform.SetParent(markerGO.transform, false);
             rim.transform.localPosition = Vector3.zero;
-            rim.transform.localScale = Vector3.one * 0.112f;
+            rim.transform.localScale = new Vector3(0.112f, 0.112f, 0.001f);
             Collider rimCol = rim.GetComponent<Collider>();
             if (rimCol != null) Destroy(rimCol);
 
@@ -770,12 +792,12 @@ namespace LeSoCo.UI
                 rimRend.material = rimMat;
             }
 
-            // 2. Inner Circle (Dark charcoal core)
+            // 2. Inner Circle (Co-planar dark charcoal core; layered via renderQueue without Z parallax)
             GameObject bubble = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             bubble.name = "Bubble";
             bubble.transform.SetParent(markerGO.transform, false);
-            bubble.transform.localPosition = new Vector3(0, 0, -0.005f);
-            bubble.transform.localScale = Vector3.one * 0.100f;
+            bubble.transform.localPosition = Vector3.zero;
+            bubble.transform.localScale = new Vector3(0.100f, 0.100f, 0.001f);
             
             Collider defaultCol = bubble.GetComponent<Collider>();
             if (defaultCol != null) Destroy(defaultCol);
@@ -793,10 +815,10 @@ namespace LeSoCo.UI
             SphereCollider col = markerGO.AddComponent<SphereCollider>();
             col.radius = 0.15f;
 
-            // 3. Number Text centered on the pin
+            // 3. Number Text centered strictly at the marker pivot (Z = 0 => zero parallax shift on camera rotation)
             GameObject textGO = new GameObject("Text");
             textGO.transform.SetParent(markerGO.transform, false);
-            textGO.transform.localPosition = new Vector3(0, 0, -0.060f);
+            textGO.transform.localPosition = Vector3.zero;
             TextMeshPro tmp = textGO.AddComponent<TextMeshPro>();
             tmp.text = data.tagID.ToString();
             tmp.fontSize = 0.62f;
