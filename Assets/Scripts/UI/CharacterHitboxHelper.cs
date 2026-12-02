@@ -503,7 +503,7 @@ namespace LeSoCo.UI
             Animator anim,
             Vector3 queryWorldPoint,
             out BodySurfaceAttachment result,
-            float surfaceLift = 0.008f)
+            float surfaceLift = 0f)
         {
             result = default;
             if (anim == null || !anim.isHuman) return false;
@@ -608,11 +608,12 @@ namespace LeSoCo.UI
                 Vector3 ls = t.lossyScale;
                 float maxScale = Mathf.Max(Mathf.Abs(ls.x), Mathf.Max(Mathf.Abs(ls.y), Mathf.Abs(ls.z)));
                 float radius = Mathf.Max(0.01f, sc.radius * maxScale);
+                float tightMeshRadius = Mathf.Max(0.01f, radius * 0.82f);
 
                 Vector3 delta = queryWorldPoint - centerWorld;
                 float d = delta.magnitude;
                 outwardWorldNormal = d > 1e-5f ? (delta / d) : t.forward;
-                surfaceWorldPoint = centerWorld + outwardWorldNormal * radius;
+                surfaceWorldPoint = centerWorld + outwardWorldNormal * tightMeshRadius;
                 distanceToSurface = Mathf.Max(0f, d - radius);
                 return true;
             }
@@ -639,11 +640,12 @@ namespace LeSoCo.UI
                         ? Mathf.Max(Mathf.Abs(ls.x), Mathf.Abs(ls.y))
                         : Mathf.Max(Mathf.Abs(ls.x), Mathf.Abs(ls.z)));
                 float radius = Mathf.Max(0.01f, cc.radius * perpScale);
+                float tightMeshRadius = Mathf.Max(0.01f, radius * 0.82f);
 
                 Vector3 delta = queryWorldPoint - segPt;
                 float d = delta.magnitude;
                 outwardWorldNormal = d > 1e-5f ? (delta / d) : t.forward;
-                surfaceWorldPoint = segPt + outwardWorldNormal * radius;
+                surfaceWorldPoint = segPt + outwardWorldNormal * tightMeshRadius;
                 distanceToSurface = Mathf.Max(0f, d - radius);
                 return true;
             }
