@@ -46,6 +46,7 @@ namespace LeSoCo.EditorScripts
             Test("Legacy Motion Import Realigns Annotation Numbering And Attaches Pins To Body Parts", TestLegacyMotionImportRealignsAndAttachesAnnotationsToBodyParts, ref passed, ref failed);
             Test("Annotation Marker Numbering Does Not Shift Or Drift When Camera Turns", TestAnnotationMarkerDoesNotShiftOrDriftWhenCameraTurns, ref passed, ref failed);
             Test("Annotation Marker Numbering Remains Unclipped And Layered At Close Camera Distance", TestAnnotationMarkerNumberingVisibleWhenCameraIsClose, ref passed, ref failed);
+            Test("Fixed UI Layout Persists Across Restarts Strictly In Standalone .exe Mode", TestStandaloneExeOnlyUILayoutPersistence, ref passed, ref failed);
 
             Debug.Log("=========================================================");
             Debug.Log($"[TEST SUMMARY] Total: {passed + failed} | Passed: {passed} | Failed: {failed}");
@@ -1602,6 +1603,101 @@ namespace LeSoCo.EditorScripts
             {
                 if (marker != null) UnityEngine.Object.DestroyImmediate(marker.gameObject);
                 if (testRoot != null) UnityEngine.Object.DestroyImmediate(testRoot);
+            }
+        }
+
+        private static void TestStandaloneExeOnlyUILayoutPersistence()
+        {
+            WorkspaceManager.ClearCapturedCoachUISnapshot();
+            WorkspaceManager.PersistLayoutOnDiskOverrideForTests = null;
+            WorkspaceManager.PersistedLayoutPathOverrideForTests = null;
+
+            string tempPath = System.IO.Path.Combine(
+                System.IO.Path.GetTempPath(),
+                $"lesoco_ui_persist_test_{System.Guid.NewGuid():N}.json");
+
+            GameObject scene1 = null;
+            GameObject scene2 = null;
+
+            try
+            {
+                // 1. Strictly verify Unity Editor mode does NOT persist or load the .exe layout preference
+                Assert(!WorkspaceManager.ShouldPersistLayoutToDisk(),
+                    "In Unity Editor (without standalone override), ShouldPersistLayoutToDisk() must be false.");
+
+                WorkspaceManager.PersistedLayoutPathOverrideForTests = tempPath;
+                scene1 = BuildMockCoachUIHierarchy(
+                    out var wm1, out var dm1, out var rec1, out var anno1, out var ana1, out var ws1, out var timeline1, out var jvc1, out var jvcToggle1, out var cam1);
+
+                Assert(!WorkspaceManager.SavePersistedCoachUILayout(),
+                    "SavePersistedCoachUILayout must be a no-op in Unity Editor.");
+                Assert(!System.IO.File.Exists(tempPath),
+                    "Editor mode must never create the standalone .exe UI layout file.");
+                Assert(!WorkspaceManager.TryLoadPersistedCoachUILayout(out _),
+                    "TryLoadPersistedCoachUILayout must return false in Unity Editor.");
+
+                // 2. Simulate standalone .exe mode: arrange fixed UI preferences
+                WorkspaceManager.PersistLayoutOnDiskOverrideForTests = true;
+                Assert(WorkspaceManager.ShouldPersistLayoutToDisk(),
+                    "Standalone .exe simulation override must enable ShouldPersistLayoutToDisk().");
+
+                rec1.panelRect.anchoredPosition = new Vector2(310f, -140f);
+                ana1.SnapTo(rec1, true, Vector2.zero);
+                timeline1.ToggleFold();
+                anno1.MinimizeToCornerTab();
+                wm1.UpdateParkingSlotVisual(anno1.panelID, true);
+                jvc1.RestoreStateImmediate(visible: false, folded: false, savedExpandedHeight: 480f, savedFoldedHeight: 40f, savedPosY: 0f);
+
+                // Also add transient draft text to confirm transient session fields are NOT saved to standalone UI preference
+                var dash1 = rec1.gameObject.AddComponent<RecordingDashboardPanel>();
+                GameObject titleGO = new GameObject("Title_Input", typeof(RectTransform), typeof(TMPro.TMP_InputField));
+                titleGO.transform.SetParent(rec1.contentContainer.transform, false);
+                dash1.titleInput = titleGO.GetComponent<TMPro.TMP_InputField>();
+                dash1.titleInput.text = "Transient_Draft_Should_Not_Persist";
+
+                bool saved = WorkspaceManager.SavePersistedCoachUILayout();
+                Assert(saved && System.IO.File.Exists(tempPath),
+                    "Standalone .exe mode must save fixed UI layout preference to disk.");
+
+                // 3. Simulate closing .exe and reopening fresh (destroy scene1 + clear static in-memory snapshot)
+                UnityEngine.Object.DestroyImmediate(scene1);
+                scene1 = null;
+                WorkspaceManager.ClearCapturedCoachUISnapshot();
+
+                scene2 = BuildMockCoachUIHierarchy(
+                    out var wm2, out var dm2, out var rec2, out var anno2, out var ana2, out var ws2, out var timeline2, out var jvc2, out var jvcToggle2, out var cam2);
+
+                Assert(WorkspaceManager.TryLoadPersistedCoachUILayout(out var loadedSnapshot) && loadedSnapshot != null,
+                    "Standalone .exe restart must load persisted UI layout preference from disk.");
+                Assert(!loadedSnapshot.hasDashboardState && !loadedSnapshot.hasAnnotationToolboxDraft && !loadedSnapshot.hasCameraState,
+                    "Persisted standalone UI layout must strip transient session drafts and camera state.");
+
+                WorkspaceManager.ApplyCapturedCoachUISnapshot(loadedSnapshot, applyCameraState: false);
+
+                Assert(Vector2.Distance(rec2.panelRect.anchoredPosition, new Vector2(310f, -140f)) < 1f,
+                    $"RecordingDashboard position should persist across .exe restart, got {rec2.panelRect.anchoredPosition}");
+                Assert(ana2.parentPanel == rec2 && ana2.SnappedSide == SnapSide.Right,
+                    "AnalyticsDashboard right-snap attachment to RecordingDashboard should persist across .exe restart.");
+                Assert(timeline2.IsFolded,
+                    "Timeline folded state should persist across .exe restart.");
+                Assert(anno2.CurrentState == DockState.Minimized && !anno2.gameObject.activeSelf,
+                    "AnnotationToolbox minimized state should persist across .exe restart.");
+                Assert(!jvc2.IsVisible,
+                    "JVC_SubPanel closed state should persist across .exe restart.");
+
+                // 4. Verify ResetToDefault clears the persisted file cleanly
+                wm2.ResetToDefault();
+                Assert(!System.IO.File.Exists(tempPath),
+                    "ResetToDefault in standalone mode should clear the persisted layout file.");
+            }
+            finally
+            {
+                WorkspaceManager.PersistLayoutOnDiskOverrideForTests = null;
+                WorkspaceManager.PersistedLayoutPathOverrideForTests = null;
+                WorkspaceManager.ClearCapturedCoachUISnapshot();
+                if (scene1 != null) UnityEngine.Object.DestroyImmediate(scene1);
+                if (scene2 != null) UnityEngine.Object.DestroyImmediate(scene2);
+                if (System.IO.File.Exists(tempPath)) System.IO.File.Delete(tempPath);
             }
         }
 
