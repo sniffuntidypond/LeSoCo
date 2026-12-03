@@ -356,6 +356,7 @@ namespace LeSoCo.UI
             CurrentState = newState;
             UpdateToggleVisual();
             UpdateLeaderOutline();
+            WorkspaceManager.ScheduleSavePersistedUILayout();
         }
 
         private void CycleState()
@@ -479,6 +480,7 @@ namespace LeSoCo.UI
             SnappedSide = SnapSide.None;
             UpdateLeaderOutline();
             ClampToScreen();
+            WorkspaceManager.ScheduleSavePersistedUILayout();
         }
 
         public void SnapTo(DockablePanel target, SnapSide side, Vector2 desiredCanvasTopLeft)
@@ -698,6 +700,7 @@ namespace LeSoCo.UI
             {
                 root.ClampToScreen();
             }
+            WorkspaceManager.ScheduleSavePersistedUILayout();
         }
 
         // --- FOLDING ---
@@ -921,6 +924,7 @@ namespace LeSoCo.UI
             DockablePanel root = this;
             while (root.parentPanel != null) root = root.parentPanel;
             root.ClampToScreen();
+            WorkspaceManager.ScheduleSavePersistedUILayout();
         }
 
         public void MinimizeToCornerTab()
@@ -929,6 +933,7 @@ namespace LeSoCo.UI
             DetachFromParent();
             ChangeState(DockState.Minimized);
             gameObject.SetActive(false);
+            WorkspaceManager.ScheduleSavePersistedUILayout();
         }
 
         public void RestoreFromCornerTab()
@@ -937,6 +942,7 @@ namespace LeSoCo.UI
             ChangeState(DockState.Floating);
             gameObject.SetActive(true);
             ClampToScreen();
+            WorkspaceManager.ScheduleSavePersistedUILayout();
         }
 
         public void ClearSnapLinksForRestore()
