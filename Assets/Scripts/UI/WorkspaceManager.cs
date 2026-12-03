@@ -13,21 +13,61 @@ namespace LeSoCo.UI
 
         private static CoachUISessionSnapshot s_CapturedCoachUISnapshot;
         private static bool s_HasPendingCoachUIRestore;
+        private static bool s_PersistedLayoutDirty;
+        private static bool s_IsApplyingCoachUISnapshot;
+
+        private const string StandaloneUILayoutFileName = "LeSoCo_StandaloneUILayout.json";
+
+        /// <summary>
+        /// Optional test override for standalone disk persistence.
+        /// When null (default), persistence is enabled strictly for built .exe players (!Application.isEditor).
+        /// </summary>
+        public static bool? PersistLayoutOnDiskOverrideForTests { get; set; }
+        public static string PersistedLayoutPathOverrideForTests { get; set; }
 
         public static CoachUISessionSnapshot CapturedCoachUISnapshot => s_CapturedCoachUISnapshot;
         public static bool HasPendingCoachUIRestore => s_HasPendingCoachUIRestore;
+
+        public static bool ShouldPersistLayoutToDisk()
+        {
+            if (PersistLayoutOnDiskOverrideForTests.HasValue)
+            {
+                return PersistLayoutOnDiskOverrideForTests.Value;
+            }
+            return !Application.isEditor;
+        }
+
+        public static string GetPersistedUILayoutFilePath()
+        {
+            if (!string.IsNullOrEmpty(PersistedLayoutPathOverrideForTests))
+            {
+                return PersistedLayoutPathOverrideForTests;
+            }
+            return Path.Combine(Application.persistentDataPath, StandaloneUILayoutFileName);
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticSessionSnapshotOnBoot()
         {
             s_CapturedCoachUISnapshot = null;
             s_HasPendingCoachUIRestore = false;
+            s_PersistedLayoutDirty = false;
+            s_IsApplyingCoachUISnapshot = false;
         }
 
         public static void ClearCapturedCoachUISnapshot()
         {
             s_CapturedCoachUISnapshot = null;
             s_HasPendingCoachUIRestore = false;
+        }
+
+        public static void ScheduleSavePersistedUILayout()
+        {
+            if (!ShouldPersistLayoutToDisk() || s_IsApplyingCoachUISnapshot || s_HasPendingCoachUIRestore)
+            {
+                return;
+            }
+            s_PersistedLayoutDirty = true;
         }
 
         public WorkspaceSettings Settings = new WorkspaceSettings();
@@ -91,6 +131,13 @@ namespace LeSoCo.UI
                 {
                     s_HasPendingCoachUIRestore = true;
                 }
+                else if (!s_HasPendingCoachUIRestore &&
+                         ShouldPersistLayoutToDisk() &&
+                         TryLoadPersistedCoachUILayout(out CoachUISessionSnapshot persistedLayout))
+                {
+                    s_CapturedCoachUISnapshot = persistedLayout;
+                    s_HasPendingCoachUIRestore = true;
+                }
 
                 if (s_HasPendingCoachUIRestore && s_CapturedCoachUISnapshot != null)
                 {
@@ -143,6 +190,30 @@ namespace LeSoCo.UI
             if ((Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) && Input.GetKeyDown(KeyCode.Q))
             {
                 QuitConfirmationPrompt.Show();
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (s_PersistedLayoutDirty && !s_HasPendingCoachUIRestore && !s_IsApplyingCoachUISnapshot)
+            {
+                SavePersistedCoachUILayout();
+            }
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus && ShouldPersistLayoutToDisk() && !s_HasPendingCoachUIRestore && !s_IsApplyingCoachUISnapshot)
+            {
+                SavePersistedCoachUILayout();
+            }
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (ShouldPersistLayoutToDisk() && !s_HasPendingCoachUIRestore && !s_IsApplyingCoachUISnapshot)
+            {
+                SavePersistedCoachUILayout();
             }
         }
 
@@ -421,6 +492,7 @@ namespace LeSoCo.UI
                     panel.MinimizeToCornerTab();
                     UpdateParkingSlotVisual(panelID, true);
                 }
+                ScheduleSavePersistedUILayout();
             }
         }
 
@@ -454,6 +526,7 @@ namespace LeSoCo.UI
                     UpdateParkingSlotVisual(kvp.Key, true);
                 }
             }
+            ScheduleSavePersistedUILayout();
         }
 
         public void ExpandAll()
@@ -466,6 +539,7 @@ namespace LeSoCo.UI
                     UpdateParkingSlotVisual(kvp.Key, false);
                 }
             }
+            ScheduleSavePersistedUILayout();
         }
 
         public void ToggleZenMode(bool hide)
@@ -486,6 +560,7 @@ namespace LeSoCo.UI
                     zenModeOverlay.transform.SetAsLastSibling();
                 }
             }
+            ScheduleSavePersistedUILayout();
         }
 
         public void ToggleZenMode()
@@ -623,6 +698,7 @@ namespace LeSoCo.UI
         {
             if (IsZenMode) ToggleZenMode(false);
             ApplyPreset(defaultPreset);
+            ClearPersistedCoachUILayout();
         }
 
         private void ApplyPreset(UIPreset preset)
@@ -650,6 +726,92 @@ namespace LeSoCo.UI
                     }
                 }
             }
+            ScheduleSavePersistedUILayout();
+        }
+
+        // --- STANDALONE (.EXE ONLY) PERSISTENT UI PREFERENCES ---
+
+        public static bool SavePersistedCoachUILayout()
+        {
+            if (!ShouldPersistLayoutToDisk()) return false;
+            if (s_IsApplyingCoachUISnapshot || s_HasPendingCoachUIRestore) return false;
+
+            CoachUISessionSnapshot layoutSnapshot = CaptureCoachUISnapshotInternal(includeSessionState: false, out bool blockedBySubScene);
+            if (blockedBySubScene || layoutSnapshot == null || layoutSnapshot.panels == null || layoutSnapshot.panels.Count == 0)
+            {
+                return false;
+            }
+
+            try
+            {
+                string path = GetPersistedUILayoutFilePath();
+                string dir = Path.GetDirectoryName(path);
+                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
+
+                string json = JsonUtility.ToJson(layoutSnapshot, true);
+                File.WriteAllText(path, json);
+                s_PersistedLayoutDirty = false;
+                return true;
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning($"[WorkspaceManager] Failed to save standalone UI layout: {ex.Message}");
+                return false;
+            }
+        }
+
+        public static bool TryLoadPersistedCoachUILayout(out CoachUISessionSnapshot snapshot)
+        {
+            snapshot = null;
+            if (!ShouldPersistLayoutToDisk()) return false;
+
+            try
+            {
+                string path = GetPersistedUILayoutFilePath();
+                if (string.IsNullOrEmpty(path) || !File.Exists(path)) return false;
+
+                string json = File.ReadAllText(path);
+                if (string.IsNullOrWhiteSpace(json)) return false;
+
+                CoachUISessionSnapshot loaded = JsonUtility.FromJson<CoachUISessionSnapshot>(json);
+                if (loaded == null || loaded.panels == null || loaded.panels.Count == 0) return false;
+
+                // Strip any transient session fields so fresh .exe launches only restore fixed UI preferences
+                loaded.hasDashboardState = false;
+                loaded.hasAnnotationToolboxDraft = false;
+                loaded.hasCameraState = false;
+                loaded.newPresetDraft = string.Empty;
+
+                snapshot = loaded;
+                return true;
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning($"[WorkspaceManager] Failed to load standalone UI layout: {ex.Message}");
+                return false;
+            }
+        }
+
+        public static void ClearPersistedCoachUILayout()
+        {
+            s_PersistedLayoutDirty = false;
+            if (!ShouldPersistLayoutToDisk()) return;
+
+            try
+            {
+                string path = GetPersistedUILayoutFilePath();
+                if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning($"[WorkspaceManager] Failed to delete standalone UI layout: {ex.Message}");
+            }
         }
 
         // --- COACH UI SESSION SNAPSHOT & RESTORE (ACROSS SPLIT VIEW / MOTION EDITOR) ---
@@ -664,12 +826,8 @@ namespace LeSoCo.UI
 
         public static CoachUISessionSnapshot CaptureCoachUISnapshot(bool markPendingRestore = true)
         {
-            Scene activeScene = SceneManager.GetActiveScene();
-            string sceneName = activeScene.name ?? string.Empty;
-
-            // Never overwrite the Coach UI snapshot if already inside VideoEditor or SplitScreen
-            if (sceneName == "VideoEditor" ||
-                sceneName == LeSoCo.SplitScreen.CoachTraineeSplitScreenController.SPLIT_SCREEN_SCENE_NAME)
+            CoachUISessionSnapshot snapshot = CaptureCoachUISnapshotInternal(includeSessionState: true, out bool blockedBySubScene);
+            if (blockedBySubScene)
             {
                 if (markPendingRestore && s_CapturedCoachUISnapshot != null)
                 {
@@ -678,12 +836,45 @@ namespace LeSoCo.UI
                 return s_CapturedCoachUISnapshot;
             }
 
+            if (snapshot == null)
+            {
+                return s_CapturedCoachUISnapshot;
+            }
+
+            s_CapturedCoachUISnapshot = snapshot;
+            if (markPendingRestore)
+            {
+                s_HasPendingCoachUIRestore = true;
+            }
+
+            if (ShouldPersistLayoutToDisk() && !s_IsApplyingCoachUISnapshot)
+            {
+                SavePersistedCoachUILayout();
+            }
+
+            return snapshot;
+        }
+
+        private static CoachUISessionSnapshot CaptureCoachUISnapshotInternal(bool includeSessionState, out bool blockedBySubScene)
+        {
+            blockedBySubScene = false;
+            Scene activeScene = SceneManager.GetActiveScene();
+            string sceneName = activeScene.name ?? string.Empty;
+
+            // Never overwrite the Coach UI snapshot if already inside VideoEditor or SplitScreen
+            if (sceneName == "VideoEditor" ||
+                sceneName == LeSoCo.SplitScreen.CoachTraineeSplitScreenController.SPLIT_SCREEN_SCENE_NAME)
+            {
+                blockedBySubScene = true;
+                return null;
+            }
+
             var allPanels = UnityEngine.Object.FindObjectsByType<DockablePanel>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             var dash = UnityEngine.Object.FindFirstObjectByType<RecordingDashboardPanel>(FindObjectsInactive.Include);
 
             if ((allPanels == null || allPanels.Length == 0) && Instance == null && dash == null)
             {
-                return s_CapturedCoachUISnapshot;
+                return null;
             }
 
             var snapshot = new CoachUISessionSnapshot
@@ -772,7 +963,14 @@ namespace LeSoCo.UI
                 {
                     snapshot.selectedPresetName = wsMenu.presetDropdown.options[wsMenu.presetDropdown.value].text;
                 }
-                snapshot.newPresetDraft = wsMenu.newPresetInput != null ? wsMenu.newPresetInput.text : string.Empty;
+                snapshot.newPresetDraft = includeSessionState && wsMenu.newPresetInput != null
+                    ? wsMenu.newPresetInput.text
+                    : string.Empty;
+            }
+
+            if (!includeSessionState)
+            {
+                return snapshot;
             }
 
             var replayMgr = UnityEngine.Object.FindFirstObjectByType<ReplayManager>(FindObjectsInactive.Include);
@@ -814,12 +1012,6 @@ namespace LeSoCo.UI
                 snapshot.cameraFocusOffset = focusOffset;
             }
 
-            s_CapturedCoachUISnapshot = snapshot;
-            if (markPendingRestore)
-            {
-                s_HasPendingCoachUIRestore = true;
-            }
-
             return snapshot;
         }
 
@@ -844,6 +1036,10 @@ namespace LeSoCo.UI
         {
             if (snapshot == null) return;
 
+            bool prevApplying = s_IsApplyingCoachUISnapshot;
+            s_IsApplyingCoachUISnapshot = true;
+            try
+            {
             if (Instance == null)
             {
                 Instance = UnityEngine.Object.FindFirstObjectByType<WorkspaceManager>(FindObjectsInactive.Include);
@@ -1087,6 +1283,11 @@ namespace LeSoCo.UI
                         snapshot.cameraDistance,
                         snapshot.cameraFocusOffset);
                 }
+            }
+            }
+            finally
+            {
+                s_IsApplyingCoachUISnapshot = prevApplying;
             }
         }
 
