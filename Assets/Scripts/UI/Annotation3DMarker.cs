@@ -86,20 +86,28 @@ namespace LeSoCo.UI
             Shader unlitOverlay = Shader.Find("LeSoCo/AlwaysOnTopUnlit");
             if (unlitOverlay != null)
             {
-                if (rimRenderer != null && (rimRenderer.material == null || rimRenderer.material.shader != unlitOverlay))
+                if (rimRenderer != null)
                 {
-                    Material m = new Material(unlitOverlay);
-                    m.color = new Color(0.55f, 0.55f, 0.58f, 0.85f);
-                    m.renderQueue = 4000;
-                    rimRenderer.material = m;
+                    if (rimRenderer.material == null || rimRenderer.material.shader != unlitOverlay)
+                    {
+                        Material m = new Material(unlitOverlay);
+                        m.color = new Color(0.55f, 0.55f, 0.58f, 0.85f);
+                        rimRenderer.material = m;
+                    }
+                    rimRenderer.material.renderQueue = 4000;
+                    rimRenderer.sortingOrder = 0;
                 }
 
-                if (bubbleRenderer != null && (bubbleRenderer.material == null || bubbleRenderer.material.shader != unlitOverlay))
+                if (bubbleRenderer != null)
                 {
-                    Material m = new Material(unlitOverlay);
-                    m.color = isNoteOpen ? activeBubbleColor : normalBubbleColor;
-                    m.renderQueue = 4001;
-                    bubbleRenderer.material = m;
+                    if (bubbleRenderer.material == null || bubbleRenderer.material.shader != unlitOverlay)
+                    {
+                        Material m = new Material(unlitOverlay);
+                        m.color = isNoteOpen ? activeBubbleColor : normalBubbleColor;
+                        bubbleRenderer.material = m;
+                    }
+                    bubbleRenderer.material.renderQueue = 4001;
+                    bubbleRenderer.sortingOrder = 1;
                 }
             }
 
@@ -144,13 +152,6 @@ namespace LeSoCo.UI
                 textMesh.text = tagNum.ToString();
             }
 
-            textMesh.fontSize = tagNum >= 10 ? 0.46f : 0.62f;
-            textMesh.fontStyle = FontStyles.Bold;
-            textMesh.alignment = TextAlignmentOptions.Center;
-            textMesh.color = Color.white;
-            textMesh.outlineWidth = 0.22f;
-            textMesh.outlineColor = Color.black;
-
             Shader tmpOverlay = Shader.Find("TextMeshPro/Distance Field Overlay");
             if (tmpOverlay == null) tmpOverlay = Shader.Find("TextMeshPro/Mobile/Distance Field Overlay");
             if (tmpOverlay != null)
@@ -163,6 +164,25 @@ namespace LeSoCo.UI
                     m.renderQueue = 4005;
                     textMesh.fontSharedMaterial = m;
                 }
+            }
+
+            textMesh.fontSize = tagNum >= 10 ? 0.46f : 0.62f;
+            textMesh.fontStyle = FontStyles.Bold;
+            textMesh.alignment = TextAlignmentOptions.Center;
+            textMesh.enableWordWrapping = false;
+            textMesh.overflowMode = TextOverflowModes.Overflow;
+            textMesh.color = Color.white;
+            textMesh.outlineWidth = 0.22f;
+            textMesh.outlineColor = Color.black;
+            textMesh.sortingOrder = 5;
+
+            if (textMesh.fontSharedMaterial != null)
+            {
+                textMesh.fontSharedMaterial.renderQueue = 4005;
+            }
+            if (textMesh.renderer != null && textMesh.renderer.sharedMaterial != null)
+            {
+                textMesh.renderer.sharedMaterial.renderQueue = 4005;
             }
         }
 
@@ -395,6 +415,8 @@ namespace LeSoCo.UI
             CloseNote();
         }
 
+        private const float MaxMarkerNearClip = 0.03f;
+
         private void LateUpdate()
         {
             if (replayManager == null) replayManager = FindFirstObjectByType<ReplayManager>();
@@ -406,6 +428,11 @@ namespace LeSoCo.UI
 
             if (mainCamera != null)
             {
+                if (mainCamera.nearClipPlane > MaxMarkerNearClip)
+                {
+                    mainCamera.nearClipPlane = MaxMarkerNearClip;
+                }
+
                 // Align billboard parallel to camera view plane so pin and note card stay flat & face camera cleanly
                 transform.rotation = mainCamera.transform.rotation;
             }
@@ -790,6 +817,7 @@ namespace LeSoCo.UI
                 rimMat.color = new Color(0.55f, 0.55f, 0.58f, 0.85f);
                 rimMat.renderQueue = 4000;
                 rimRend.material = rimMat;
+                rimRend.sortingOrder = 0;
             }
 
             // 2. Inner Circle (Co-planar dark charcoal core; layered via renderQueue without Z parallax)
@@ -809,6 +837,7 @@ namespace LeSoCo.UI
                 bMat.color = new Color(0.20f, 0.20f, 0.22f, 0.98f);
                 bMat.renderQueue = 4001;
                 bRend.material = bMat;
+                bRend.sortingOrder = 1;
             }
             
             // Tuned click collider for the pin
@@ -827,6 +856,7 @@ namespace LeSoCo.UI
             tmp.outlineColor = Color.black;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = Color.white;
+            tmp.sortingOrder = 5;
             
             Annotation3DMarker marker = markerGO.AddComponent<Annotation3DMarker>();
             marker.annotationData = data;
@@ -845,6 +875,10 @@ namespace LeSoCo.UI
             Camera cam = Camera.main;
             if (cam != null)
             {
+                if (cam.nearClipPlane > MaxMarkerNearClip)
+                {
+                    cam.nearClipPlane = MaxMarkerNearClip;
+                }
                 markerGO.transform.rotation = cam.transform.rotation;
             }
 
