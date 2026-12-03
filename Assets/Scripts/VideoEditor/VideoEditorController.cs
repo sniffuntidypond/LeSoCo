@@ -405,6 +405,7 @@ namespace LeSoCo.VideoEditor
         private int trimInFrame = 0;
         private int trimOutFrame = 0;
         private bool hasCutStart = false;
+        private bool hasTrimmedClipInEditor = false;
         private bool hasUserSavedTrimmedClip = false;
         private LeSoCoClip savedTrimmedClip = null;
         private string savedTrimmedClipPath = "";
@@ -1553,7 +1554,7 @@ namespace LeSoCo.VideoEditor
             TooltipTrigger.SetTooltip(newSessionButton, "<b>Start New Session</b>\nClears active motion and resets timeline for a new recording.");
             TooltipTrigger.SetTooltip(importSessionMotionButton, "<b>Import Session Motion</b>\nLoads active drill attempt or benchmark from your coach session.");
             TooltipTrigger.SetTooltip(openLscFileButton, "<b>＋ Browse .lsc File...</b>\nOpens Windows file dialog to load an existing .lsc motion clip from disk.");
-            TooltipTrigger.SetTooltip(saveTrimmedLscButton, "<b>Save Trimmed .LSC</b>\nSaves trimmed motion to your LeSoCo recordings library.");
+            TooltipTrigger.SetTooltip(saveTrimmedLscButton, "<b>Save Trimmed .LSC</b>\nTrims the motion to your selected range in the editor & active session without saving to your computer.");
             TooltipTrigger.SetTooltip(saveTrimmedToComputerButton, "<b>Save Trimmed .LSC to Computer</b>\nOpens file explorer to save trimmed .lsc to any folder on your PC.");
             TooltipTrigger.SetTooltip(guideButton, "<b>Interactive Tutorial & Shortcuts (F1)</b>\nLaunch the interactive feature walkthrough, keyboard shortcuts cheat sheet, and editing tips.");
             TooltipTrigger.SetTooltip(resetCameraButton, "<b>Reset 3D View</b>\nResets cinema camera angle and distance to focus on the 3D athlete.");
@@ -1652,6 +1653,7 @@ namespace LeSoCo.VideoEditor
                 loadedFilePath = (!string.IsNullOrEmpty(ActiveSessionClipPath) && !ActiveSessionClipPath.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)) 
                     ? ActiveSessionClipPath 
                     : "";
+                hasTrimmedClipInEditor = false;
                 
                 InitializeWithClip(ActiveSessionClip);
                 ShowNotification($"✓ Imported Motion from Previous Screen: '{ActiveSessionClip.metadata?.title}' ({TotalFrames} frames @ {NativeFPS:F0} FPS)", 4.5f);
@@ -1664,6 +1666,10 @@ namespace LeSoCo.VideoEditor
             {
                 if (LoadLscClip(handoffPath))
                 {
+                    if (handoffPath.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase))
+                    {
+                        loadedFilePath = "";
+                    }
                     ShowNotification($"✓ Imported Previous Screen Motion: '{currentClip?.metadata?.title}' ({TotalFrames} frames)", 4.5f);
                     return true;
                 }
@@ -1741,6 +1747,7 @@ namespace LeSoCo.VideoEditor
             }
 
             loadedFilePath = filePath;
+            hasTrimmedClipInEditor = false;
             InitializeWithClip(loadedClip);
             ShowNotification($"Loaded .lsc clip: '{loadedClip.metadata?.title}' ({TotalFrames} frames @ {NativeFPS:F0} FPS)", 4f);
             return true;
@@ -1755,6 +1762,7 @@ namespace LeSoCo.VideoEditor
             ShowNotification("Generating sample .lsc soccer kick clip...", 2f);
             LeSoCoClip demoClip = CreateSampleSoccerDrillClip();
             loadedFilePath = Path.Combine(MotionSerializer.GetDefaultDirectory(), "Sample_Instep_Kick.lsc");
+            hasTrimmedClipInEditor = false;
             InitializeWithClip(demoClip);
             ShowNotification($"Loaded Sample .LSC Clip: 180 frames @ 60 FPS. Ready to trim!", 4f);
         }
@@ -1787,6 +1795,7 @@ namespace LeSoCo.VideoEditor
         /// </summary>
         public void LoadClip(LeSoCoClip clip)
         {
+            hasTrimmedClipInEditor = false;
             InitializeWithClip(clip);
         }
 
@@ -1905,6 +1914,10 @@ namespace LeSoCo.VideoEditor
             runtimeFrames = null;
             rawRuntimeFrames = null;
             loadedFilePath = "";
+            hasTrimmedClipInEditor = false;
+            hasUserSavedTrimmedClip = false;
+            savedTrimmedClip = null;
+            savedTrimmedClipPath = "";
             currentFrame = 0;
             floatFrameIndex = 0f;
             trimInFrame = 0;
@@ -4220,18 +4233,22 @@ namespace LeSoCo.VideoEditor
         #region Saving Trimmed Clip (.LSC Only)
 
         /// <summary>
-        /// Quick-saves the trimmed `.lsc` motion clip directly to the default LeSoCo recordings library folder without opening file explorer.
+        /// Trims the loaded `.lsc` motion clip in working session memory to the active trim range
+        /// without writing any `.lsc` file to the user's computer.
+        /// Disk export only happens via "SAVE TRIMMED .LSC TO COMPUTER" or Coach UI Save.
         /// </summary>
         public void QuickSaveTrimmedLsc()
         {
             if (!HasClipLoaded || runtimeFrames == null || runtimeFrames.Count == 0)
             {
-                ShowNotification("No .lsc clip loaded to save.", 3f);
+                ShowNotification("No .lsc clip loaded to trim.", 3f);
                 return;
             }
 
             try
             {
+                if (isPlaying) PauseClip();
+
                 string title = clipTitleInput != null && !string.IsNullOrWhiteSpace(clipTitleInput.text)
                     ? clipTitleInput.text.Trim()
                     : (currentClip.metadata?.title ?? "Trimmed_Clip");
@@ -4242,30 +4259,90 @@ namespace LeSoCo.VideoEditor
 
                 string notes = coachNotesInput != null ? coachNotesInput.text.Trim() : "";
 
-                string defaultDir = MotionSerializer.GetDefaultDirectory();
-                if (!Directory.Exists(defaultDir)) Directory.CreateDirectory(defaultDir);
+                GetActiveTrimRange(out int startFrame, out int stopFrame);
+                int activeCount = stopFrame - startFrame + 1;
 
-                string defaultFileName = $"{title}_Trimmed_{DateTime.Now:yyyyMMdd_HHmmss}.lsc";
-                foreach (char c in Path.GetInvalidFileNameChars()) defaultFileName = defaultFileName.Replace(c, '_');
+                bool prevRun = hasDetectedRunSegment && detectedRunStartFrame >= startFrame && detectedRunEndFrame <= stopFrame;
+                int runStart = prevRun ? Mathf.Clamp(detectedRunStartFrame - startFrame, 0, activeCount - 1) : 0;
+                int runEnd = prevRun ? Mathf.Clamp(detectedRunEndFrame - startFrame, runStart, activeCount - 1) : 0;
 
-                string savePath = Path.Combine(defaultDir, defaultFileName);
+                bool prevPrep = hasDetectedPrepSegment && detectedPrepStartFrame >= startFrame && detectedPrepEndFrame <= stopFrame;
+                int prepStart = prevPrep ? Mathf.Clamp(detectedPrepStartFrame - startFrame, 0, activeCount - 1) : 0;
+                int prepEnd = prevPrep ? Mathf.Clamp(detectedPrepEndFrame - startFrame, prepStart, activeCount - 1) : 0;
 
-                bool success = TrimAndSaveLscClip(savePath, title, athlete, notes);
-                if (success)
+                bool prevKick = hasDetectedKickSegment && detectedKickStartFrame >= startFrame && detectedKickEndFrame <= stopFrame;
+                int kickStart = prevKick ? Mathf.Clamp(detectedKickStartFrame - startFrame, 0, activeCount - 1) : 0;
+                int kickEnd = prevKick ? Mathf.Clamp(detectedKickEndFrame - startFrame, kickStart, activeCount - 1) : 0;
+
+                bool prevFollow = hasDetectedFollowSegment && detectedFollowStartFrame >= startFrame && detectedFollowEndFrame <= stopFrame;
+                int followStart = prevFollow ? Mathf.Clamp(detectedFollowStartFrame - startFrame, 0, activeCount - 1) : 0;
+                int followEnd = prevFollow ? Mathf.Clamp(detectedFollowEndFrame - startFrame, followStart, activeCount - 1) : 0;
+
+                bool prevPopupFlag = ShowStagesPopupOnReturn;
+                var prevDetectResult = LastAutoDetectResult;
+
+                LeSoCoClip trimmedClip = CreateTrimmedClipInstance(title, athlete, notes);
+                if (trimmedClip == null)
                 {
-                    loadedFilePath = savePath;
-                    ActiveSessionClipPath = savePath;
-                    ShowNotification($"Saved trimmed clip to library:\n{defaultFileName}", 4.5f);
+                    ShowNotification("Failed to trim .lsc clip.", 4f);
+                    return;
+                }
+
+                // Applying a trim in-session clears any prior disk path so it is NOT saved/overwritten on disk
+                // until the user explicitly chooses "SAVE TRIMMED .LSC TO COMPUTER" or saves under Coach UI.
+                loadedFilePath = "";
+                InitializeWithClip(trimmedClip);
+
+                if (prevRun || prevPrep || prevKick || prevFollow)
+                {
+                    hasDetectedRunSegment = prevRun;
+                    detectedRunStartFrame = runStart;
+                    detectedRunEndFrame = runEnd;
+                    hasDetectedPrepSegment = prevPrep;
+                    detectedPrepStartFrame = prepStart;
+                    detectedPrepEndFrame = prepEnd;
+                    hasDetectedKickSegment = prevKick;
+                    detectedKickStartFrame = kickStart;
+                    detectedKickEndFrame = kickEnd;
+                    hasDetectedFollowSegment = prevFollow;
+                    detectedFollowStartFrame = followStart;
+                    detectedFollowEndFrame = followEnd;
+                    ShowStagesPopupOnReturn = prevPopupFlag;
+                    LastAutoDetectResult = prevDetectResult;
+                    RebuildTimelinePoseMarkers();
+                }
+
+                hasTrimmedClipInEditor = true;
+                hasUserSavedTrimmedClip = false;
+                savedTrimmedClip = trimmedClip;
+                savedTrimmedClipPath = "";
+
+                ActiveSessionClip = trimmedClip;
+                ActiveSessionClipPath = "";
+
+                bool isCoach = ActiveSessionClipSource == "Coach Standard" ||
+                               (trimmedClip.metadata != null && trimmedClip.metadata.isCoachStandard) ||
+                               SessionActiveMode == "Coach";
+                if (isCoach)
+                {
+                    SessionCoachClip = trimmedClip;
+                    SessionCoachClipPath = "";
+                    LeSoCo.SplitScreen.CoachTraineeSplitScreenController.ClearCoachAutoDetectHandoff();
                 }
                 else
                 {
-                    ShowNotification("Failed to save trimmed .lsc clip.", 4f);
+                    SessionTraineeClip = trimmedClip;
+                    SessionTraineeClipPath = "";
+                    LeSoCo.SplitScreen.CoachTraineeSplitScreenController.ClearTraineeAutoDetectHandoff();
                 }
+
+                float trimmedSec = (float)activeCount / Mathf.Max(1f, NativeFPS);
+                ShowNotification($"Motion trimmed to {activeCount}f ({trimmedSec:F2}s) in session (not saved to computer yet).", 4.5f);
             }
             catch (Exception ex)
             {
                 Debug.LogError($"[VideoEditorController] QuickSaveTrimmedLsc error: {ex.Message}");
-                ShowNotification($"Error saving clip: {ex.Message}", 4f);
+                ShowNotification($"Error trimming clip: {ex.Message}", 4f);
             }
         }
 
@@ -4460,7 +4537,8 @@ namespace LeSoCo.VideoEditor
                 durationSeconds = (float)count / fps,
                 polishNotes = !string.IsNullOrEmpty(notes) ? notes : $"Trimmed [{start}..{end}] from {currentClip?.metadata?.title ?? "original"}",
                 dateRecorded = currentClip?.metadata?.dateRecorded ?? DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                dateModified = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+                dateModified = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                trialMetadata = currentClip?.metadata?.trialMetadata != null ? currentClip.metadata.trialMetadata.Clone() : null
             };
 
             // 4. Sliced Key Poses
@@ -4830,15 +4908,15 @@ namespace LeSoCo.VideoEditor
 
                     if (isTrimmed)
                     {
-                        if (hasUserSavedTrimmedClip && savedTrimmedClip != null)
+                        if (hasUserSavedTrimmedClip && savedTrimmedClip != null && !string.IsNullOrEmpty(savedTrimmedClipPath))
                         {
-                            // User manually saved the trimmed clip via "SAVE TRIMMED .LSC"
+                            // User manually saved the trimmed clip to disk via "SAVE TRIMMED .LSC TO COMPUTER"
                             handoffClip = savedTrimmedClip;
                             handoffPath = savedTrimmedClipPath;
                         }
                         else
                         {
-                            // User trimmed the motion, but did not click save manually.
+                            // User trimmed the motion, but did not save to computer manually.
                             // Package the trimmed motion in working memory so returning to the coach screen
                             // and subsequently re-opening the editor will already have the trimmed motion.
                             // handoffPath is empty so NO file is automatically saved to disk!
@@ -4850,7 +4928,7 @@ namespace LeSoCo.VideoEditor
                     else
                     {
                         handoffClip = currentClip;
-                        handoffPath = loadedFilePath;
+                        handoffPath = (hasTrimmedClipInEditor && string.IsNullOrEmpty(savedTrimmedClipPath)) ? "" : loadedFilePath;
                         if (handoffClip != null && handoffClip.metadata != null)
                         {
                             handoffClip.metadata.title = title;
@@ -4873,13 +4951,13 @@ namespace LeSoCo.VideoEditor
                         {
                             SessionCoachClip = handoffClip;
                             SessionCoachClipPath = handoffPath;
-                            if (isTrimmed) LeSoCo.SplitScreen.CoachTraineeSplitScreenController.ClearCoachAutoDetectHandoff();
+                            if (isTrimmed || hasTrimmedClipInEditor) LeSoCo.SplitScreen.CoachTraineeSplitScreenController.ClearCoachAutoDetectHandoff();
                         }
                         else
                         {
                             SessionTraineeClip = handoffClip;
                             SessionTraineeClipPath = handoffPath;
-                            if (isTrimmed) LeSoCo.SplitScreen.CoachTraineeSplitScreenController.ClearTraineeAutoDetectHandoff();
+                            if (isTrimmed || hasTrimmedClipInEditor) LeSoCo.SplitScreen.CoachTraineeSplitScreenController.ClearTraineeAutoDetectHandoff();
                         }
 
                         // Persist to temp cache only (NEVER saves to user's recordings folder unless user clicked save)
