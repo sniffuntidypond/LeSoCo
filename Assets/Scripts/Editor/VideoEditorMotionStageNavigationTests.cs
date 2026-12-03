@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -41,6 +42,7 @@ namespace LeSoCo.EditorScripts
             Test("Coach UI stage pop-up never appears if Auto Detect button was never pressed", TestCoachPopupNeverShowsWithoutAutoDetectClick, ref passed, ref failed);
             Test("Coach UI stage pop-up shows active stage after clicking Auto Detect", TestCoachPopupShowsActiveStageAfterAutoDetectClick, ref passed, ref failed);
             Test("Video Editor Auto Detect only analyzes and highlights the non-trimmed section", TestVideoEditorAutoDetectOnlyUsesNonTrimmedSection, ref passed, ref failed);
+            Test("Save Trimmed .LSC trims active clip in memory without writing to computer", TestSaveTrimmedLscTrimsInMemoryWithoutWritingToComputer, ref passed, ref failed);
 
             Debug.Log("=========================================================");
             Debug.Log($"[TEST SUMMARY] Total: {passed + failed} | Passed: {passed} | Failed: {failed}");
@@ -737,6 +739,95 @@ namespace LeSoCo.EditorScripts
             {
                 LeSoCo.VideoEditor.VideoEditorController.ShowStagesPopupOnReturn = false;
                 LeSoCo.VideoEditor.VideoEditorController.LastAutoDetectResult = null;
+                UnityEngine.Object.DestroyImmediate(editorRoot);
+            }
+        }
+
+        private static void TestSaveTrimmedLscTrimsInMemoryWithoutWritingToComputer()
+        {
+            GameObject editorRoot = new GameObject("Test_VideoEditor_SaveTrimmedInMemory_Root");
+            string defaultDir = MotionSerializer.GetDefaultDirectory();
+            HashSet<string> beforeFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (Directory.Exists(defaultDir))
+            {
+                foreach (string f in Directory.GetFiles(defaultDir, "*.lsc"))
+                    beforeFiles.Add(f);
+            }
+            string explicitExportPath = Path.Combine(Path.GetTempPath(), $"LeSoCo_SaveTrimmedToComputer_Test_{Guid.NewGuid():N}.lsc");
+
+            try
+            {
+                editorRoot.AddComponent<Canvas>();
+                var editor = editorRoot.AddComponent<LeSoCo.VideoEditor.VideoEditorController>();
+
+                float fps = 60f;
+                var frames = new List<KinematicRingBuffer.FrameData>();
+                frames.AddRange(BuildStationaryFrames(40, fps, 0f, 0f));
+                frames.AddRange(BuildSyntheticKickSegmentFrames(120, fps, 40f / fps, 0f));
+                frames.AddRange(BuildStationaryFrames(40, fps, 160f / fps, 3.0f));
+
+                var clip = LeSoCoClip.CreateFromBuffer(frames, new ClipMetadata
+                {
+                    title = "TrimInMemoryClip",
+                    athleteName = "Tester",
+                    fps = fps,
+                    frameCount = frames.Count
+                });
+
+                LeSoCo.VideoEditor.VideoEditorController.ActiveSessionClip = clip;
+                LeSoCo.VideoEditor.VideoEditorController.ActiveSessionClipPath = Path.Combine(defaultDir, "Original_Untrimmed.lsc");
+                LeSoCo.VideoEditor.VideoEditorController.SessionActiveMode = "Trainee";
+                editor.ImportFromPreviousScreen();
+
+                editor.SeekToFrame(40);
+                editor.SetTrimInToCurrent();
+                editor.SeekToFrame(159);
+                editor.SetTrimOutToCurrent();
+                editor.AutoDetectFourStages();
+
+                editor.QuickSaveTrimmedLsc();
+
+                // 1. Editor clip itself is trimmed to [40..159] (120 frames)
+                Assert(editor.TotalFrames == 120,
+                    $"Expected trimmed clip in editor to have 120 frames, got {editor.TotalFrames}");
+                Assert(editor.CurrentClip != null && editor.CurrentClip.metadata != null && editor.CurrentClip.metadata.frameCount == 120,
+                    "Expected CurrentClip metadata.frameCount to be 120 after QuickSaveTrimmedLsc.");
+                Assert(editor.hasDetectedKickSegment,
+                    "Expected valid auto-detected stage highlight to remain intact after trimming in memory.");
+
+                // 2. Session handoff reflects trimmed clip in memory with no disk file path
+                Assert(LeSoCo.VideoEditor.VideoEditorController.ActiveSessionClip == editor.CurrentClip,
+                    "Expected ActiveSessionClip to update to the trimmed clip.");
+                Assert(string.IsNullOrEmpty(LeSoCo.VideoEditor.VideoEditorController.SessionTraineeClipPath),
+                    $"Expected SessionTraineeClipPath to be empty until saved to computer/Coach UI, got '{LeSoCo.VideoEditor.VideoEditorController.SessionTraineeClipPath}'.");
+
+                // 3. NO .lsc file was created in defaultDir
+                if (Directory.Exists(defaultDir))
+                {
+                    foreach (string f in Directory.GetFiles(defaultDir, "*.lsc"))
+                    {
+                        Assert(beforeFiles.Contains(f),
+                            $"QuickSaveTrimmedLsc must NOT write a .lsc file to disk, but created '{f}'.");
+                    }
+                }
+
+                // 4. Returning to Coach UI keeps trimmed clip and empty file path
+                editor.PrepareEditedMotionHandoff();
+                Assert(LeSoCo.VideoEditor.VideoEditorController.SessionTraineeClip != null &&
+                       LeSoCo.VideoEditor.VideoEditorController.SessionTraineeClip.metadata.frameCount == 120,
+                    "Expected Coach UI handoff clip to stay trimmed at 120 frames.");
+                Assert(string.IsNullOrEmpty(LeSoCo.VideoEditor.VideoEditorController.SessionTraineeClipPath),
+                    "Expected Coach UI handoff path to remain empty (not saved to computer yet).");
+
+                // 5. Explicit export ("SAVE TRIMMED .LSC TO COMPUTER" path) DOES write .lsc file to disk
+                bool exported = editor.TrimAndSaveLscClip(explicitExportPath, "TrimInMemoryClip", "Tester", "");
+                Assert(exported && File.Exists(explicitExportPath),
+                    "Expected explicit TrimAndSaveLscClip (Save to Computer) to write the .lsc file.");
+            }
+            finally
+            {
+                if (File.Exists(explicitExportPath)) File.Delete(explicitExportPath);
+                LeSoCo.VideoEditor.VideoEditorController.ClearActiveSessionHandoff();
                 UnityEngine.Object.DestroyImmediate(editorRoot);
             }
         }
