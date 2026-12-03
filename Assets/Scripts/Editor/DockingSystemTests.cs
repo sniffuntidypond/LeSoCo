@@ -45,6 +45,7 @@ namespace LeSoCo.EditorScripts
             Test("Null Clip Return From Split View Preserves Pre-Existing Coach UI", TestNullClipReturnFromSplitViewPreservesPreExistingUI, ref passed, ref failed);
             Test("Legacy Motion Import Realigns Annotation Numbering And Attaches Pins To Body Parts", TestLegacyMotionImportRealignsAndAttachesAnnotationsToBodyParts, ref passed, ref failed);
             Test("Annotation Marker Numbering Does Not Shift Or Drift When Camera Turns", TestAnnotationMarkerDoesNotShiftOrDriftWhenCameraTurns, ref passed, ref failed);
+            Test("Annotation Marker Numbering Remains Unclipped And Layered At Close Camera Distance", TestAnnotationMarkerNumberingVisibleWhenCameraIsClose, ref passed, ref failed);
 
             Debug.Log("=========================================================");
             Debug.Log($"[TEST SUMMARY] Total: {passed + failed} | Passed: {passed} | Failed: {failed}");
@@ -1521,6 +1522,81 @@ namespace LeSoCo.EditorScripts
                     Assert(bubbleDrift < 1e-5f,
                         $"Bubble world position drifted by {bubbleDrift}m at {yawAngles[i]} deg.");
                 }
+            }
+            finally
+            {
+                if (marker != null) UnityEngine.Object.DestroyImmediate(marker.gameObject);
+                if (testRoot != null) UnityEngine.Object.DestroyImmediate(testRoot);
+            }
+        }
+
+        private static void TestAnnotationMarkerNumberingVisibleWhenCameraIsClose()
+        {
+            GameObject testRoot = null;
+            Annotation3DMarker marker = null;
+
+            try
+            {
+                testRoot = new GameObject("Test_CloseMarkerNumbering_Root");
+
+                // 1. Camera starts with Unity's default 0.30m nearClipPlane (which previously clipped close-up numbering)
+                GameObject camGO = new GameObject("TestCoachCam", typeof(Camera), typeof(CoachOrbitCamera));
+                camGO.transform.SetParent(testRoot.transform, false);
+                Camera cam = camGO.GetComponent<Camera>();
+                cam.nearClipPlane = 0.30f;
+
+                CoachOrbitCamera orbitCam = camGO.GetComponent<CoachOrbitCamera>();
+                var ensureClipMethod = typeof(CoachOrbitCamera).GetMethod("EnsureCloseInspectionNearClip", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert(ensureClipMethod != null, "Expected CoachOrbitCamera.EnsureCloseInspectionNearClip method.");
+                ensureClipMethod.Invoke(orbitCam, null);
+
+                Assert(cam.nearClipPlane <= 0.05f,
+                    $"CoachOrbitCamera must tighten nearClipPlane for close-up inspection, got {cam.nearClipPlane}");
+
+                // 2. Spawn marker and simulate close inspection at 0.12m (well inside old 0.30m near clip plane)
+                var anno = new LeSoCo.Serialization.SpatialAnnotation
+                {
+                    tagID = 1,
+                    frameIndex = 0,
+                    cameraFocusPoint = new Vector3(0f, 0.15f, 0f)
+                };
+                marker = Annotation3DMarker.SpawnMarker(anno, parentBone: null, isCoachAnnotation: true);
+                Assert(marker != null && marker.textMesh != null && marker.bubbleRenderer != null && marker.rimRenderer != null,
+                    "SpawnMarker must create Rim, Bubble, and TextMeshPro components.");
+
+                marker.EnsureAlwaysOnTop();
+
+                // Simulate camera starting with default 0.30m nearClipPlane even without CoachOrbitCamera helper
+                cam.nearClipPlane = 0.30f;
+                cam.transform.rotation = Quaternion.Euler(10f, 25f, 0f);
+                cam.transform.position = marker.transform.position - cam.transform.forward * 0.12f;
+
+                var mainCamField = typeof(Annotation3DMarker).GetField("mainCamera", BindingFlags.Instance | BindingFlags.NonPublic);
+                var lateUpdateMethod = typeof(Annotation3DMarker).GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert(mainCamField != null && lateUpdateMethod != null,
+                    "Expected Annotation3DMarker.mainCamera and LateUpdate.");
+                mainCamField.SetValue(marker, cam);
+                lateUpdateMethod.Invoke(marker, null);
+
+                Assert(cam.nearClipPlane <= 0.05f,
+                    $"Annotation3DMarker must keep viewing camera nearClipPlane tight for close inspection, got {cam.nearClipPlane}");
+
+                float viewDepth = Vector3.Dot(marker.textMesh.transform.position - cam.transform.position, cam.transform.forward);
+                Assert(viewDepth > cam.nearClipPlane,
+                    $"Number text view depth ({viewDepth:F3}m) must remain strictly beyond nearClipPlane ({cam.nearClipPlane:F3}m).");
+
+                // 3. Verify render queue & sorting order keep Text strictly above Bubble and Rim
+                int rimQueue = marker.rimRenderer.material != null ? marker.rimRenderer.material.renderQueue : -1;
+                int bubbleQueue = marker.bubbleRenderer.material != null ? marker.bubbleRenderer.material.renderQueue : -1;
+                int textQueue = marker.textMesh.fontSharedMaterial != null ? marker.textMesh.fontSharedMaterial.renderQueue : -1;
+
+                Assert(rimQueue == 4000 && bubbleQueue == 4001 && textQueue == 4005,
+                    $"Expected renderQueue ordering Rim(4000) < Bubble(4001) < Text(4005), got {rimQueue}, {bubbleQueue}, {textQueue}.");
+                Assert(marker.textMesh.sortingOrder > marker.bubbleRenderer.sortingOrder &&
+                       marker.bubbleRenderer.sortingOrder > marker.rimRenderer.sortingOrder,
+                    $"Expected sortingOrder Rim({marker.rimRenderer.sortingOrder}) < Bubble({marker.bubbleRenderer.sortingOrder}) < Text({marker.textMesh.sortingOrder}).");
+                Assert(marker.textMesh.text == "1" && marker.textMesh.color.a > 0.9f,
+                    "Annotation numbering text must remain populated and opaque.");
             }
             finally
             {
