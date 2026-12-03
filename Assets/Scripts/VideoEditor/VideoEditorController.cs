@@ -2344,6 +2344,7 @@ namespace LeSoCo.VideoEditor
             hasCutStart = true;
             hasUserSavedTrimmedClip = false;
             savedTrimmedClip = null;
+            InvalidateAutoDetectedStagesOnTrimChange();
             UpdateTrimVisuals();
             UpdateMetricsReadouts();
             ShowNotification($"✂ Cut Start: Frame {trimInFrame} ({FormatTime(trimInFrame)})", 2f);
@@ -2368,6 +2369,7 @@ namespace LeSoCo.VideoEditor
             hasCutStart = false;
             hasUserSavedTrimmedClip = false;
             savedTrimmedClip = null;
+            InvalidateAutoDetectedStagesOnTrimChange();
             UpdateTrimVisuals();
             UpdateMetricsReadouts();
             ShowNotification($"✂ Cut End: Frame {trimOutFrame} ({FormatTime(trimOutFrame)})", 2f);
@@ -2475,6 +2477,51 @@ namespace LeSoCo.VideoEditor
             return unique;
         }
 
+        private void GetActiveTrimRange(out int startFrame, out int stopFrame)
+        {
+            int maxIdx = Mathf.Max(0, TotalFrames - 1);
+            stopFrame = (trimOutFrame > 0 && trimOutFrame < TotalFrames) ? trimOutFrame : maxIdx;
+            startFrame = Mathf.Clamp(trimInFrame, 0, stopFrame);
+        }
+
+        private void ClearDetectedStageSegments()
+        {
+            hasDetectedRunSegment = false;
+            detectedRunStartFrame = 0;
+            detectedRunEndFrame = 0;
+            hasDetectedPrepSegment = false;
+            detectedPrepStartFrame = 0;
+            detectedPrepEndFrame = 0;
+            hasDetectedKickSegment = false;
+            detectedKickStartFrame = 0;
+            detectedKickEndFrame = 0;
+            hasDetectedFollowSegment = false;
+            detectedFollowStartFrame = 0;
+            detectedFollowEndFrame = 0;
+        }
+
+        private void InvalidateAutoDetectedStagesOnTrimChange()
+        {
+            bool hadDetected = hasDetectedRunSegment || hasDetectedPrepSegment || hasDetectedKickSegment || hasDetectedFollowSegment;
+            ClearDetectedStageSegments();
+            ShowStagesPopupOnReturn = false;
+            LastAutoDetectResult = null;
+
+            if (currentClip != null && currentClip.keyPoses != null)
+            {
+                currentClip.keyPoses.RemoveAll(p => p == null || p.autoDetected);
+                if (currentClip.metadata != null)
+                {
+                    currentClip.metadata.hasKeyPoses = currentClip.keyPoses.Count > 0;
+                }
+            }
+
+            if (hadDetected)
+            {
+                RebuildTimelinePoseMarkers();
+            }
+        }
+
         /// <summary>
         /// Ensures motion stages have been detected for the current clip.
         /// If not yet detected, automatically runs AutoDetectFourStages() or loads from keyPoses.
@@ -2486,12 +2533,15 @@ namespace LeSoCo.VideoEditor
                 return;
             }
 
+            GetActiveTrimRange(out int startFrame, out int stopFrame);
+
             if (currentClip != null && currentClip.keyPoses != null && currentClip.keyPoses.Count > 0)
             {
                 bool foundAny = false;
                 foreach (var pose in currentClip.keyPoses)
                 {
                     if (pose == null) continue;
+                    if (pose.frameIndex < startFrame || pose.frameIndex > stopFrame) continue;
                     bool isRun = pose.stageType == KeyPoseStageType.RunUp.ToString() ||
                                  (pose.name != null && pose.name.IndexOf("Run", StringComparison.OrdinalIgnoreCase) >= 0);
                     bool isPrep = !isRun && (pose.stageType == KeyPoseStageType.WindUp.ToString() ||
@@ -2513,7 +2563,8 @@ namespace LeSoCo.VideoEditor
                 if (foundAny) return;
             }
 
-            if (currentClip != null && runtimeFrames != null && runtimeFrames.Count >= 10)
+            int activeCount = (runtimeFrames != null && runtimeFrames.Count > 0) ? (stopFrame - startFrame + 1) : 0;
+            if (currentClip != null && activeCount >= 10)
             {
                 AutoDetectFourStagesInternal(triggeredByUserButton: false);
             }
@@ -2626,6 +2677,7 @@ namespace LeSoCo.VideoEditor
             hasUserSavedTrimmedClip = false;
             savedTrimmedClip = null;
             savedTrimmedClipPath = "";
+            InvalidateAutoDetectedStagesOnTrimChange();
             UpdateTrimVisuals();
             UpdateMetricsReadouts();
             ShowNotification("Trim boundaries reset to full .lsc clip duration.", 2f);
@@ -2633,8 +2685,8 @@ namespace LeSoCo.VideoEditor
 
         /// <summary>
         /// Automatically detects the Run segment (3-criteria Run model), Preparation segment (3-criteria Wind-Up model),
-        /// and Kick segment (3-criteria Strike/Impact model) on the loaded motion clip, highlighting Run in RED,
-        /// Preparation in YELLOW/GOLD, and Kick in GREEN on the Motion Editor timeline.
+        /// and Kick segment (3-criteria Strike/Impact model) on the loaded motion clip's active non-trimmed section,
+        /// highlighting Run in RED, Preparation in YELLOW/GOLD, Kick in GREEN, and Follow-Through in BLUE on the timeline.
         /// </summary>
         public LeSoCo.PoseAssess.KickStageDetectionResult AutoDetectFourStages()
         {
@@ -2652,22 +2704,40 @@ namespace LeSoCo.VideoEditor
                 return null;
             }
 
-            var result = LeSoCo.PoseAssess.KickStageDetector.DetectStages(runtimeFrames, NativeFPS, LeSoCo.PoseAssess.KickLegPreference.AutoDetect);
+            GetActiveTrimRange(out int startFrame, out int stopFrame);
+            int maxIdx = Mathf.Max(0, TotalFrames - 1);
+            int activeCount = stopFrame - startFrame + 1;
+            if (activeCount < 10)
+            {
+                ClearDetectedStageSegments();
+                RebuildTimelinePoseMarkers();
+                if (triggeredByUserButton)
+                {
+                    ShowNotification("Cannot auto-detect stages: trimmed selection too short (need at least 10 frames).", 3f);
+                }
+                return null;
+            }
+
+            bool isTrimmedRange = (startFrame > 0 || stopFrame < maxIdx);
+            List<KinematicRingBuffer.FrameData> detectionFrames = isTrimmedRange
+                ? runtimeFrames.GetRange(startFrame, activeCount)
+                : runtimeFrames;
+
+            var result = LeSoCo.PoseAssess.KickStageDetector.DetectStages(detectionFrames, NativeFPS, LeSoCo.PoseAssess.KickLegPreference.AutoDetect);
             if (result != null && result.success)
             {
-                int maxIdx = Mathf.Max(0, TotalFrames - 1);
                 var detectedPoses = new List<KeyPoseData>();
 
                 if (result.isRunDetected)
                 {
                     hasDetectedRunSegment = true;
-                    detectedRunStartFrame = Mathf.Clamp(result.runStartFrame, 0, maxIdx);
-                    detectedRunEndFrame = Mathf.Clamp(result.runEndFrame, detectedRunStartFrame, maxIdx);
+                    detectedRunStartFrame = Mathf.Clamp(startFrame + result.runStartFrame, startFrame, stopFrame);
+                    detectedRunEndFrame = Mathf.Clamp(startFrame + result.runEndFrame, detectedRunStartFrame, stopFrame);
 
                     KeyPoseData runPose = result.runUp.ToKeyPoseData(1);
                     runPose.name = "Run";
                     runPose.stageType = KeyPoseStageType.RunUp.ToString();
-                    runPose.frameIndex = Mathf.Clamp(result.runPeakFrame, detectedRunStartFrame, detectedRunEndFrame);
+                    runPose.frameIndex = Mathf.Clamp(startFrame + result.runPeakFrame, detectedRunStartFrame, detectedRunEndFrame);
                     runPose.coachReferenceFrame = runPose.frameIndex;
                     runPose.timeStamp = (float)runPose.frameIndex / NativeFPS;
                     detectedPoses.Add(runPose);
@@ -2684,13 +2754,13 @@ namespace LeSoCo.VideoEditor
                     hasDetectedPrepSegment = true;
                     detectedPrepStartFrame = hasDetectedRunSegment
                         ? detectedRunEndFrame
-                        : Mathf.Clamp(result.prepStartFrame, 0, maxIdx);
-                    detectedPrepEndFrame = Mathf.Clamp(result.prepEndFrame, detectedPrepStartFrame, maxIdx);
+                        : Mathf.Clamp(startFrame + result.prepStartFrame, startFrame, stopFrame);
+                    detectedPrepEndFrame = Mathf.Clamp(startFrame + result.prepEndFrame, detectedPrepStartFrame, stopFrame);
 
                     KeyPoseData prepPose = result.preparation.ToKeyPoseData(detectedPoses.Count + 1);
                     prepPose.name = "Preparation";
                     prepPose.stageType = KeyPoseStageType.WindUp.ToString();
-                    prepPose.frameIndex = Mathf.Clamp(result.prepPeakFrame, detectedPrepStartFrame, detectedPrepEndFrame);
+                    prepPose.frameIndex = Mathf.Clamp(startFrame + result.prepPeakFrame, detectedPrepStartFrame, detectedPrepEndFrame);
                     prepPose.coachReferenceFrame = prepPose.frameIndex;
                     prepPose.timeStamp = (float)prepPose.frameIndex / NativeFPS;
                     detectedPoses.Add(prepPose);
@@ -2707,13 +2777,13 @@ namespace LeSoCo.VideoEditor
                     hasDetectedKickSegment = true;
                     detectedKickStartFrame = hasDetectedPrepSegment
                         ? detectedPrepEndFrame
-                        : (hasDetectedRunSegment ? detectedRunEndFrame : Mathf.Clamp(result.kickStartFrame, 0, maxIdx));
-                    detectedKickEndFrame = Mathf.Clamp(result.kickEndFrame, detectedKickStartFrame, maxIdx);
+                        : (hasDetectedRunSegment ? detectedRunEndFrame : Mathf.Clamp(startFrame + result.kickStartFrame, startFrame, stopFrame));
+                    detectedKickEndFrame = Mathf.Clamp(startFrame + result.kickEndFrame, detectedKickStartFrame, stopFrame);
 
                     KeyPoseData kickPose = result.ballContact.ToKeyPoseData(detectedPoses.Count + 1);
                     kickPose.name = "Kick";
                     kickPose.stageType = KeyPoseStageType.Impact.ToString();
-                    kickPose.frameIndex = Mathf.Clamp(result.kickImpactFrame, detectedKickStartFrame, detectedKickEndFrame);
+                    kickPose.frameIndex = Mathf.Clamp(startFrame + result.kickImpactFrame, detectedKickStartFrame, detectedKickEndFrame);
                     kickPose.coachReferenceFrame = kickPose.frameIndex;
                     kickPose.timeStamp = (float)kickPose.frameIndex / NativeFPS;
                     detectedPoses.Add(kickPose);
@@ -2730,13 +2800,13 @@ namespace LeSoCo.VideoEditor
                     hasDetectedFollowSegment = true;
                     detectedFollowStartFrame = hasDetectedKickSegment
                         ? detectedKickEndFrame
-                        : (hasDetectedPrepSegment ? detectedPrepEndFrame : (hasDetectedRunSegment ? detectedRunEndFrame : Mathf.Clamp(result.followStartFrame, 0, maxIdx)));
-                    detectedFollowEndFrame = Mathf.Clamp(result.followEndFrame, detectedFollowStartFrame, maxIdx);
+                        : (hasDetectedPrepSegment ? detectedPrepEndFrame : (hasDetectedRunSegment ? detectedRunEndFrame : Mathf.Clamp(startFrame + result.followStartFrame, startFrame, stopFrame)));
+                    detectedFollowEndFrame = Mathf.Clamp(startFrame + result.followEndFrame, detectedFollowStartFrame, stopFrame);
 
                     KeyPoseData followPose = result.followThrough.ToKeyPoseData(detectedPoses.Count + 1);
                     followPose.name = "Follow-Through";
                     followPose.stageType = KeyPoseStageType.FollowThrough.ToString();
-                    followPose.frameIndex = Mathf.Clamp(result.followApexFrame, detectedFollowStartFrame, detectedFollowEndFrame);
+                    followPose.frameIndex = Mathf.Clamp(startFrame + result.followApexFrame, detectedFollowStartFrame, detectedFollowEndFrame);
                     followPose.coachReferenceFrame = followPose.frameIndex;
                     followPose.timeStamp = (float)followPose.frameIndex / NativeFPS;
                     detectedPoses.Add(followPose);
@@ -2812,7 +2882,14 @@ namespace LeSoCo.VideoEditor
             }
             else
             {
-                ShowNotification($"Stage detection warning: {result?.statusMessage ?? "Inconclusive kinematics"}", 3.5f);
+                ClearDetectedStageSegments();
+                ShowStagesPopupOnReturn = false;
+                LastAutoDetectResult = null;
+                RebuildTimelinePoseMarkers();
+                if (triggeredByUserButton)
+                {
+                    ShowNotification($"Stage detection warning: {result?.statusMessage ?? "Inconclusive kinematics"}", 3.5f);
+                }
             }
 
             return result;
@@ -3883,6 +3960,7 @@ namespace LeSoCo.VideoEditor
                 hasCutStart = true;
                 hasUserSavedTrimmedClip = false;
                 savedTrimmedClip = null;
+                InvalidateAutoDetectedStagesOnTrimChange();
                 currentFrame = trimInFrame;
                 floatFrameIndex = (float)currentFrame;
                 if (timelineSlider != null) timelineSlider.SetValueWithoutNotify(currentFrame);
@@ -3915,6 +3993,7 @@ namespace LeSoCo.VideoEditor
                 hasCutStart = false;
                 hasUserSavedTrimmedClip = false;
                 savedTrimmedClip = null;
+                InvalidateAutoDetectedStagesOnTrimChange();
                 currentFrame = trimOutFrame;
                 floatFrameIndex = (float)currentFrame;
                 if (timelineSlider != null) timelineSlider.SetValueWithoutNotify(currentFrame);
