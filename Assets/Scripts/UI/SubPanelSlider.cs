@@ -231,6 +231,7 @@ namespace LeSoCo.UI
                     root.ClampToScreen();
                 }
             }
+            WorkspaceManager.ScheduleSavePersistedUILayout();
         }
 
         public void ToggleSlide()
@@ -288,6 +289,7 @@ namespace LeSoCo.UI
 
             UpdateArrowVisual();
             onVisibilityChanged?.Invoke(isVisible);
+            WorkspaceManager.ScheduleSavePersistedUILayout();
         }
 
         private DockablePanel ResolveParentDockable()
@@ -325,6 +327,7 @@ namespace LeSoCo.UI
             }
 
             onVisibilityChanged?.Invoke(isVisible);
+            WorkspaceManager.ScheduleSavePersistedUILayout();
         }
 
         private void UpdateArrowVisual()
