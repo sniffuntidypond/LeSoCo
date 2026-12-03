@@ -40,6 +40,7 @@ namespace LeSoCo.EditorScripts
             Test("EnsureStageControls self-heals missing Auto Detect and Stage navigation buttons", TestEnsureStageControlsSelfHealing, ref passed, ref failed);
             Test("Coach UI stage pop-up never appears if Auto Detect button was never pressed", TestCoachPopupNeverShowsWithoutAutoDetectClick, ref passed, ref failed);
             Test("Coach UI stage pop-up shows active stage after clicking Auto Detect", TestCoachPopupShowsActiveStageAfterAutoDetectClick, ref passed, ref failed);
+            Test("Video Editor Auto Detect only analyzes and highlights the non-trimmed section", TestVideoEditorAutoDetectOnlyUsesNonTrimmedSection, ref passed, ref failed);
 
             Debug.Log("=========================================================");
             Debug.Log($"[TEST SUMMARY] Total: {passed + failed} | Passed: {passed} | Failed: {failed}");
@@ -592,6 +593,151 @@ namespace LeSoCo.EditorScripts
                 }
                 if (splitRoot != null) UnityEngine.Object.DestroyImmediate(splitRoot);
                 if (coachRoot != null) UnityEngine.Object.DestroyImmediate(coachRoot);
+            }
+        }
+
+        private static List<KinematicRingBuffer.FrameData> BuildSyntheticKickSegmentFrames(int count, float fps, float timeOffset, float zOffset)
+        {
+            var frames = new List<KinematicRingBuffer.FrameData>(count);
+            float dt = 1f / fps;
+            for (int i = 0; i < count; i++)
+            {
+                float progress = (float)i / Mathf.Max(1, count - 1);
+                float fwdVel = progress < 0.45f ? Mathf.Lerp(0.2f, 2.5f, progress / 0.45f) : Mathf.Lerp(2.5f, 0.4f, (progress - 0.45f) / 0.55f);
+                Vector3 hipPos = new Vector3(0f, 0.95f, zOffset + progress * 3.0f);
+
+                float strikePhase = Mathf.InverseLerp(0.40f, 0.70f, progress);
+                float kickSwing = Mathf.Sin(strikePhase * Mathf.PI);
+                float backswingFactor = (progress >= 0.38f && progress <= 0.55f)
+                    ? Mathf.Sin(Mathf.InverseLerp(0.38f, 0.55f, progress) * Mathf.PI)
+                    : 0f;
+
+                var f = new KinematicRingBuffer.FrameData
+                {
+                    timeStamp = timeOffset + i * dt,
+                    hipPosition = hipPos,
+                    hipVelocity = new Vector3(0f, 0f, fwdVel),
+                    rightHipPos = hipPos + new Vector3(0.10f, -0.05f, 0f),
+                    leftHipPos = hipPos + new Vector3(-0.10f, -0.05f, 0f)
+                };
+
+                float rKneeZ = Mathf.Lerp(-0.35f, 0.45f, kickSwing);
+                float rFootZ = Mathf.Lerp(-0.45f, 0.85f, kickSwing);
+                float rFootY = 0.08f + (kickSwing * 0.95f);
+
+                f.rightKneePos = f.rightHipPos + new Vector3(0.04f, -0.42f, rKneeZ);
+                Vector3 rFootOffset = new Vector3(0.02f, -0.42f + (backswingFactor * 0.25f), rFootZ - (backswingFactor * 0.20f));
+                f.rightFootPos = f.rightKneePos + rFootOffset;
+                f.rightFootPos.y = Mathf.Max(0.05f, rFootY);
+
+                float plantAnchorZ = zOffset + 1.35f;
+                f.leftFootPos = new Vector3(-0.15f, 0.05f, (progress > 0.42f) ? plantAnchorZ : (hipPos.z + 0.1f));
+                f.leftKneePos = (f.leftHipPos + f.leftFootPos) * 0.5f + new Vector3(0f, 0f, 0.05f);
+
+                frames.Add(f);
+            }
+            return frames;
+        }
+
+        private static List<KinematicRingBuffer.FrameData> BuildStationaryFrames(int count, float fps, float timeOffset, float zPos)
+        {
+            var frames = new List<KinematicRingBuffer.FrameData>(count);
+            float dt = 1f / fps;
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 hipPos = new Vector3(0f, 0.95f, zPos);
+                frames.Add(new KinematicRingBuffer.FrameData
+                {
+                    timeStamp = timeOffset + i * dt,
+                    hipPosition = hipPos,
+                    hipVelocity = Vector3.zero,
+                    rightHipPos = hipPos + new Vector3(0.10f, -0.05f, 0f),
+                    leftHipPos = hipPos + new Vector3(-0.10f, -0.05f, 0f),
+                    rightKneePos = hipPos + new Vector3(0.10f, -0.47f, 0f),
+                    leftKneePos = hipPos + new Vector3(-0.10f, -0.47f, 0f),
+                    rightFootPos = new Vector3(0.10f, 0.05f, zPos),
+                    leftFootPos = new Vector3(-0.10f, 0.05f, zPos)
+                });
+            }
+            return frames;
+        }
+
+        private static void TestVideoEditorAutoDetectOnlyUsesNonTrimmedSection()
+        {
+            GameObject editorRoot = new GameObject("Test_VideoEditor_TrimAutoDetect_Root");
+            try
+            {
+                var canvas = editorRoot.AddComponent<Canvas>();
+                var editor = editorRoot.AddComponent<LeSoCo.VideoEditor.VideoEditorController>();
+
+                float fps = 60f;
+
+                // Part 1: Trimmed-out section [0..119] has a kick; non-trimmed [120..179] is stationary.
+                // Auto Detect MUST NOT detect the trimmed-out kick!
+                var frames1 = new List<KinematicRingBuffer.FrameData>();
+                frames1.AddRange(BuildSyntheticKickSegmentFrames(120, fps, 0f, 0f));
+                frames1.AddRange(BuildStationaryFrames(60, fps, 120f / fps, 3.0f));
+
+                var clip1 = LeSoCoClip.CreateFromBuffer(frames1, new ClipMetadata
+                {
+                    title = "TrimOutKickClip",
+                    fps = fps,
+                    frameCount = frames1.Count
+                });
+                editor.InitializeWithClip(clip1);
+                editor.SeekToFrame(120);
+                editor.SetTrimInToCurrent();
+                editor.SeekToFrame(179);
+                editor.SetTrimOutToCurrent();
+
+                editor.AutoDetectFourStages();
+                Assert(!editor.hasDetectedKickSegment && !editor.hasDetectedRunSegment,
+                    "Auto Detect must ignore the trimmed-out kick in [0..119] when non-trimmed range is stationary [120..179].");
+
+                // Part 2: Non-trimmed section [40..159] (120 frames) has a kick, surrounded by stationary trimmed-out head/tail.
+                // All detected segments and key poses MUST be mapped strictly within [40..159].
+                var frames2 = new List<KinematicRingBuffer.FrameData>();
+                frames2.AddRange(BuildStationaryFrames(40, fps, 0f, 0f));
+                frames2.AddRange(BuildSyntheticKickSegmentFrames(120, fps, 40f / fps, 0f));
+                frames2.AddRange(BuildStationaryFrames(40, fps, 160f / fps, 3.0f));
+
+                var clip2 = LeSoCoClip.CreateFromBuffer(frames2, new ClipMetadata
+                {
+                    title = "TrimmedActiveKickClip",
+                    fps = fps,
+                    frameCount = frames2.Count
+                });
+                editor.InitializeWithClip(clip2);
+                editor.SeekToFrame(40);
+                editor.SetTrimInToCurrent();
+                editor.SeekToFrame(159);
+                editor.SetTrimOutToCurrent();
+
+                var result2 = editor.AutoDetectFourStages();
+                Assert(result2 != null && result2.success, "Auto Detect should succeed on the non-trimmed kick section [40..159].");
+                Assert(result2.totalFrameCount == 120,
+                    $"Detection result must evaluate only the 120 non-trimmed frames, got {result2.totalFrameCount}");
+
+                var boundaries = editor.GetDetectedStageBoundaries();
+                Assert(boundaries != null && boundaries.Count > 0, "Expected detected stage boundaries within non-trimmed section.");
+                foreach (var b in boundaries)
+                {
+                    Assert(b.startFrame >= 40 && b.endFrame <= 159,
+                        $"Detected stage {b.stageName} [{b.startFrame}..{b.endFrame}] leaked outside non-trimmed range [40..159].");
+                }
+                Assert(editor.CurrentClip != null && editor.CurrentClip.keyPoses != null && editor.CurrentClip.keyPoses.Count > 0,
+                    "Expected detected keyPoses on CurrentClip within non-trimmed section.");
+                foreach (var kp in editor.CurrentClip.keyPoses)
+                {
+                    Assert(kp.frameIndex >= 40 && kp.frameIndex <= 159,
+                        $"Detected key pose {kp.name} frame {kp.frameIndex} leaked outside non-trimmed range [40..159].");
+                }
+            }
+            finally
+            {
+                LeSoCo.VideoEditor.VideoEditorController.ShowStagesPopupOnReturn = false;
+                LeSoCo.VideoEditor.VideoEditorController.LastAutoDetectResult = null;
+                UnityEngine.Object.DestroyImmediate(editorRoot);
             }
         }
     }
