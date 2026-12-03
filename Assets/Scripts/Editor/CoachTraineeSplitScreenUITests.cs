@@ -7,6 +7,7 @@ using UnityEngine.UI;
 using LeSoCo.UI;
 using LeSoCo.SplitScreen;
 using LeSoCo.Serialization;
+using LeSoCo.PoseAssess;
 
 namespace LeSoCo.EditorScripts
 {
@@ -29,6 +30,7 @@ namespace LeSoCo.EditorScripts
             Test("Explicit AutoHideUIOnPlay Toggles UI On Play and Pause", TestExplicitAutoHideUIOnPlay, ref passed, ref failed);
             Test("ResetSession Clears Clips, Poses, and Handoff State in Split Screen", TestResetSessionClearsClipsAndHandoff, ref passed, ref failed);
             Test("Reset Button Click Successfully Resets Session in Split Screen", TestResetButtonClickedResetsSession, ref passed, ref failed);
+            Test("Reset Button Click Clears Auto-Detected Stages and Timeline Highlights", TestResetButtonClearsAutoDetectedStagesAndTimelineHighlights, ref passed, ref failed);
             Test("EnsureResetControls Automatically Creates and Binds Reset Session Button", TestEnsureResetControlsBindsButtons, ref passed, ref failed);
             Test("Returning From Split Screen With Null Clips Resets Dashboard Session", TestReturningFromSplitScreenWithNullClipsResetsDashboardSession, ref passed, ref failed);
             Test("Trainee and Coach Height Initialization & Persistence", TestTraineeAndCoachHeightInitialization, ref passed, ref failed);
@@ -403,6 +405,71 @@ namespace LeSoCo.EditorScripts
 
                 Assert(controller.currentCoachClip == null, "resetSessionButton click must reset currentCoachClip");
                 Assert(controller.coachFrames.Count == 0, "coachFrames must be empty after resetSessionButton click");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void TestResetButtonClearsAutoDetectedStagesAndTimelineHighlights()
+        {
+            var (root, controller) = CreateTestHarness();
+            try
+            {
+                // Add Background under Timeline_Scrubber so Stage_Highlights_Track can be created
+                GameObject bgGO = new GameObject("Background", typeof(RectTransform), typeof(Image));
+                bgGO.transform.SetParent(controller.timelineSlider.transform, false);
+
+                // Populate enough frames and a 4-stage auto-detection result
+                controller.coachFrames = new List<KinematicRingBuffer.FrameData>();
+                for (int i = 0; i < 60; i++)
+                {
+                    controller.coachFrames.Add(new KinematicRingBuffer.FrameData());
+                }
+
+                var detected = new KickStageDetectionResult
+                {
+                    success = true,
+                    totalFrameCount = 60,
+                    isRunDetected = true,
+                    runStartFrame = 0,
+                    runEndFrame = 15,
+                    isPreparationDetected = true,
+                    prepStartFrame = 16,
+                    prepEndFrame = 30,
+                    isKickDetected = true,
+                    kickStartFrame = 31,
+                    kickEndFrame = 42,
+                    isFollowThroughDetected = true,
+                    followStartFrame = 43,
+                    followEndFrame = 59
+                };
+                controller.coachDetectionResult = detected;
+                controller.ActiveDetectionResult = detected;
+                CoachTraineeSplitScreenController.HandoffCoachAutoDetected = true;
+                CoachTraineeSplitScreenController.HandoffCoachDetectionResult = detected;
+
+                controller.UpdateTimelineStageHighlights();
+
+                Transform track = bgGO.transform.Find("Stage_Highlights_Track");
+                Assert(track != null && track.childCount == 4,
+                    $"Expected 4 colored stage highlight blocks on timeline before reset, got {track?.childCount ?? 0}");
+
+                // Click RESET button in bottom cluster
+                controller.offsetResetBtn.onClick.Invoke();
+
+                Assert(controller.coachDetectionResult == null, "coachDetectionResult must be cleared on Reset");
+                Assert(controller.traineeDetectionResult == null, "traineeDetectionResult must be cleared on Reset");
+                Assert(controller.ActiveDetectionResult == null, "ActiveDetectionResult must be cleared on Reset");
+                Assert(!controller.hasDetectedStages, "hasDetectedStages must be false after Reset");
+                Assert(!CoachTraineeSplitScreenController.HandoffCoachAutoDetected, "HandoffCoachAutoDetected must be false after Reset");
+                Assert(!CoachTraineeSplitScreenController.HandoffTraineeAutoDetected, "HandoffTraineeAutoDetected must be false after Reset");
+                Assert(!MotionStagePlayingPopup.HasUserPressedAutoDetect, "MotionStagePlayingPopup auto-detect state must be cleared on Reset");
+
+                Transform clearedTrack = bgGO.transform.Find("Stage_Highlights_Track");
+                Assert(clearedTrack == null || clearedTrack.childCount == 0,
+                    $"Stage_Highlights_Track must have 0 blocks after Reset, got {clearedTrack?.childCount ?? 0}");
             }
             finally
             {
