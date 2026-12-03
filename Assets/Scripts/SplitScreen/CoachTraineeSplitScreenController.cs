@@ -3301,14 +3301,39 @@ namespace LeSoCo.SplitScreen
             }
         }
 
+        /// <summary>
+        /// Clears all auto-detected 4-stage color highlight blocks from the Split Screen timeline track.
+        /// </summary>
+        public void ClearTimelineStageHighlights()
+        {
+            if (timelineSlider == null) return;
+            Transform bg = timelineSlider.transform.Find("Background");
+            if (bg == null) return;
+
+            Transform trackContainer = bg.Find("Stage_Highlights_Track");
+            if (trackContainer == null) return;
+
+            for (int i = trackContainer.childCount - 1; i >= 0; i--)
+            {
+                GameObject child = trackContainer.GetChild(i).gameObject;
+                child.SetActive(false);
+                child.transform.SetParent(null, false);
+                if (Application.isPlaying) Destroy(child);
+                else DestroyImmediate(child);
+            }
+        }
+
         public void UpdateTimelineStageHighlights()
         {
             if (timelineSlider == null) return;
             Transform bg = timelineSlider.transform.Find("Background");
             if (bg == null) return;
 
+            ClearTimelineStageHighlights();
+
             int totalF = GetMaxFrames();
             if (totalF <= 1) return;
+            if (!hasDetectedStages) return;
 
             var stages = GetDetectedStageBoundaries();
             if (stages == null || stages.Count == 0) return;
@@ -3323,12 +3348,6 @@ namespace LeSoCo.SplitScreen
                 tcRect.anchorMax = Vector2.one;
                 tcRect.offsetMin = tcRect.offsetMax = Vector2.zero;
                 trackContainer = tcGO.transform;
-            }
-
-            for (int i = trackContainer.childCount - 1; i >= 0; i--)
-            {
-                if (Application.isPlaying) Destroy(trackContainer.GetChild(i).gameObject);
-                else DestroyImmediate(trackContainer.GetChild(i).gameObject);
             }
 
             for (int i = 0; i < stages.Count; i++)
@@ -3882,6 +3901,8 @@ namespace LeSoCo.SplitScreen
 
             UpdateHeightUI();
             UpdateHeadReferenceLine();
+            if (hasDetectedStages) UpdateTimelineStageHighlights();
+            else ClearTimelineStageHighlights();
         }
 
         public void ShowStatus(string message, Color color)
@@ -3919,6 +3940,8 @@ namespace LeSoCo.SplitScreen
             PlayerPrefs.Save();
 
             UpdateSelectionHighlightVisuals();
+            if (hasDetectedStages) UpdateTimelineStageHighlights();
+            else ClearTimelineStageHighlights();
 
             if (showNotification)
             {
@@ -4515,6 +4538,7 @@ namespace LeSoCo.SplitScreen
                 ActiveClip = null;
                 ClearAllAutoDetectHandoff();
                 MotionStagesPrompt.Dismiss();
+                ClearTimelineStageHighlights();
 
                 // 3. Reset playback position and timing offset
                 currentFrame = 0;
