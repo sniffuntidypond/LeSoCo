@@ -429,6 +429,7 @@ namespace LeSoCo.UI
                 rimRend.material = new Material(unlitOverlayShader);
                 rimRend.material.color = new Color(0.2f, 0.8f, 1f, 0.7f); // Glowing cyan rim preview
                 rimRend.material.renderQueue = 4000;
+                rimRend.sortingOrder = 0;
             }
 
             // 2. Preview Inner Sphere (Co-planar core at origin)
@@ -444,6 +445,7 @@ namespace LeSoCo.UI
                 previewPinRenderer.material = new Material(unlitOverlayShader);
                 previewPinRenderer.material.color = new Color(0.18f, 0.18f, 0.20f, 0.95f);
                 previewPinRenderer.material.renderQueue = 4001;
+                previewPinRenderer.sortingOrder = 1;
             }
 
             // 3. Preview Number Text centered strictly at pin origin (zero parallax)
@@ -456,7 +458,10 @@ namespace LeSoCo.UI
             previewPinTMP.fontStyle = FontStyles.Normal;
             previewPinTMP.outlineWidth = 0f;
             previewPinTMP.alignment = TextAlignmentOptions.Center;
+            previewPinTMP.enableWordWrapping = false;
+            previewPinTMP.overflowMode = TextOverflowModes.Overflow;
             previewPinTMP.color = Color.white;
+            previewPinTMP.sortingOrder = 5;
 
             Shader tmpOverlay = Shader.Find("TextMeshPro/Distance Field Overlay");
             if (tmpOverlay == null) tmpOverlay = Shader.Find("TextMeshPro/Mobile/Distance Field Overlay");
@@ -470,6 +475,10 @@ namespace LeSoCo.UI
                     m.renderQueue = 4005;
                     previewPinTMP.fontSharedMaterial = m;
                 }
+            }
+            if (previewPinTMP.fontSharedMaterial != null)
+            {
+                previewPinTMP.fontSharedMaterial.renderQueue = 4005;
             }
 
             previewPinGO.SetActive(false);
