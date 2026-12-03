@@ -2110,7 +2110,9 @@ namespace LeSoCo.UI
             loadDropdown.ClearOptions();
             availableFiles = MotionFileManager.Instance.GetAvailableRecordingPaths();
 
-            if (!string.IsNullOrEmpty(pathToSelect) && File.Exists(pathToSelect))
+            if (!string.IsNullOrEmpty(pathToSelect) &&
+                !pathToSelect.EndsWith(".tmp", System.StringComparison.OrdinalIgnoreCase) &&
+                File.Exists(pathToSelect))
             {
                 bool found = false;
                 for (int i = 0; i < availableFiles.Count; i++)
