@@ -94,10 +94,13 @@ public class CoachOrbitCamera : MonoBehaviour
     public float CurrentYaw => currentX;
     public float CurrentPitch => currentY;
 
+    private const float MaxCloseInspectionNearClip = 0.03f;
+
     private void Awake()
     {
         cam = GetComponent<Camera>();
         if (cam == null) cam = Camera.main;
+        EnsureCloseInspectionNearClip();
 
         // Ensure generous free-form limits
         if (yMinLimit > -70f) yMinLimit = -80f;
@@ -107,6 +110,18 @@ public class CoachOrbitCamera : MonoBehaviour
         if (panSpeed <= 0.01f) panSpeed = 0.85f;
         if (focusedZoomDistance <= 0.2f) focusedZoomDistance = 1.25f;
         if (transitionDuration <= 0.1f) transitionDuration = 0.85f;
+    }
+
+    /// <summary>
+    /// Keeps the camera near clip plane tight enough for close-up joint/annotation inspection
+    /// so annotation numbers and world note cards never clip out when zooming or orbiting close.
+    /// </summary>
+    private void EnsureCloseInspectionNearClip()
+    {
+        if (cam != null && cam.nearClipPlane > MaxCloseInspectionNearClip)
+        {
+            cam.nearClipPlane = MaxCloseInspectionNearClip;
+        }
     }
 
     private void OnEnable()
@@ -125,6 +140,9 @@ public class CoachOrbitCamera : MonoBehaviour
 
     private void Start()
     {
+        if (cam == null) cam = GetComponent<Camera>() ?? Camera.main;
+        EnsureCloseInspectionNearClip();
+
         if (!isInitialized)
         {
             InitializeCamera();
@@ -151,6 +169,7 @@ public class CoachOrbitCamera : MonoBehaviour
             cam = GetComponent<Camera>();
             if (cam == null) cam = Camera.main;
         }
+        EnsureCloseInspectionNearClip();
 
         isFlying = false;
         currentX = yaw;
@@ -226,6 +245,7 @@ public class CoachOrbitCamera : MonoBehaviour
         {
             InitializeCamera();
         }
+        EnsureCloseInspectionNearClip();
 
         // 1. Process User Inputs (Orbit, Pan, Zoom, Double-Click Focus)
         HandleInputs();
@@ -607,6 +627,7 @@ public class CoachOrbitCamera : MonoBehaviour
         if (ann == null) return;
 
         if (cam == null) cam = GetComponent<Camera>() ?? Camera.main;
+        EnsureCloseInspectionNearClip();
         if (cam != null && ann.fieldOfView > 10f && ann.fieldOfView < 150f)
         {
             cam.fieldOfView = ann.fieldOfView;
