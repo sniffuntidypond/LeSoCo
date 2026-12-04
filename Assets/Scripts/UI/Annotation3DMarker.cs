@@ -27,6 +27,20 @@ namespace LeSoCo.UI
         public Renderer bubbleRenderer;
         private Color normalBubbleColor = new Color(0.2f, 0.22f, 0.28f, 0.85f);
         private Color activeBubbleColor = new Color(0.15f, 0.70f, 1.0f, 1.0f);
+        private static readonly Color DefaultRimColor = new Color(0.55f, 0.55f, 0.58f, 0.85f);
+
+        public const float OccludedOpacity = 0.22f;
+        private const float NormalFacingDotThreshold = 0.02f;
+        private const float CrossBoneOcclusionMargin = 0.065f;
+        private const float SelfBoneOcclusionMargin = 0.06f;
+
+        public bool IsOccluded { get; private set; }
+        public float CurrentOpacityFactor { get; private set; } = 1f;
+        private bool hasEvaluatedVisibility = false;
+        private float lastAppliedOpacity = -1f;
+        private bool lastAppliedOccluded = false;
+        private bool lastAppliedNoteOpen = false;
+        private static int lastPhysicsSyncFrame = -1;
 
         private void Start()
         {
@@ -52,6 +66,11 @@ namespace LeSoCo.UI
                 {
                     noteCard = AnnotationNoteCard.Build(this, annotationData);
                 }
+            }
+
+            if (mainCamera != null)
+            {
+                UpdateVisibility(mainCamera);
             }
         }
 
@@ -184,6 +203,11 @@ namespace LeSoCo.UI
             {
                 textMesh.renderer.sharedMaterial.renderQueue = 4005;
             }
+
+            if (hasEvaluatedVisibility)
+            {
+                ApplyMarkerOpacityVisuals(force: true);
+            }
         }
 
         private int openedFrameIndex = -1;
@@ -298,27 +322,38 @@ namespace LeSoCo.UI
             }
 
             Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
+            return GetTopmostMarkerUnderRay(ray) == this;
+        }
+
+        private static Annotation3DMarker GetTopmostMarkerUnderRay(Ray ray)
+        {
             RaycastHit[] hits = Physics.RaycastAll(ray, 100f);
-            foreach (var h in hits)
+            if (hits == null || hits.Length == 0) return null;
+
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+            Annotation3DMarker firstOccluded = null;
+            for (int i = 0; i < hits.Length; i++)
             {
+                var h = hits[i];
                 if (h.transform == null) continue;
+                if (h.transform.GetComponentInParent<AnnotationNoteCard>() != null) continue;
 
-                // Ignore the NoteCard's BoxCollider so clicking the card doesn't toggle-close the pin
-                if (noteCard != null && (h.transform == noteCard.transform || h.transform.IsChildOf(noteCard.transform)))
+                var marker = h.transform.GetComponentInParent<Annotation3DMarker>();
+                if (marker == null) continue;
+
+                if (!marker.IsOccluded)
                 {
-                    continue;
-                }
-                if (h.transform.GetComponentInParent<AnnotationNoteCard>() != null)
-                {
-                    continue;
+                    return marker;
                 }
 
-                if (h.transform == transform || h.transform.IsChildOf(transform))
+                if (firstOccluded == null)
                 {
-                    return true;
+                    firstOccluded = marker;
                 }
             }
-            return false;
+
+            return firstOccluded;
         }
 
         public void HandleMarkerClick()
@@ -435,6 +470,193 @@ namespace LeSoCo.UI
 
                 // Align billboard parallel to camera view plane so pin and note card stay flat & face camera cleanly
                 transform.rotation = mainCamera.transform.rotation;
+
+                // Turn markers transparent when facing away or occluded behind the character so they don't obstruct the view or other annotations
+                UpdateVisibility(mainCamera);
+            }
+        }
+
+        public void UpdateVisibility(Camera cam)
+        {
+            if (cam == null) return;
+
+            bool occluded = EvaluateCameraOcclusion(cam);
+            IsOccluded = occluded;
+            float targetFactor = occluded ? OccludedOpacity : 1f;
+
+            if (!hasEvaluatedVisibility || !Application.isPlaying || Time.unscaledDeltaTime <= 0f)
+            {
+                CurrentOpacityFactor = targetFactor;
+                hasEvaluatedVisibility = true;
+            }
+            else
+            {
+                CurrentOpacityFactor = Mathf.MoveTowards(CurrentOpacityFactor, targetFactor, Time.unscaledDeltaTime * 8f);
+            }
+
+            ApplyMarkerOpacityVisuals();
+        }
+
+        public bool EvaluateCameraOcclusion(Camera cam)
+        {
+            if (cam == null) return false;
+
+            Vector3 markerPos = transform.position;
+            Vector3 toCam = cam.transform.position - markerPos;
+            float distToCam = toCam.magnitude;
+            if (distToCam <= 1e-4f) return false;
+            Vector3 toCamDir = toCam / distToCam;
+
+            // 1. Surface-normal back-face check: pin turned to the away-facing side of the body part
+            bool hasValidNormal = annotationData != null && annotationData.boneLocalNormal.sqrMagnitude > 1e-4f;
+            if (hasValidNormal)
+            {
+                Vector3 worldNormal = transform.parent != null
+                    ? transform.parent.TransformDirection(annotationData.boneLocalNormal)
+                    : annotationData.boneLocalNormal;
+                if (worldNormal.sqrMagnitude > 1e-6f)
+                {
+                    worldNormal.Normalize();
+                    if (Vector3.Dot(worldNormal, toCamDir) < NormalFacingDotThreshold)
+                    {
+                        return true;
+                    }
+                }
+                else
+                {
+                    hasValidNormal = false;
+                }
+            }
+
+            // 2. Line-of-sight occlusion check against character body colliders (another limb/torso in front)
+            if (distToCam <= 0.06f) return false;
+
+            if (lastPhysicsSyncFrame != Time.frameCount)
+            {
+                Physics.SyncTransforms();
+                lastPhysicsSyncFrame = Time.frameCount;
+            }
+
+            Animator ownerAnim = transform.parent != null ? transform.parent.GetComponentInParent<Animator>() : null;
+            if (ownerAnim == null)
+            {
+                if (replayManager == null) replayManager = FindFirstObjectByType<ReplayManager>();
+                ownerAnim = CharacterHitboxHelper.ResolveAnimatorForClip(replayManager, isCoachAnnotation);
+            }
+
+            Vector3 camPos = cam.transform.position;
+            Vector3 rayDir = -toCamDir;
+            RaycastHit[] hits = Physics.RaycastAll(camPos, rayDir, distToCam);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                var h = hits[i];
+                if (h.collider == null) continue;
+                if (h.collider.GetComponentInParent<Annotation3DMarker>() != null ||
+                    h.collider.GetComponentInParent<AnnotationNoteCard>() != null)
+                {
+                    continue;
+                }
+
+                CharacterModelSurface cms = h.collider.GetComponentInParent<CharacterModelSurface>();
+                if (cms == null) continue;
+
+                if (cms.rootAnimator != null)
+                {
+                    if (!CharacterHitboxHelper.IsAnimatorRendered(cms.rootAnimator)) continue;
+                    if (ownerAnim != null && cms.rootAnimator != ownerAnim) continue;
+                }
+
+                bool isSameBone = attachedBone != HumanBodyBones.LastBone && IsSameBoneOrAdjacentFoot(cms.boneType, attachedBone);
+                if (isSameBone)
+                {
+                    if (!hasValidNormal && h.distance < distToCam - SelfBoneOcclusionMargin)
+                    {
+                        return true;
+                    }
+                    continue;
+                }
+
+                if (h.distance < distToCam - CrossBoneOcclusionMargin)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool IsSameBoneOrAdjacentFoot(HumanBodyBones hitBone, HumanBodyBones pinBone)
+        {
+            if (hitBone == pinBone) return true;
+            if ((hitBone == HumanBodyBones.LeftFoot && pinBone == HumanBodyBones.LeftToes) ||
+                (hitBone == HumanBodyBones.LeftToes && pinBone == HumanBodyBones.LeftFoot))
+            {
+                return true;
+            }
+            if ((hitBone == HumanBodyBones.RightFoot && pinBone == HumanBodyBones.RightToes) ||
+                (hitBone == HumanBodyBones.RightToes && pinBone == HumanBodyBones.RightFoot))
+            {
+                return true;
+            }
+            return false;
+        }
+
+        private void ApplyMarkerOpacityVisuals(bool force = false)
+        {
+            if (!force &&
+                Mathf.Abs(lastAppliedOpacity - CurrentOpacityFactor) < 0.002f &&
+                lastAppliedOccluded == IsOccluded &&
+                lastAppliedNoteOpen == isNoteOpen)
+            {
+                return;
+            }
+
+            lastAppliedOpacity = CurrentOpacityFactor;
+            lastAppliedOccluded = IsOccluded;
+            lastAppliedNoteOpen = isNoteOpen;
+
+            // Keep visible markers strictly above occluded markers so faded back-side pins never cover front-side pins
+            int rimQueue = IsOccluded ? 3990 : 4000;
+            int bubbleQueue = IsOccluded ? 3991 : 4001;
+            int textQueue = IsOccluded ? 3995 : 4005;
+
+            if (rimRenderer != null && rimRenderer.material != null)
+            {
+                Color rc = DefaultRimColor;
+                rc.a *= CurrentOpacityFactor;
+                rimRenderer.material.color = rc;
+                rimRenderer.material.renderQueue = rimQueue;
+                rimRenderer.sortingOrder = 0;
+            }
+
+            if (bubbleRenderer != null && bubbleRenderer.material != null)
+            {
+                Color bc = isNoteOpen ? activeBubbleColor : normalBubbleColor;
+                bc.a *= CurrentOpacityFactor;
+                bubbleRenderer.material.color = bc;
+                bubbleRenderer.material.renderQueue = bubbleQueue;
+                bubbleRenderer.sortingOrder = 1;
+            }
+
+            if (textMesh != null)
+            {
+                float textAlpha = CurrentOpacityFactor < 0.99f
+                    ? Mathf.Lerp(0.28f, 1f, Mathf.InverseLerp(OccludedOpacity, 1f, CurrentOpacityFactor))
+                    : 1f;
+                float outlineAlpha = CurrentOpacityFactor < 0.99f ? textAlpha * 0.45f : 1f;
+
+                textMesh.color = new Color(1f, 1f, 1f, textAlpha);
+                textMesh.outlineColor = new Color(0f, 0f, 0f, outlineAlpha);
+                textMesh.sortingOrder = 5;
+
+                if (textMesh.fontSharedMaterial != null)
+                {
+                    textMesh.fontSharedMaterial.renderQueue = textQueue;
+                }
+                if (textMesh.renderer != null && textMesh.renderer.sharedMaterial != null)
+                {
+                    textMesh.renderer.sharedMaterial.renderQueue = textQueue;
+                }
             }
         }
 
@@ -605,7 +827,7 @@ namespace LeSoCo.UI
             // Highlight number bubble on character model
             if (bubbleRenderer != null)
             {
-                bubbleRenderer.material.color = activeBubbleColor;
+                ApplyMarkerOpacityVisuals(force: true);
             }
 
             // Pop up drawing strokes and sync with AnnotationToolboxPanel if requested
@@ -642,7 +864,7 @@ namespace LeSoCo.UI
             // Reset number bubble color
             if (bubbleRenderer != null)
             {
-                bubbleRenderer.material.color = normalBubbleColor;
+                ApplyMarkerOpacityVisuals(force: true);
             }
 
             if (ActiveMarker == this)
@@ -880,6 +1102,7 @@ namespace LeSoCo.UI
                     cam.nearClipPlane = MaxMarkerNearClip;
                 }
                 markerGO.transform.rotation = cam.transform.rotation;
+                marker.UpdateVisibility(cam);
             }
 
             // Build Note Card right away
