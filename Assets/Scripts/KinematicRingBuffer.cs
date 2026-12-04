@@ -866,6 +866,15 @@ public class KinematicRingBuffer : MonoBehaviour
             if (!directMocopi.enabled) directMocopi.enabled = true;
         }
 
+        var allMocopiAvatars = Mocopi.Receiver.MocopiAvatar.Avatars;
+        for (int i = 0; i < allMocopiAvatars.Count; i++)
+        {
+            var avatar = allMocopiAvatars[i];
+            if (avatar == null) continue;
+            avatar.IsLockSkeletonUpdate = false;
+            if (!avatar.enabled) avatar.enabled = true;
+        }
+
         playerAnimator = ResolveLivePlayerAnimator();
         if (playerAnimator != null)
         {
