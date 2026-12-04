@@ -47,6 +47,7 @@ namespace LeSoCo.EditorScripts
             Test("Annotation Marker Numbering Does Not Shift Or Drift When Camera Turns", TestAnnotationMarkerDoesNotShiftOrDriftWhenCameraTurns, ref passed, ref failed);
             Test("Annotation Marker Numbering Remains Unclipped And Layered At Close Camera Distance", TestAnnotationMarkerNumberingVisibleWhenCameraIsClose, ref passed, ref failed);
             Test("Occluded Or Back-Facing Annotation Marker Turns Transparent And Yields Priority", TestOccludedAnnotationMarkerTurnsTransparentAndYieldsPriority, ref passed, ref failed);
+            Test("MotionSaveInfoDialog Includes Tutorial '?' Button Next To Close Button", TestMotionSaveInfoDialogTutorialButton, ref passed, ref failed);
             Test("Fixed UI Layout Persists Across Restarts Strictly In Standalone .exe Mode", TestStandaloneExeOnlyUILayoutPersistence, ref passed, ref failed);
 
             Debug.Log("=========================================================");
@@ -1820,6 +1821,68 @@ namespace LeSoCo.EditorScripts
                 if (frontMarker != null) UnityEngine.Object.DestroyImmediate(frontMarker.gameObject);
                 if (backMarker != null) UnityEngine.Object.DestroyImmediate(backMarker.gameObject);
                 if (testRoot != null) UnityEngine.Object.DestroyImmediate(testRoot);
+            }
+        }
+
+        private static void TestMotionSaveInfoDialogTutorialButton()
+        {
+            GameObject canvasGO = null;
+            try
+            {
+                canvasGO = new GameObject("Test_SaveDialog_Canvas", typeof(Canvas));
+                canvasGO.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+
+                MotionSaveInfoDialog.Dismiss();
+                MotionSaveInfoDialog.Show(null, isCoach: false, initialTitle: "", initialAthlete: "EXP01", onConfirm: null, onCancel: null);
+
+                Assert(MotionSaveInfoDialog.IsOpen && MotionSaveInfoDialog.Instance != null,
+                    "MotionSaveInfoDialog should be open after Show().");
+                Assert(!MotionSaveInfoDialog.Instance.IsTutorialOpen,
+                    "Tutorial overlay should start closed when MotionSaveInfoDialog opens.");
+
+                Transform closeT = MotionSaveInfoDialog.Instance.transform.Find("MotionSaveInfo_Overlay/Dialog_Window/Title_Bar/Close_Btn");
+                Transform tutBtnT = MotionSaveInfoDialog.Instance.transform.Find("MotionSaveInfo_Overlay/Dialog_Window/Title_Bar/Tutorial_Btn");
+                Transform titleT = MotionSaveInfoDialog.Instance.transform.Find("MotionSaveInfo_Overlay/Dialog_Window/Title_Bar/Header_Title");
+                Assert(closeT != null && tutBtnT != null && titleT != null,
+                    "Title bar must contain Header_Title, Tutorial_Btn ('?'), and Close_Btn ('x').");
+
+                var closeRect = closeT.GetComponent<RectTransform>();
+                var tutRect = tutBtnT.GetComponent<RectTransform>();
+                var titleRect = titleT.GetComponent<RectTransform>();
+                Assert(tutRect.anchoredPosition.x < closeRect.anchoredPosition.x,
+                    $"Tutorial '?' button ({tutRect.anchoredPosition.x}) must sit to the left of Close button ({closeRect.anchoredPosition.x}).");
+                Assert(Mathf.Abs(closeRect.anchoredPosition.x - tutRect.anchoredPosition.x) >= closeRect.sizeDelta.x,
+                    "Tutorial '?' button and Close button must not overlap.");
+                Assert(titleRect.offsetMax.x <= tutRect.anchoredPosition.x - tutRect.sizeDelta.x,
+                    "Header_Title right margin must clear Tutorial '?' button.");
+
+                var tutLabel = tutBtnT.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+                Assert(tutLabel != null && tutLabel.text == "?",
+                    $"Expected Tutorial_Btn label '?', got '{tutLabel?.text}'.");
+
+                var tutBtn = tutBtnT.GetComponent<UnityEngine.UI.Button>();
+                Assert(tutBtn != null, "Tutorial_Btn must have a Button component.");
+                tutBtn.onClick.Invoke();
+                Assert(MotionSaveInfoDialog.Instance.IsTutorialOpen && MotionSaveInfoDialog.IsOpen,
+                    "Clicking '?' button must open the tutorial overlay while keeping the save dialog open.");
+
+                var gotItT = MotionSaveInfoDialog.Instance.transform.Find("MotionSaveInfo_Overlay/TrialName_Tutorial_Overlay/Tutorial_Window/Tutorial_Footer/GotIt_Button");
+                Assert(gotItT != null, "Expected GotIt_Button inside the tutorial window.");
+                gotItT.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                Assert(!MotionSaveInfoDialog.Instance.IsTutorialOpen && MotionSaveInfoDialog.IsOpen,
+                    "Clicking 'Got It' must close only the tutorial overlay and leave the save dialog open.");
+            }
+            finally
+            {
+                MotionSaveInfoDialog.Dismiss();
+                if (MotionSaveInfoDialog.Instance != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(MotionSaveInfoDialog.Instance.gameObject);
+                }
+                if (canvasGO != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(canvasGO);
+                }
             }
         }
 
