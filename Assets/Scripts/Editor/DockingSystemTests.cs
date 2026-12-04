@@ -46,6 +46,7 @@ namespace LeSoCo.EditorScripts
             Test("Legacy Motion Import Realigns Annotation Numbering And Attaches Pins To Body Parts", TestLegacyMotionImportRealignsAndAttachesAnnotationsToBodyParts, ref passed, ref failed);
             Test("Annotation Marker Numbering Does Not Shift Or Drift When Camera Turns", TestAnnotationMarkerDoesNotShiftOrDriftWhenCameraTurns, ref passed, ref failed);
             Test("Annotation Marker Numbering Remains Unclipped And Layered At Close Camera Distance", TestAnnotationMarkerNumberingVisibleWhenCameraIsClose, ref passed, ref failed);
+            Test("Occluded Or Back-Facing Annotation Marker Turns Transparent And Yields Priority", TestOccludedAnnotationMarkerTurnsTransparentAndYieldsPriority, ref passed, ref failed);
             Test("Fixed UI Layout Persists Across Restarts Strictly In Standalone .exe Mode", TestStandaloneExeOnlyUILayoutPersistence, ref passed, ref failed);
 
             Debug.Log("=========================================================");
@@ -1698,6 +1699,127 @@ namespace LeSoCo.EditorScripts
                 if (scene1 != null) UnityEngine.Object.DestroyImmediate(scene1);
                 if (scene2 != null) UnityEngine.Object.DestroyImmediate(scene2);
                 if (System.IO.File.Exists(tempPath)) System.IO.File.Delete(tempPath);
+            }
+        }
+
+        private static void TestOccludedAnnotationMarkerTurnsTransparentAndYieldsPriority()
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Soccer_Player.prefab");
+            if (prefab == null) return;
+
+            GameObject testRoot = null;
+            Annotation3DMarker frontMarker = null;
+            Annotation3DMarker backMarker = null;
+
+            try
+            {
+                testRoot = new GameObject("Test_MarkerOcclusion_Root");
+                GameObject avatar = UnityEngine.Object.Instantiate(prefab, Vector3.zero, Quaternion.identity, testRoot.transform);
+                Animator anim = avatar.GetComponentInChildren<Animator>(true);
+                Assert(anim != null && anim.isHuman, "Soccer_Player prefab must have a Humanoid Animator.");
+
+                Transform chestBone = anim.GetBoneTransform(HumanBodyBones.Chest);
+                Assert(chestBone != null, "Chest bone must exist.");
+
+                CharacterHitboxHelper.EnsureCharacterColliders();
+
+                var replayMgr = testRoot.AddComponent<ReplayManager>();
+                replayMgr.liveAvatar = avatar;
+                replayMgr.playerAnimator = anim;
+                replayMgr.replayAvatarAnimator = anim;
+                replayMgr.isCoachMode = true;
+
+                // Place #1 on the front (+Z) of chest and #2 on the back (-Z) of chest
+                Vector3 frontDir = chestBone.forward.sqrMagnitude > 1e-4f ? chestBone.forward.normalized : Vector3.forward;
+                Assert(CharacterHitboxHelper.TrySnapToNearestBodySurface(anim, chestBone.position + frontDir * 0.35f, out var frontAttach) && frontAttach.isValid,
+                    "Expected front chest snap to succeed.");
+                Assert(CharacterHitboxHelper.TrySnapToNearestBodySurface(anim, chestBone.position - frontDir * 0.35f, out var backAttach) && backAttach.isValid,
+                    "Expected back chest snap to succeed.");
+
+                var frontAnno = new LeSoCo.Serialization.SpatialAnnotation
+                {
+                    tagID = 1,
+                    frameIndex = 0,
+                    cameraFocusPoint = frontAttach.surfaceWorldPoint,
+                    hasBoneAttachment = true,
+                    attachedBoneName = frontAttach.boneType.ToString(),
+                    boneLocalPosition = frontAttach.boneLocalPosition,
+                    boneLocalNormal = frontAttach.boneLocalNormal,
+                    bodyPartName = frontAttach.bodyPartName
+                };
+                var backAnno = new LeSoCo.Serialization.SpatialAnnotation
+                {
+                    tagID = 2,
+                    frameIndex = 0,
+                    cameraFocusPoint = backAttach.surfaceWorldPoint,
+                    hasBoneAttachment = true,
+                    attachedBoneName = backAttach.boneType.ToString(),
+                    boneLocalPosition = backAttach.boneLocalPosition,
+                    boneLocalNormal = backAttach.boneLocalNormal,
+                    bodyPartName = backAttach.bodyPartName
+                };
+
+                frontMarker = Annotation3DMarker.SpawnMarker(frontAnno, frontAttach.boneTransform, isCoachAnnotation: true);
+                backMarker = Annotation3DMarker.SpawnMarker(backAnno, backAttach.boneTransform, isCoachAnnotation: true);
+                Assert(frontMarker != null && backMarker != null, "Expected both front and back markers to spawn.");
+
+                GameObject camGO = new GameObject("TestOcclusionCam", typeof(Camera));
+                camGO.transform.SetParent(testRoot.transform, false);
+                Camera cam = camGO.GetComponent<Camera>();
+
+                var mainCamField = typeof(Annotation3DMarker).GetField("mainCamera", BindingFlags.Instance | BindingFlags.NonPublic);
+                var replayMgrField = typeof(Annotation3DMarker).GetField("replayManager", BindingFlags.Instance | BindingFlags.NonPublic);
+                var lateUpdateMethod = typeof(Annotation3DMarker).GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic);
+                var topmostMethod = typeof(Annotation3DMarker).GetMethod("GetTopmostMarkerUnderRay", BindingFlags.Static | BindingFlags.NonPublic);
+                Assert(mainCamField != null && replayMgrField != null && lateUpdateMethod != null && topmostMethod != null,
+                    "Expected Annotation3DMarker visibility and hit-priority internals to exist.");
+
+                mainCamField.SetValue(frontMarker, cam);
+                mainCamField.SetValue(backMarker, cam);
+                replayMgrField.SetValue(frontMarker, replayMgr);
+                replayMgrField.SetValue(backMarker, replayMgr);
+
+                // 1. Camera in front looking at +Z side of chest: #1 visible/opaque, #2 occluded/transparent
+                Vector3 chestCenter = chestBone.position;
+                cam.transform.position = chestCenter + frontDir * 2.0f;
+                cam.transform.LookAt(chestCenter);
+
+                lateUpdateMethod.Invoke(frontMarker, null);
+                lateUpdateMethod.Invoke(backMarker, null);
+
+                Assert(!frontMarker.IsOccluded && frontMarker.CurrentOpacityFactor > 0.95f,
+                    $"Front-facing marker #1 should be visible and opaque, got IsOccluded={frontMarker.IsOccluded}, opacity={frontMarker.CurrentOpacityFactor}");
+                Assert(backMarker.IsOccluded && backMarker.CurrentOpacityFactor <= Annotation3DMarker.OccludedOpacity + 0.01f,
+                    $"Back-facing marker #2 should turn transparent, got IsOccluded={backMarker.IsOccluded}, opacity={backMarker.CurrentOpacityFactor}");
+
+                Assert(frontMarker.bubbleRenderer.material.renderQueue == 4001 && backMarker.bubbleRenderer.material.renderQueue == 3991,
+                    $"Visible marker queue (4001) must layer strictly above occluded marker queue (3991), got {frontMarker.bubbleRenderer.material.renderQueue} vs {backMarker.bubbleRenderer.material.renderQueue}");
+                Assert(frontMarker.textMesh.color.a > 0.9f && backMarker.textMesh.color.a < 0.4f,
+                    $"Visible text should stay opaque while occluded text turns transparent, got {frontMarker.textMesh.color.a} vs {backMarker.textMesh.color.a}");
+
+                // Ray through #1 toward #2 must prioritize visible #1
+                Ray rayFrontToBack = new Ray(cam.transform.position, (frontMarker.transform.position - cam.transform.position).normalized);
+                var picked = topmostMethod.Invoke(null, new object[] { rayFrontToBack }) as Annotation3DMarker;
+                Assert(picked == frontMarker,
+                    $"Ray hitting both visible #1 and occluded #2 must select visible #1, got {(picked != null ? picked.name : "null")}");
+
+                // 2. Turn camera 180 degrees to the back side: #2 becomes visible/opaque, #1 turns transparent
+                cam.transform.position = chestCenter - frontDir * 2.0f;
+                cam.transform.LookAt(chestCenter);
+
+                lateUpdateMethod.Invoke(frontMarker, null);
+                lateUpdateMethod.Invoke(backMarker, null);
+
+                Assert(frontMarker.IsOccluded && frontMarker.CurrentOpacityFactor <= Annotation3DMarker.OccludedOpacity + 0.01f,
+                    $"After turning camera 180 deg, marker #1 should turn transparent, got IsOccluded={frontMarker.IsOccluded}, opacity={frontMarker.CurrentOpacityFactor}");
+                Assert(!backMarker.IsOccluded && backMarker.CurrentOpacityFactor > 0.95f,
+                    $"After turning camera 180 deg, marker #2 should be visible and opaque, got IsOccluded={backMarker.IsOccluded}, opacity={backMarker.CurrentOpacityFactor}");
+            }
+            finally
+            {
+                if (frontMarker != null) UnityEngine.Object.DestroyImmediate(frontMarker.gameObject);
+                if (backMarker != null) UnityEngine.Object.DestroyImmediate(backMarker.gameObject);
+                if (testRoot != null) UnityEngine.Object.DestroyImmediate(testRoot);
             }
         }
 
