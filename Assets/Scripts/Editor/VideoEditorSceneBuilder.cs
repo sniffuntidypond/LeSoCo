@@ -1122,7 +1122,7 @@ namespace LeSoCo.EditorScripts
             controller.loadingPercentText = pctTMP;
 
             // Row 2: Destination Subtitle
-            GameObject destText = CreateText("Target_Text", "◀ Destination: Main Coach Session (LeSoCo v1.3.8)", contentGO.transform, 11, new Color(0.40f, 0.48f, 0.60f));
+            GameObject destText = CreateText("Target_Text", "◀ Destination: Main Coach Session (LeSoCo v1.3.9)", contentGO.transform, 11, new Color(0.40f, 0.48f, 0.60f));
             var dle = GetOrAddLayoutElement(destText);
             dle.minHeight = 18f;
             dle.preferredHeight = 18f;
