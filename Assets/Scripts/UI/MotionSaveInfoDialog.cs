@@ -387,10 +387,10 @@ namespace LeSoCo.UI
             dialogRect.anchorMax = new Vector2(0.5f, 0.5f);
             dialogRect.pivot = new Vector2(0.5f, 0.5f);
             dialogRect.anchoredPosition = Vector2.zero;
-            dialogRect.sizeDelta = new Vector2(460f, 415f);
+            dialogRect.sizeDelta = new Vector2(690f, 620f);
             Image dialogImg = dialogGO.GetComponent<Image>();
 
-            // 3. Title Bar (matches Picture 1 top bar with Title on left and '×' on right)
+            // 3. Title Bar (matches Picture 1 top bar with Title on left and '?' + '×' on right)
             GameObject headerGO = new GameObject("Title_Bar", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             headerGO.transform.SetParent(dialogGO.transform, false);
             RectTransform headerRect = headerGO.GetComponent<RectTransform>();
@@ -398,7 +398,7 @@ namespace LeSoCo.UI
             headerRect.anchorMax = new Vector2(1f, 1f);
             headerRect.pivot = new Vector2(0.5f, 1f);
             headerRect.anchoredPosition = Vector2.zero;
-            headerRect.sizeDelta = new Vector2(0f, 38f);
+            headerRect.sizeDelta = new Vector2(0f, 54f);
 
             ModernUITheme.ApplyPanelStyling(dialogGO, dialogImg, headerGO);
 
@@ -407,15 +407,15 @@ namespace LeSoCo.UI
                 "Create Motion File's Trial Name",
                 headerGO.transform,
                 font,
-                14f,
+                20f,
                 FontStyles.Bold,
                 ModernUITheme.TextPrimary,
                 TextAlignmentOptions.Left);
             RectTransform hTitleRect = headerTitle.GetComponent<RectTransform>();
             hTitleRect.anchorMin = new Vector2(0f, 0f);
             hTitleRect.anchorMax = new Vector2(1f, 1f);
-            hTitleRect.offsetMin = new Vector2(16f, 0f);
-            hTitleRect.offsetMax = new Vector2(-78f, 0f);
+            hTitleRect.offsetMin = new Vector2(22f, 0f);
+            hTitleRect.offsetMax = new Vector2(-114f, 0f);
 
             // Tutorial ('?') Button next to the Close button in Title Bar
             GameObject tutorialGO = new GameObject("Tutorial_Btn", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
@@ -424,15 +424,15 @@ namespace LeSoCo.UI
             tutorialRect.anchorMin = new Vector2(1f, 0.5f);
             tutorialRect.anchorMax = new Vector2(1f, 0.5f);
             tutorialRect.pivot = new Vector2(1f, 0.5f);
-            tutorialRect.anchoredPosition = new Vector2(-42f, 0f);
-            tutorialRect.sizeDelta = new Vector2(28f, 26f);
+            tutorialRect.anchoredPosition = new Vector2(-60f, 0f);
+            tutorialRect.sizeDelta = new Vector2(40f, 38f);
             tutorialGO.GetComponent<Image>().color = ModernUITheme.BtnSlateDark;
             ModernUITheme.ApplyButtonOutline(tutorialGO, ModernUITheme.BtnSlateBorder);
             tutorialButton = tutorialGO.GetComponent<Button>();
             tutorialButton.onClick.AddListener(OnTutorialClicked);
             TooltipTrigger.SetTooltip(tutorialButton, "<b>Trial Naming Tutorial</b>\nView what each trial field means and how the file name is formatted.");
 
-            var tutorialTmp = CreateTMP("Text", "?", tutorialGO.transform, font, 15f, FontStyles.Bold, ModernUITheme.TextAccentCyan, TextAlignmentOptions.Center);
+            var tutorialTmp = CreateTMP("Text", "?", tutorialGO.transform, font, 22f, FontStyles.Bold, ModernUITheme.TextAccentCyan, TextAlignmentOptions.Center);
             StretchFull(tutorialTmp.GetComponent<RectTransform>());
 
             // Close ('×') Button in Title Bar
@@ -442,14 +442,14 @@ namespace LeSoCo.UI
             closeRect.anchorMin = new Vector2(1f, 0.5f);
             closeRect.anchorMax = new Vector2(1f, 0.5f);
             closeRect.pivot = new Vector2(1f, 0.5f);
-            closeRect.anchoredPosition = new Vector2(-8f, 0f);
-            closeRect.sizeDelta = new Vector2(28f, 26f);
+            closeRect.anchoredPosition = new Vector2(-12f, 0f);
+            closeRect.sizeDelta = new Vector2(40f, 38f);
             closeGO.GetComponent<Image>().color = ModernUITheme.BtnSlateDark;
             ModernUITheme.ApplyButtonOutline(closeGO, ModernUITheme.BtnSlateBorder);
             closeButton = closeGO.GetComponent<Button>();
             closeButton.onClick.AddListener(OnCancelClicked);
 
-            var closeTmp = CreateTMP("Text", "\u00D7", closeGO.transform, font, 18f, FontStyles.Bold, ModernUITheme.TextSecondary, TextAlignmentOptions.Center);
+            var closeTmp = CreateTMP("Text", "\u00D7", closeGO.transform, font, 26f, FontStyles.Bold, ModernUITheme.TextSecondary, TextAlignmentOptions.Center);
             StretchFull(closeTmp.GetComponent<RectTransform>());
 
             // 4. Instruction Header (matches Picture 1's "Enter the user information:")
@@ -458,7 +458,7 @@ namespace LeSoCo.UI
                 "Enter the trial information:",
                 dialogGO.transform,
                 font,
-                13.5f,
+                19f,
                 FontStyles.Normal,
                 ModernUITheme.TextPrimary,
                 TextAlignmentOptions.Left);
@@ -466,8 +466,8 @@ namespace LeSoCo.UI
             instRect.anchorMin = new Vector2(0f, 1f);
             instRect.anchorMax = new Vector2(1f, 1f);
             instRect.pivot = new Vector2(0.5f, 1f);
-            instRect.offsetMin = new Vector2(22f, -68f);
-            instRect.offsetMax = new Vector2(-22f, -44f);
+            instRect.offsetMin = new Vector2(30f, -96f);
+            instRect.offsetMax = new Vector2(-30f, -64f);
 
             // Live Trial Name Preview text line
             trialNamePreviewText = CreateTMP(
@@ -475,7 +475,7 @@ namespace LeSoCo.UI
                 "<color=#94A3B8>Trial Name:</color>  <color=#38BDF8><b>PK_EXP01_S01_NAT_R_UR_T03_v1.0</b></color>",
                 dialogGO.transform,
                 font,
-                12.5f,
+                18.5f,
                 FontStyles.Normal,
                 ModernUITheme.TextPrimary,
                 TextAlignmentOptions.Left);
@@ -483,8 +483,8 @@ namespace LeSoCo.UI
             previewRect.anchorMin = new Vector2(0f, 1f);
             previewRect.anchorMax = new Vector2(1f, 1f);
             previewRect.pivot = new Vector2(0.5f, 1f);
-            previewRect.offsetMin = new Vector2(22f, -92f);
-            previewRect.offsetMax = new Vector2(-22f, -70f);
+            previewRect.offsetMin = new Vector2(30f, -134f);
+            previewRect.offsetMax = new Vector2(-30f, -98f);
 
             // 5. Form Rows Container (strictly the 7 inputs in PK_{participant}_{session}_{block}_{foot}_{target}_{trial}_v{schema})
             GameObject formContainerGO = new GameObject("Form_Container", typeof(RectTransform), typeof(VerticalLayoutGroup));
@@ -492,12 +492,12 @@ namespace LeSoCo.UI
             RectTransform formRect = formContainerGO.GetComponent<RectTransform>();
             formRect.anchorMin = new Vector2(0f, 0f);
             formRect.anchorMax = new Vector2(1f, 1f);
-            formRect.offsetMin = new Vector2(22f, 64f);
-            formRect.offsetMax = new Vector2(-22f, -98f);
+            formRect.offsetMin = new Vector2(30f, 94f);
+            formRect.offsetMax = new Vector2(-30f, -146f);
 
             VerticalLayoutGroup vlg = formContainerGO.GetComponent<VerticalLayoutGroup>();
             vlg.padding = new RectOffset(0, 0, 0, 0);
-            vlg.spacing = 6f;
+            vlg.spacing = 10f;
             vlg.childControlWidth = true;
             vlg.childControlHeight = true;
             vlg.childForceExpandWidth = true;
@@ -518,11 +518,11 @@ namespace LeSoCo.UI
             btnRowRect.anchorMin = new Vector2(0f, 0f);
             btnRowRect.anchorMax = new Vector2(1f, 0f);
             btnRowRect.pivot = new Vector2(0.5f, 0f);
-            btnRowRect.offsetMin = new Vector2(22f, 16f);
-            btnRowRect.offsetMax = new Vector2(-22f, 48f);
+            btnRowRect.offsetMin = new Vector2(30f, 24f);
+            btnRowRect.offsetMax = new Vector2(-30f, 72f);
 
             HorizontalLayoutGroup btnHlg = buttonRowGO.GetComponent<HorizontalLayoutGroup>();
-            btnHlg.spacing = 18f;
+            btnHlg.spacing = 24f;
             btnHlg.childAlignment = TextAnchor.MiddleCenter;
             btnHlg.childControlWidth = true;
             btnHlg.childControlHeight = true;
@@ -576,7 +576,7 @@ namespace LeSoCo.UI
             cardRect.anchorMax = new Vector2(0.5f, 0.5f);
             cardRect.pivot = new Vector2(0.5f, 0.5f);
             cardRect.anchoredPosition = Vector2.zero;
-            cardRect.sizeDelta = new Vector2(510f, 470f);
+            cardRect.sizeDelta = new Vector2(760f, 685f);
             Image cardImg = cardGO.GetComponent<Image>();
             cardImg.raycastTarget = true;
 
@@ -588,7 +588,7 @@ namespace LeSoCo.UI
             headerRect.anchorMax = new Vector2(1f, 1f);
             headerRect.pivot = new Vector2(0.5f, 1f);
             headerRect.anchoredPosition = Vector2.zero;
-            headerRect.sizeDelta = new Vector2(0f, 38f);
+            headerRect.sizeDelta = new Vector2(0f, 54f);
 
             ModernUITheme.ApplyPanelStyling(cardGO, cardImg, headerGO);
 
@@ -597,15 +597,15 @@ namespace LeSoCo.UI
                 "Trial Name Format Guide",
                 headerGO.transform,
                 font,
-                14f,
+                20f,
                 FontStyles.Bold,
                 ModernUITheme.TextPrimary,
                 TextAlignmentOptions.Left);
             RectTransform titleRect = titleTmp.GetComponent<RectTransform>();
             titleRect.anchorMin = Vector2.zero;
             titleRect.anchorMax = Vector2.one;
-            titleRect.offsetMin = new Vector2(16f, 0f);
-            titleRect.offsetMax = new Vector2(-46f, 0f);
+            titleRect.offsetMin = new Vector2(22f, 0f);
+            titleRect.offsetMax = new Vector2(-64f, 0f);
 
             GameObject tutCloseGO = new GameObject("Tutorial_Close_Btn", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
             tutCloseGO.transform.SetParent(headerGO.transform, false);
@@ -613,13 +613,13 @@ namespace LeSoCo.UI
             tutCloseRect.anchorMin = new Vector2(1f, 0.5f);
             tutCloseRect.anchorMax = new Vector2(1f, 0.5f);
             tutCloseRect.pivot = new Vector2(1f, 0.5f);
-            tutCloseRect.anchoredPosition = new Vector2(-8f, 0f);
-            tutCloseRect.sizeDelta = new Vector2(28f, 26f);
+            tutCloseRect.anchoredPosition = new Vector2(-12f, 0f);
+            tutCloseRect.sizeDelta = new Vector2(40f, 38f);
             tutCloseGO.GetComponent<Image>().color = ModernUITheme.BtnSlateDark;
             ModernUITheme.ApplyButtonOutline(tutCloseGO, ModernUITheme.BtnSlateBorder);
             tutCloseGO.GetComponent<Button>().onClick.AddListener(() => SetTutorialVisible(false));
 
-            var tutCloseTmp = CreateTMP("Text", "\u00D7", tutCloseGO.transform, font, 18f, FontStyles.Bold, ModernUITheme.TextSecondary, TextAlignmentOptions.Center);
+            var tutCloseTmp = CreateTMP("Text", "\u00D7", tutCloseGO.transform, font, 26f, FontStyles.Bold, ModernUITheme.TextSecondary, TextAlignmentOptions.Center);
             StretchFull(tutCloseTmp.GetComponent<RectTransform>());
 
             // Content Body
@@ -628,11 +628,11 @@ namespace LeSoCo.UI
             RectTransform bodyRect = bodyGO.GetComponent<RectTransform>();
             bodyRect.anchorMin = Vector2.zero;
             bodyRect.anchorMax = Vector2.one;
-            bodyRect.offsetMin = new Vector2(20f, 60f);
-            bodyRect.offsetMax = new Vector2(-20f, -48f);
+            bodyRect.offsetMin = new Vector2(28f, 88f);
+            bodyRect.offsetMax = new Vector2(-28f, -68f);
 
             VerticalLayoutGroup bodyVlg = bodyGO.GetComponent<VerticalLayoutGroup>();
-            bodyVlg.spacing = 6f;
+            bodyVlg.spacing = 10f;
             bodyVlg.childControlWidth = true;
             bodyVlg.childControlHeight = true;
             bodyVlg.childForceExpandWidth = true;
@@ -642,8 +642,8 @@ namespace LeSoCo.UI
             GameObject summaryGO = new GameObject("Format_Summary_Card", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement));
             summaryGO.transform.SetParent(bodyGO.transform, false);
             LayoutElement sumLE = summaryGO.GetComponent<LayoutElement>();
-            sumLE.minHeight = 52f;
-            sumLE.preferredHeight = 52f;
+            sumLE.minHeight = 76f;
+            sumLE.preferredHeight = 76f;
             summaryGO.GetComponent<Image>().color = ModernUITheme.InputBg;
             ModernUITheme.ApplyCardOutline(summaryGO, ModernUITheme.BtnSlateBorder);
 
@@ -653,7 +653,7 @@ namespace LeSoCo.UI
                 "<color=#94A3B8>Example:</color>  <color=#E2E8F0><b>PK_EXP01_S01_NAT_R_UR_T03_v1.0</b></color>  <color=#94A3B8>(spaces become _)</color>",
                 summaryGO.transform,
                 font,
-                11.5f,
+                16.5f,
                 FontStyles.Normal,
                 ModernUITheme.TextPrimary,
                 TextAlignmentOptions.MidlineLeft);
@@ -661,8 +661,8 @@ namespace LeSoCo.UI
             RectTransform sumTextRect = sumTmp.GetComponent<RectTransform>();
             sumTextRect.anchorMin = Vector2.zero;
             sumTextRect.anchorMax = Vector2.one;
-            sumTextRect.offsetMin = new Vector2(10f, 4f);
-            sumTextRect.offsetMax = new Vector2(-10f, -4f);
+            sumTextRect.offsetMin = new Vector2(14f, 6f);
+            sumTextRect.offsetMax = new Vector2(-14f, -6f);
 
             // 7 Field Explanations
             CreateTutorialRow(bodyGO.transform, font, "Participant", "EXP01", "Athlete or participant pseudonym / ID (e.g. EXP01, P02).");
@@ -677,14 +677,14 @@ namespace LeSoCo.UI
             GameObject tipGO = new GameObject("Tip_Row", typeof(RectTransform), typeof(LayoutElement));
             tipGO.transform.SetParent(bodyGO.transform, false);
             LayoutElement tipLE = tipGO.GetComponent<LayoutElement>();
-            tipLE.minHeight = 28f;
-            tipLE.preferredHeight = 28f;
+            tipLE.minHeight = 44f;
+            tipLE.preferredHeight = 44f;
             var tipTmp = CreateTMP(
                 "Tip_Text",
                 "<color=#94A3B8><i>Tip: Blank fields use their default values. The blue Trial Name preview updates live as you type.</i></color>",
                 tipGO.transform,
                 font,
-                11f,
+                15.5f,
                 FontStyles.Normal,
                 ModernUITheme.TextSecondary,
                 TextAlignmentOptions.MidlineLeft);
@@ -698,8 +698,8 @@ namespace LeSoCo.UI
             footerRect.anchorMin = new Vector2(0.5f, 0f);
             footerRect.anchorMax = new Vector2(0.5f, 0f);
             footerRect.pivot = new Vector2(0.5f, 0f);
-            footerRect.anchoredPosition = new Vector2(0f, 16f);
-            footerRect.sizeDelta = new Vector2(160f, 32f);
+            footerRect.anchoredPosition = new Vector2(0f, 24f);
+            footerRect.sizeDelta = new Vector2(220f, 46f);
 
             Button gotItBtn = CreateDialogButton(
                 "GotIt_Button",
@@ -724,15 +724,15 @@ namespace LeSoCo.UI
             GameObject rowGO = new GameObject($"TutRow_{fieldName}", typeof(RectTransform), typeof(LayoutElement));
             rowGO.transform.SetParent(parent, false);
             LayoutElement rowLE = rowGO.GetComponent<LayoutElement>();
-            rowLE.minHeight = 32f;
-            rowLE.preferredHeight = 32f;
+            rowLE.minHeight = 46f;
+            rowLE.preferredHeight = 46f;
 
             var labelTmp = CreateTMP(
                 "Label",
                 $"<b>{fieldName}</b> <color=#38BDF8>({exampleCode})</color>",
                 rowGO.transform,
                 font,
-                12f,
+                17f,
                 FontStyles.Normal,
                 ModernUITheme.TextPrimary,
                 TextAlignmentOptions.MidlineLeft);
@@ -741,14 +741,14 @@ namespace LeSoCo.UI
             labelRect.anchorMax = new Vector2(0f, 1f);
             labelRect.pivot = new Vector2(0f, 0.5f);
             labelRect.offsetMin = Vector2.zero;
-            labelRect.offsetMax = new Vector2(148f, 0f);
+            labelRect.offsetMax = new Vector2(225f, 0f);
 
             var descTmp = CreateTMP(
                 "Description",
                 description,
                 rowGO.transform,
                 font,
-                11.8f,
+                16.5f,
                 FontStyles.Normal,
                 ModernUITheme.TextSecondary,
                 TextAlignmentOptions.MidlineLeft);
@@ -756,7 +756,7 @@ namespace LeSoCo.UI
             RectTransform descRect = descTmp.GetComponent<RectTransform>();
             descRect.anchorMin = new Vector2(0f, 0f);
             descRect.anchorMax = new Vector2(1f, 1f);
-            descRect.offsetMin = new Vector2(154f, 0f);
+            descRect.offsetMin = new Vector2(234f, 0f);
             descRect.offsetMax = Vector2.zero;
         }
 
@@ -774,8 +774,8 @@ namespace LeSoCo.UI
             rowGO.transform.SetParent(parent, false);
 
             LayoutElement rowLE = rowGO.GetComponent<LayoutElement>();
-            rowLE.minHeight = 28f;
-            rowLE.preferredHeight = 28f;
+            rowLE.minHeight = 44f;
+            rowLE.preferredHeight = 44f;
 
             // Left Label
             var labelTmp = CreateTMP(
@@ -783,7 +783,7 @@ namespace LeSoCo.UI
                 labelText,
                 rowGO.transform,
                 font,
-                13f,
+                18.5f,
                 FontStyles.Normal,
                 ModernUITheme.TextPrimary,
                 TextAlignmentOptions.Left);
@@ -792,7 +792,7 @@ namespace LeSoCo.UI
             labelRect.anchorMax = new Vector2(0f, 1f);
             labelRect.pivot = new Vector2(0f, 0.5f);
             labelRect.offsetMin = new Vector2(0f, 0f);
-            labelRect.offsetMax = new Vector2(145f, 0f);
+            labelRect.offsetMax = new Vector2(205f, 0f);
 
             // Right Input Box
             TMP_InputField input = CreateAnchoredInputField(
@@ -800,7 +800,7 @@ namespace LeSoCo.UI
                 placeholderText,
                 rowGO.transform,
                 font,
-                leftOffset: 150f,
+                leftOffset: 212f,
                 rightOffset: 0f);
 
             if (onValueChanged != null)
@@ -824,28 +824,28 @@ namespace LeSoCo.UI
             RectTransform inputRect = inputGO.GetComponent<RectTransform>();
             inputRect.anchorMin = new Vector2(0f, 0f);
             inputRect.anchorMax = new Vector2(1f, 1f);
-            inputRect.offsetMin = new Vector2(leftOffset, 1f);
-            inputRect.offsetMax = new Vector2(rightOffset, -1f);
+            inputRect.offsetMin = new Vector2(leftOffset, 2f);
+            inputRect.offsetMax = new Vector2(rightOffset, -2f);
 
             inputGO.GetComponent<Image>().color = ModernUITheme.InputBg;
             ModernUITheme.ApplyCardOutline(inputGO, ModernUITheme.InputBorder);
 
-            var textTmp = CreateTMP("Text", "", inputGO.transform, font, 13f, FontStyles.Normal, ModernUITheme.TextPrimary, TextAlignmentOptions.Left);
+            var textTmp = CreateTMP("Text", "", inputGO.transform, font, 18.5f, FontStyles.Normal, ModernUITheme.TextPrimary, TextAlignmentOptions.Left);
             textTmp.enableWordWrapping = false;
             textTmp.overflowMode = TextOverflowModes.Overflow;
             RectTransform textRect = textTmp.GetComponent<RectTransform>();
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = new Vector2(8f, 1f);
-            textRect.offsetMax = new Vector2(-8f, -1f);
+            textRect.offsetMin = new Vector2(12f, 2f);
+            textRect.offsetMax = new Vector2(-12f, -2f);
 
-            var placeholderTmp = CreateTMP("Placeholder", placeholder, inputGO.transform, font, 12.5f, FontStyles.Italic, ModernUITheme.TextMuted, TextAlignmentOptions.Left);
+            var placeholderTmp = CreateTMP("Placeholder", placeholder, inputGO.transform, font, 17.5f, FontStyles.Italic, ModernUITheme.TextMuted, TextAlignmentOptions.Left);
             placeholderTmp.enableWordWrapping = false;
             RectTransform phRect = placeholderTmp.GetComponent<RectTransform>();
             phRect.anchorMin = Vector2.zero;
             phRect.anchorMax = Vector2.one;
-            phRect.offsetMin = new Vector2(8f, 1f);
-            phRect.offsetMax = new Vector2(-8f, -1f);
+            phRect.offsetMin = new Vector2(12f, 2f);
+            phRect.offsetMax = new Vector2(-12f, -2f);
 
             TMP_InputField inputField = inputGO.AddComponent<TMP_InputField>();
             inputField.textViewport = inputRect;
@@ -872,7 +872,7 @@ namespace LeSoCo.UI
             btnGO.GetComponent<Image>().color = bgColor;
             ModernUITheme.ApplyButtonOutline(btnGO, borderColor);
 
-            var tmp = CreateTMP("Text", label, btnGO.transform, font, 13.5f, FontStyles.Bold, ModernUITheme.TextPrimary, TextAlignmentOptions.Center);
+            var tmp = CreateTMP("Text", label, btnGO.transform, font, 19f, FontStyles.Bold, ModernUITheme.TextPrimary, TextAlignmentOptions.Center);
             StretchFull(tmp.GetComponent<RectTransform>());
 
             Button btn = btnGO.GetComponent<Button>();

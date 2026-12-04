@@ -1840,6 +1840,12 @@ namespace LeSoCo.EditorScripts
                 Assert(!MotionSaveInfoDialog.Instance.IsTutorialOpen,
                     "Tutorial overlay should start closed when MotionSaveInfoDialog opens.");
 
+                Transform dialogT = MotionSaveInfoDialog.Instance.transform.Find("MotionSaveInfo_Overlay/Dialog_Window");
+                Assert(dialogT != null, "Expected Dialog_Window inside MotionSaveInfo_Overlay.");
+                var dialogRect = dialogT.GetComponent<RectTransform>();
+                Assert(dialogRect.sizeDelta.x >= 650f && dialogRect.sizeDelta.y >= 600f,
+                    $"Expected enlarged MotionSaveInfoDialog window (>=650x600), got {dialogRect.sizeDelta}");
+
                 Transform closeT = MotionSaveInfoDialog.Instance.transform.Find("MotionSaveInfo_Overlay/Dialog_Window/Title_Bar/Close_Btn");
                 Transform tutBtnT = MotionSaveInfoDialog.Instance.transform.Find("MotionSaveInfo_Overlay/Dialog_Window/Title_Bar/Tutorial_Btn");
                 Transform titleT = MotionSaveInfoDialog.Instance.transform.Find("MotionSaveInfo_Overlay/Dialog_Window/Title_Bar/Header_Title");
