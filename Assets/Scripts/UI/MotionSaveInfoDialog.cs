@@ -36,6 +36,10 @@ namespace LeSoCo.UI
         private Button okButton;
         private Button cancelButton;
         private Button closeButton;
+        private Button tutorialButton;
+        private GameObject tutorialOverlay;
+
+        public bool IsTutorialOpen => tutorialOverlay != null && tutorialOverlay.activeSelf;
 
         private Action<TrialSaveMetadata> onConfirmCallback;
         private Action onCancelCallback;
@@ -143,11 +147,22 @@ namespace LeSoCo.UI
 
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                OnCancelClicked();
+                if (IsTutorialOpen)
+                {
+                    SetTutorialVisible(false);
+                }
+                else
+                {
+                    OnCancelClicked();
+                }
             }
             else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
             {
-                if (!ModernUITheme.IsAnyInputFieldFocused())
+                if (IsTutorialOpen)
+                {
+                    SetTutorialVisible(false);
+                }
+                else if (!ModernUITheme.IsAnyInputFieldFocused())
                 {
                     OnOkClicked();
                 }
@@ -173,6 +188,7 @@ namespace LeSoCo.UI
 
             TrialSaveMetadata defaults = BuildDefaultMetadata(activeClip, isCoach, initialTitle, initialAthlete);
             PopulateInputsFromMetadata(defaults);
+            SetTutorialVisible(false);
 
             transform.SetAsLastSibling();
             overlayRoot.SetActive(true);
@@ -307,6 +323,22 @@ namespace LeSoCo.UI
             {
                 overlayRoot.SetActive(false);
             }
+            SetTutorialVisible(false);
+        }
+
+        private void OnTutorialClicked()
+        {
+            SetTutorialVisible(!IsTutorialOpen);
+        }
+
+        public void SetTutorialVisible(bool visible)
+        {
+            if (tutorialOverlay == null) return;
+            tutorialOverlay.SetActive(visible);
+            if (visible)
+            {
+                tutorialOverlay.transform.SetAsLastSibling();
+            }
         }
 
         private void OnOkClicked()
@@ -383,7 +415,25 @@ namespace LeSoCo.UI
             hTitleRect.anchorMin = new Vector2(0f, 0f);
             hTitleRect.anchorMax = new Vector2(1f, 1f);
             hTitleRect.offsetMin = new Vector2(16f, 0f);
-            hTitleRect.offsetMax = new Vector2(-48f, 0f);
+            hTitleRect.offsetMax = new Vector2(-78f, 0f);
+
+            // Tutorial ('?') Button next to the Close button in Title Bar
+            GameObject tutorialGO = new GameObject("Tutorial_Btn", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            tutorialGO.transform.SetParent(headerGO.transform, false);
+            RectTransform tutorialRect = tutorialGO.GetComponent<RectTransform>();
+            tutorialRect.anchorMin = new Vector2(1f, 0.5f);
+            tutorialRect.anchorMax = new Vector2(1f, 0.5f);
+            tutorialRect.pivot = new Vector2(1f, 0.5f);
+            tutorialRect.anchoredPosition = new Vector2(-42f, 0f);
+            tutorialRect.sizeDelta = new Vector2(28f, 26f);
+            tutorialGO.GetComponent<Image>().color = ModernUITheme.BtnSlateDark;
+            ModernUITheme.ApplyButtonOutline(tutorialGO, ModernUITheme.BtnSlateBorder);
+            tutorialButton = tutorialGO.GetComponent<Button>();
+            tutorialButton.onClick.AddListener(OnTutorialClicked);
+            TooltipTrigger.SetTooltip(tutorialButton, "<b>Trial Naming Tutorial</b>\nView what each trial field means and how the file name is formatted.");
+
+            var tutorialTmp = CreateTMP("Text", "?", tutorialGO.transform, font, 15f, FontStyles.Bold, ModernUITheme.TextAccentCyan, TextAlignmentOptions.Center);
+            StretchFull(tutorialTmp.GetComponent<RectTransform>());
 
             // Close ('×') Button in Title Bar
             GameObject closeGO = new GameObject("Close_Btn", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
@@ -497,7 +547,217 @@ namespace LeSoCo.UI
                 ModernUITheme.BtnSlateBorder,
                 OnCancelClicked);
 
+            BuildTutorialOverlay(font);
+
             overlayRoot.SetActive(false);
+        }
+
+        private void BuildTutorialOverlay(TMP_FontAsset font)
+        {
+            if (overlayRoot == null || tutorialOverlay != null) return;
+
+            tutorialOverlay = new GameObject("TrialName_Tutorial_Overlay", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            tutorialOverlay.transform.SetParent(overlayRoot.transform, false);
+            StretchFull(tutorialOverlay.GetComponent<RectTransform>());
+
+            Image backdropImg = tutorialOverlay.GetComponent<Image>();
+            backdropImg.color = new Color(0.02f, 0.04f, 0.08f, 0.65f);
+            backdropImg.raycastTarget = true;
+
+            Button backdropBtn = tutorialOverlay.GetComponent<Button>();
+            backdropBtn.transition = Selectable.Transition.None;
+            backdropBtn.onClick.AddListener(() => SetTutorialVisible(false));
+
+            // Centered Tutorial Card
+            GameObject cardGO = new GameObject("Tutorial_Window", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            cardGO.transform.SetParent(tutorialOverlay.transform, false);
+            RectTransform cardRect = cardGO.GetComponent<RectTransform>();
+            cardRect.anchorMin = new Vector2(0.5f, 0.5f);
+            cardRect.anchorMax = new Vector2(0.5f, 0.5f);
+            cardRect.pivot = new Vector2(0.5f, 0.5f);
+            cardRect.anchoredPosition = Vector2.zero;
+            cardRect.sizeDelta = new Vector2(510f, 470f);
+            Image cardImg = cardGO.GetComponent<Image>();
+            cardImg.raycastTarget = true;
+
+            // Title Bar
+            GameObject headerGO = new GameObject("Title_Bar", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            headerGO.transform.SetParent(cardGO.transform, false);
+            RectTransform headerRect = headerGO.GetComponent<RectTransform>();
+            headerRect.anchorMin = new Vector2(0f, 1f);
+            headerRect.anchorMax = new Vector2(1f, 1f);
+            headerRect.pivot = new Vector2(0.5f, 1f);
+            headerRect.anchoredPosition = Vector2.zero;
+            headerRect.sizeDelta = new Vector2(0f, 38f);
+
+            ModernUITheme.ApplyPanelStyling(cardGO, cardImg, headerGO);
+
+            var titleTmp = CreateTMP(
+                "Header_Title",
+                "Trial Name Format Guide",
+                headerGO.transform,
+                font,
+                14f,
+                FontStyles.Bold,
+                ModernUITheme.TextPrimary,
+                TextAlignmentOptions.Left);
+            RectTransform titleRect = titleTmp.GetComponent<RectTransform>();
+            titleRect.anchorMin = Vector2.zero;
+            titleRect.anchorMax = Vector2.one;
+            titleRect.offsetMin = new Vector2(16f, 0f);
+            titleRect.offsetMax = new Vector2(-46f, 0f);
+
+            GameObject tutCloseGO = new GameObject("Tutorial_Close_Btn", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            tutCloseGO.transform.SetParent(headerGO.transform, false);
+            RectTransform tutCloseRect = tutCloseGO.GetComponent<RectTransform>();
+            tutCloseRect.anchorMin = new Vector2(1f, 0.5f);
+            tutCloseRect.anchorMax = new Vector2(1f, 0.5f);
+            tutCloseRect.pivot = new Vector2(1f, 0.5f);
+            tutCloseRect.anchoredPosition = new Vector2(-8f, 0f);
+            tutCloseRect.sizeDelta = new Vector2(28f, 26f);
+            tutCloseGO.GetComponent<Image>().color = ModernUITheme.BtnSlateDark;
+            ModernUITheme.ApplyButtonOutline(tutCloseGO, ModernUITheme.BtnSlateBorder);
+            tutCloseGO.GetComponent<Button>().onClick.AddListener(() => SetTutorialVisible(false));
+
+            var tutCloseTmp = CreateTMP("Text", "\u00D7", tutCloseGO.transform, font, 18f, FontStyles.Bold, ModernUITheme.TextSecondary, TextAlignmentOptions.Center);
+            StretchFull(tutCloseTmp.GetComponent<RectTransform>());
+
+            // Content Body
+            GameObject bodyGO = new GameObject("Tutorial_Body", typeof(RectTransform), typeof(VerticalLayoutGroup));
+            bodyGO.transform.SetParent(cardGO.transform, false);
+            RectTransform bodyRect = bodyGO.GetComponent<RectTransform>();
+            bodyRect.anchorMin = Vector2.zero;
+            bodyRect.anchorMax = Vector2.one;
+            bodyRect.offsetMin = new Vector2(20f, 60f);
+            bodyRect.offsetMax = new Vector2(-20f, -48f);
+
+            VerticalLayoutGroup bodyVlg = bodyGO.GetComponent<VerticalLayoutGroup>();
+            bodyVlg.spacing = 6f;
+            bodyVlg.childControlWidth = true;
+            bodyVlg.childControlHeight = true;
+            bodyVlg.childForceExpandWidth = true;
+            bodyVlg.childForceExpandHeight = false;
+
+            // Format Summary Box
+            GameObject summaryGO = new GameObject("Format_Summary_Card", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement));
+            summaryGO.transform.SetParent(bodyGO.transform, false);
+            LayoutElement sumLE = summaryGO.GetComponent<LayoutElement>();
+            sumLE.minHeight = 52f;
+            sumLE.preferredHeight = 52f;
+            summaryGO.GetComponent<Image>().color = ModernUITheme.InputBg;
+            ModernUITheme.ApplyCardOutline(summaryGO, ModernUITheme.BtnSlateBorder);
+
+            var sumTmp = CreateTMP(
+                "Summary_Text",
+                "<color=#94A3B8>Pattern:</color>  <color=#38BDF8><b>PK_{Participant}_{Session}_{Block}_{Foot}_{Target}_{Trial}_v{Schema}</b></color>\n" +
+                "<color=#94A3B8>Example:</color>  <color=#E2E8F0><b>PK_EXP01_S01_NAT_R_UR_T03_v1.0</b></color>  <color=#94A3B8>(spaces become _)</color>",
+                summaryGO.transform,
+                font,
+                11.5f,
+                FontStyles.Normal,
+                ModernUITheme.TextPrimary,
+                TextAlignmentOptions.MidlineLeft);
+            sumTmp.enableWordWrapping = true;
+            RectTransform sumTextRect = sumTmp.GetComponent<RectTransform>();
+            sumTextRect.anchorMin = Vector2.zero;
+            sumTextRect.anchorMax = Vector2.one;
+            sumTextRect.offsetMin = new Vector2(10f, 4f);
+            sumTextRect.offsetMax = new Vector2(-10f, -4f);
+
+            // 7 Field Explanations
+            CreateTutorialRow(bodyGO.transform, font, "Participant", "EXP01", "Athlete or participant pseudonym / ID (e.g. EXP01, P02).");
+            CreateTutorialRow(bodyGO.transform, font, "Session", "S01", "Recording session identifier (e.g. S01, S02).");
+            CreateTutorialRow(bodyGO.transform, font, "Block", "NAT", "Trial block or condition (e.g. NAT = Natural, VAR = Varied).");
+            CreateTutorialRow(bodyGO.transform, font, "Foot", "R", "Kicking foot used for the attempt (R = Right, L = Left).");
+            CreateTutorialRow(bodyGO.transform, font, "Target", "UR", "Intended goal target zone (e.g. UR, UL, LR, LL).");
+            CreateTutorialRow(bodyGO.transform, font, "Trial", "T03", "Trial or attempt number within the block (e.g. T01, T03).");
+            CreateTutorialRow(bodyGO.transform, font, "Schema", "1.0", "Metadata schema version; prefixed automatically as _v1.0.");
+
+            // Helpful tip line
+            GameObject tipGO = new GameObject("Tip_Row", typeof(RectTransform), typeof(LayoutElement));
+            tipGO.transform.SetParent(bodyGO.transform, false);
+            LayoutElement tipLE = tipGO.GetComponent<LayoutElement>();
+            tipLE.minHeight = 28f;
+            tipLE.preferredHeight = 28f;
+            var tipTmp = CreateTMP(
+                "Tip_Text",
+                "<color=#94A3B8><i>Tip: Blank fields use their default values. The blue Trial Name preview updates live as you type.</i></color>",
+                tipGO.transform,
+                font,
+                11f,
+                FontStyles.Normal,
+                ModernUITheme.TextSecondary,
+                TextAlignmentOptions.MidlineLeft);
+            tipTmp.enableWordWrapping = true;
+            StretchFull(tipTmp.GetComponent<RectTransform>());
+
+            // Bottom Got It button
+            GameObject footerGO = new GameObject("Tutorial_Footer", typeof(RectTransform));
+            footerGO.transform.SetParent(cardGO.transform, false);
+            RectTransform footerRect = footerGO.GetComponent<RectTransform>();
+            footerRect.anchorMin = new Vector2(0.5f, 0f);
+            footerRect.anchorMax = new Vector2(0.5f, 0f);
+            footerRect.pivot = new Vector2(0.5f, 0f);
+            footerRect.anchoredPosition = new Vector2(0f, 16f);
+            footerRect.sizeDelta = new Vector2(160f, 32f);
+
+            Button gotItBtn = CreateDialogButton(
+                "GotIt_Button",
+                "Got It",
+                footerGO.transform,
+                font,
+                ModernUITheme.BtnSave,
+                new Color(0.25f, 0.55f, 0.98f, 0.85f),
+                () => SetTutorialVisible(false));
+            StretchFull(gotItBtn.GetComponent<RectTransform>());
+
+            tutorialOverlay.SetActive(false);
+        }
+
+        private static void CreateTutorialRow(
+            Transform parent,
+            TMP_FontAsset font,
+            string fieldName,
+            string exampleCode,
+            string description)
+        {
+            GameObject rowGO = new GameObject($"TutRow_{fieldName}", typeof(RectTransform), typeof(LayoutElement));
+            rowGO.transform.SetParent(parent, false);
+            LayoutElement rowLE = rowGO.GetComponent<LayoutElement>();
+            rowLE.minHeight = 32f;
+            rowLE.preferredHeight = 32f;
+
+            var labelTmp = CreateTMP(
+                "Label",
+                $"<b>{fieldName}</b> <color=#38BDF8>({exampleCode})</color>",
+                rowGO.transform,
+                font,
+                12f,
+                FontStyles.Normal,
+                ModernUITheme.TextPrimary,
+                TextAlignmentOptions.MidlineLeft);
+            RectTransform labelRect = labelTmp.GetComponent<RectTransform>();
+            labelRect.anchorMin = new Vector2(0f, 0f);
+            labelRect.anchorMax = new Vector2(0f, 1f);
+            labelRect.pivot = new Vector2(0f, 0.5f);
+            labelRect.offsetMin = Vector2.zero;
+            labelRect.offsetMax = new Vector2(148f, 0f);
+
+            var descTmp = CreateTMP(
+                "Description",
+                description,
+                rowGO.transform,
+                font,
+                11.8f,
+                FontStyles.Normal,
+                ModernUITheme.TextSecondary,
+                TextAlignmentOptions.MidlineLeft);
+            descTmp.enableWordWrapping = true;
+            RectTransform descRect = descTmp.GetComponent<RectTransform>();
+            descRect.anchorMin = new Vector2(0f, 0f);
+            descRect.anchorMax = new Vector2(1f, 1f);
+            descRect.offsetMin = new Vector2(154f, 0f);
+            descRect.offsetMax = Vector2.zero;
         }
 
         /// <summary>
