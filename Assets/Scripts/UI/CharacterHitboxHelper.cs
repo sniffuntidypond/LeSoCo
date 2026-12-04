@@ -320,7 +320,7 @@ namespace LeSoCo.UI
             return bestChild ?? toeT;
         }
 
-        private static bool IsAnimatorRendered(Animator anim)
+        public static bool IsAnimatorRendered(Animator anim)
         {
             if (anim == null || !anim.gameObject.activeInHierarchy) return false;
             var renderers = anim.GetComponentsInChildren<Renderer>(false);
