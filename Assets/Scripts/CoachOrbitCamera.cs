@@ -337,11 +337,11 @@ public class CoachOrbitCamera : MonoBehaviour
         }
         else if (Input.GetMouseButtonDown(0))
         {
-            if (!isPointerOverUI && !isDrawingActive && !isPlacingNote)
+            if (!isPointerOverUI && !isDrawingActive)
             {
                 activeDragMode = DragMode.LeftOrbit;
                 lastMouseScreenPos = currentMousePos;
-                leftPressStartedClean = !IsPointerOver3DMarkerPin();
+                leftPressStartedClean = !isPlacingNote && !IsPointerOver3DMarkerPin();
                 leftDownScreenPos = currentMousePos;
             }
             else
@@ -369,7 +369,7 @@ public class CoachOrbitCamera : MonoBehaviour
         }
         else if (activeDragMode == DragMode.LeftOrbit)
         {
-            if (!Input.GetMouseButton(0) || isDrawingActive || isPlacingNote)
+            if (!Input.GetMouseButton(0) || isDrawingActive)
             {
                 activeDragMode = DragMode.None;
             }
@@ -402,7 +402,10 @@ public class CoachOrbitCamera : MonoBehaviour
         }
         else if (activeDragMode == DragMode.RightOrbit || activeDragMode == DragMode.LeftOrbit)
         {
-            if (pixelDelta.sqrMagnitude > 0.0001f)
+            bool allowOrbitDelta = activeDragMode == DragMode.RightOrbit ||
+                !isPlacingNote ||
+                Vector2.Distance(currentMousePos, leftDownScreenPos) > CleanClickMaxDragPx;
+            if (allowOrbitDelta && pixelDelta.sqrMagnitude > 0.0001f)
             {
                 CancelFlightAtCurrentPose();
 

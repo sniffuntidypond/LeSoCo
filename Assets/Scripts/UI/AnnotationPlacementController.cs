@@ -33,8 +33,12 @@ namespace LeSoCo.UI
         private Renderer previewPinRenderer;
 
         private float warningTimer = 0f;
-        private string defaultSubtext = "Move cursor over the character model • Press Esc to cancel";
+        private string defaultSubtext = "Move cursor over character • Drag to orbit • Click to place • Esc to cancel";
         private Coroutine warningBannerCoroutine;
+        private bool pendingPlaceClick = false;
+        private bool isDraggingCamera = false;
+        private Vector2 placeDownScreenPos;
+        private const float MaxPlaceDragThresholdPx = 6f;
 
         private void Awake()
         {
@@ -64,6 +68,8 @@ namespace LeSoCo.UI
             onPlacedCallback = onPlaced;
             onCancelledCallback = onCancelled;
             isRelocatingExisting = relocatingExisting;
+            pendingPlaceClick = false;
+            isDraggingCamera = false;
             activeBannerTitle = !string.IsNullOrEmpty(customBannerTitle)
                 ? customBannerTitle
                 : $"Click on the character model to place Note #{tagID}";
@@ -95,6 +101,8 @@ namespace LeSoCo.UI
 
             isPlacing = false;
             isRelocatingExisting = false;
+            pendingPlaceClick = false;
+            isDraggingCamera = false;
             if (bannerGO != null) bannerGO.SetActive(false);
             if (previewPinGO != null) previewPinGO.SetActive(false);
 
@@ -136,7 +144,24 @@ namespace LeSoCo.UI
             bool isOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
             bool hitCharacter = !isOverUI && CharacterHitboxHelper.RaycastCharacter(ray, out hit);
 
-            if (hitCharacter)
+            // Latch left-click vs camera-orbit drag so turning the camera never accidentally drops or cancels placement
+            if (Input.GetMouseButtonDown(0) && !isOverUI)
+            {
+                pendingPlaceClick = true;
+                isDraggingCamera = false;
+                placeDownScreenPos = Input.mousePosition;
+            }
+            else if (pendingPlaceClick && Input.GetMouseButton(0))
+            {
+                if (Vector2.Distance((Vector2)Input.mousePosition, placeDownScreenPos) > MaxPlaceDragThresholdPx)
+                {
+                    isDraggingCamera = true;
+                }
+            }
+
+            bool isOrbitingCamera = isDraggingCamera || Input.GetMouseButton(1) || Input.GetMouseButton(2);
+
+            if (hitCharacter && !isOrbitingCamera)
             {
                 // Surface hit on character model: update 3D preview pin directly on body surface
                 if (previewPinGO != null)
@@ -152,12 +177,12 @@ namespace LeSoCo.UI
                     var cms = hit.collider.GetComponentInParent<CharacterModelSurface>();
                     if (cms != null && !string.IsNullOrEmpty(cms.bodyPartName)) partName = cms.bodyPartName;
                     string actionVerb = isRelocatingExisting ? "move" : "place";
-                    bannerSubText.text = $"<color=#00E5FF>Target: {partName}</color> — Left-click to {actionVerb} Note #{placingTagID}";
+                    bannerSubText.text = $"<color=#00E5FF>Target: {partName}</color> — Click to {actionVerb} Note #{placingTagID}";
                 }
             }
             else
             {
-                // Off character model (empty space / ground)
+                // Off character model (empty space / ground) or actively orbiting camera
                 if (previewPinGO != null)
                 {
                     previewPinGO.SetActive(false);
@@ -169,9 +194,19 @@ namespace LeSoCo.UI
                 }
             }
 
-            // Handle Left Mouse Click
-            if (Input.GetMouseButtonDown(0) && !isOverUI)
+            // Commit placement only on a clean stationary Left Mouse Button release (not an orbit drag)
+            if (Input.GetMouseButtonUp(0) && pendingPlaceClick)
             {
+                bool wasCameraDrag = isDraggingCamera ||
+                    Vector2.Distance((Vector2)Input.mousePosition, placeDownScreenPos) > MaxPlaceDragThresholdPx;
+                pendingPlaceClick = false;
+                isDraggingCamera = false;
+
+                if (wasCameraDrag || isOverUI)
+                {
+                    return;
+                }
+
                 if (hitCharacter)
                 {
                     // Strictly verify comment/description is present before placing a brand-new note!
@@ -428,7 +463,7 @@ namespace LeSoCo.UI
             {
                 rimRend.material = new Material(unlitOverlayShader);
                 rimRend.material.color = new Color(0.2f, 0.8f, 1f, 0.7f); // Glowing cyan rim preview
-                rimRend.material.renderQueue = 4000;
+                rimRend.material.renderQueue = 4010;
                 rimRend.sortingOrder = 0;
             }
 
@@ -444,7 +479,7 @@ namespace LeSoCo.UI
             {
                 previewPinRenderer.material = new Material(unlitOverlayShader);
                 previewPinRenderer.material.color = new Color(0.18f, 0.18f, 0.20f, 0.95f);
-                previewPinRenderer.material.renderQueue = 4001;
+                previewPinRenderer.material.renderQueue = 4011;
                 previewPinRenderer.sortingOrder = 1;
             }
 
@@ -472,13 +507,13 @@ namespace LeSoCo.UI
                 {
                     Material m = new Material(baseMat);
                     m.shader = tmpOverlay;
-                    m.renderQueue = 4005;
+                    m.renderQueue = 4015;
                     previewPinTMP.fontSharedMaterial = m;
                 }
             }
             if (previewPinTMP.fontSharedMaterial != null)
             {
-                previewPinTMP.fontSharedMaterial.renderQueue = 4005;
+                previewPinTMP.fontSharedMaterial.renderQueue = 4015;
             }
 
             previewPinGO.SetActive(false);

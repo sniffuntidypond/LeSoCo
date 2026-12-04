@@ -1759,6 +1759,12 @@ public class AnnotationManager : MonoBehaviour
             return;
         }
 
+        // Close any open 3D note card so it doesn't obstruct camera turning or placement
+        if (LeSoCo.UI.Annotation3DMarker.ActiveMarker != null)
+        {
+            LeSoCo.UI.Annotation3DMarker.ActiveMarker.CloseNote();
+        }
+
         // Deactivate all drawing tools so clicks aren't captured by stroke drawing
         SetPenActive(false);
         SetEraserActive(false);
