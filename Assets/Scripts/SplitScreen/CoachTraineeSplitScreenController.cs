@@ -60,6 +60,9 @@ namespace LeSoCo.SplitScreen
         public GameObject coachPrompt;
 
         [Header("Playback & Scrubbing Deck")]
+        public const float BottomTimelineDeckHeight = 136f;
+        public SplitScreenTimelineBar traineeTimelineBar;
+        public SplitScreenTimelineBar coachTimelineBar;
         public Slider timelineSlider;
         public Button playPauseButton;
         public TextMeshProUGUI playPauseButtonText;
@@ -472,6 +475,8 @@ namespace LeSoCo.SplitScreen
         private float lastTogglePlayTime = -1f;
 
         private Coroutine statusBannerRoutine;
+        private Coroutine traineeThumbCoroutine;
+        private Coroutine coachThumbCoroutine;
 
         private void Awake()
         {
@@ -496,6 +501,7 @@ namespace LeSoCo.SplitScreen
             EnsureAvatarColliders();
             CleanupAvatarSelectionHighlights();
             EnsureSelectionHighlightUI();
+            EnsureDualTimelineBars();
             EnsurePlayheadStyling();
             EnsureCameraViewControls();
             InitAthleteHeights();
@@ -525,6 +531,7 @@ namespace LeSoCo.SplitScreen
             EnsureAvatarColliders();
             CleanupAvatarSelectionHighlights();
             EnsureSelectionHighlightUI();
+            EnsureDualTimelineBars();
             EnsurePlayheadStyling();
             EnsureCameraViewControls();
             InitAthleteHeights();
@@ -721,7 +728,16 @@ namespace LeSoCo.SplitScreen
                 autoDetectStagesButton.onClick.AddListener(AutoDetectFourStages);
             }
 
-            if (timelineSlider != null)
+            if (traineeTimelineBar != null)
+            {
+                traineeTimelineBar.BindScrubCallback(OnTraineeTimelineScrubbed);
+            }
+            if (coachTimelineBar != null)
+            {
+                coachTimelineBar.BindScrubCallback(OnCoachTimelineScrubbed);
+            }
+
+            if (timelineSlider != null && (traineeTimelineBar == null || timelineSlider != traineeTimelineBar.SliderComponent))
             {
                 timelineSlider.onValueChanged.RemoveAllListeners();
                 timelineSlider.onValueChanged.AddListener(OnSliderScrubbed);
@@ -825,6 +841,11 @@ namespace LeSoCo.SplitScreen
 
         private void Update()
         {
+            if (isUserScrubbing && !Input.GetMouseButton(0))
+            {
+                isUserScrubbing = false;
+            }
+
             HandleKeyboardShortcuts();
             DetectScreenClicks();
 
@@ -1119,6 +1140,7 @@ namespace LeSoCo.SplitScreen
             ScrubToFrame(currentFrame);
             if (coachOrbitCam != null) coachOrbitCam.FrameCharacter(false);
             UpdateAllUI();
+            StartSideThumbnailGeneration(isCoach: true);
             return true;
         }
 
@@ -1157,6 +1179,7 @@ namespace LeSoCo.SplitScreen
             ScrubToFrame(currentFrame);
             if (traineeOrbitCam != null) traineeOrbitCam.FrameCharacter(false);
             UpdateAllUI();
+            StartSideThumbnailGeneration(isCoach: false);
             return true;
         }
 
@@ -1216,6 +1239,8 @@ namespace LeSoCo.SplitScreen
             UpdatePromptVisibility();
             RefreshTimelineMaxRange();
             ScrubToFrame(0);
+            if (coachFrames != null && coachFrames.Count > 0) StartSideThumbnailGeneration(isCoach: true);
+            if (traineeFrames != null && traineeFrames.Count > 0) StartSideThumbnailGeneration(isCoach: false);
         }
 
         /// <summary>
@@ -2516,7 +2541,14 @@ namespace LeSoCo.SplitScreen
                     if (cg != null) { cg.alpha = visible ? 1f : 0f; cg.blocksRaycasts = visible; }
                 }
 
-                // Timeline Scrubber bar: always active
+                // Dual timeline bars & scrubber: always active
+                Transform dualTimelineRow = bottomTimelineDeck.transform.Find("Dual_TimelineRow");
+                if (dualTimelineRow != null)
+                {
+                    dualTimelineRow.gameObject.SetActive(true);
+                }
+                if (traineeTimelineBar != null) traineeTimelineBar.gameObject.SetActive(true);
+                if (coachTimelineBar != null) coachTimelineBar.gameObject.SetActive(true);
                 if (timelineSlider != null)
                 {
                     timelineSlider.gameObject.SetActive(true);
@@ -2770,7 +2802,7 @@ namespace LeSoCo.SplitScreen
                     bannerGO.transform.SetParent(canvas.transform, false);
                     RectTransform rt = bannerGO.GetComponent<RectTransform>();
                     rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0f);
-                    rt.anchoredPosition = new Vector2(0f, 85f);
+                    rt.anchoredPosition = new Vector2(0f, 146f);
                     rt.sizeDelta = new Vector2(580f, 38f);
 
                     Image img = bannerGO.GetComponent<Image>();
@@ -2825,7 +2857,7 @@ namespace LeSoCo.SplitScreen
         public void ScrubToFrame(int frame)
         {
             int maxFrames = GetMaxFrames();
-            currentFrame = Mathf.Clamp(frame, 0, maxFrames - 1);
+            currentFrame = Mathf.Clamp(frame, 0, Mathf.Max(0, maxFrames - 1));
             floatFrameIndex = currentFrame;
 
             ApplyCurrentPoses();
@@ -2839,6 +2871,25 @@ namespace LeSoCo.SplitScreen
             if (targetF != currentFrame)
             {
                 ScrubToFrame(targetF);
+            }
+        }
+
+        private void OnTraineeTimelineScrubbed(int traineeFrame)
+        {
+            isUserScrubbing = true;
+            if (traineeFrame != currentFrame)
+            {
+                ScrubToFrame(traineeFrame);
+            }
+        }
+
+        private void OnCoachTimelineScrubbed(int coachFrame)
+        {
+            isUserScrubbing = true;
+            int targetBaseFrame = coachFrame - coachFrameOffset;
+            if (targetBaseFrame != currentFrame)
+            {
+                ScrubToFrame(targetBaseFrame);
             }
         }
 
@@ -3306,6 +3357,9 @@ namespace LeSoCo.SplitScreen
         /// </summary>
         public void ClearTimelineStageHighlights()
         {
+            if (traineeTimelineBar != null) traineeTimelineBar.ClearStageHighlights();
+            if (coachTimelineBar != null) coachTimelineBar.ClearStageHighlights();
+
             if (timelineSlider == null) return;
             Transform bg = timelineSlider.transform.Find("Background");
             if (bg == null) return;
@@ -3325,11 +3379,22 @@ namespace LeSoCo.SplitScreen
 
         public void UpdateTimelineStageHighlights()
         {
+            ClearTimelineStageHighlights();
+
+            if (traineeTimelineBar != null)
+            {
+                int tCount = traineeFrames != null ? traineeFrames.Count : 0;
+                traineeTimelineBar.SetStageHighlights(traineeDetectionResult, tCount);
+            }
+            if (coachTimelineBar != null)
+            {
+                int cCount = coachFrames != null ? coachFrames.Count : 0;
+                coachTimelineBar.SetStageHighlights(coachDetectionResult, cCount);
+            }
+
             if (timelineSlider == null) return;
             Transform bg = timelineSlider.transform.Find("Background");
             if (bg == null) return;
-
-            ClearTimelineStageHighlights();
 
             int totalF = GetMaxFrames();
             if (totalF <= 1) return;
@@ -3669,6 +3734,7 @@ namespace LeSoCo.SplitScreen
                 offsetText.text = $"SYNC OFFSET: {(coachFrameOffset >= 0 ? "+" : "")}{coachFrameOffset}f";
             }
             ApplyCurrentPoses();
+            UpdateTimelineUI();
         }
 
         private void ApplyCurrentPoses()
@@ -3811,8 +3877,17 @@ namespace LeSoCo.SplitScreen
 
         private void RefreshTimelineMaxRange()
         {
+            if (traineeTimelineBar != null)
+            {
+                traineeTimelineBar.SetClipInfo(currentTraineeClip, traineeFrames);
+            }
+            if (coachTimelineBar != null)
+            {
+                coachTimelineBar.SetClipInfo(currentCoachClip, coachFrames);
+            }
+
             int maxFrames = GetMaxFrames();
-            if (timelineSlider != null)
+            if (timelineSlider != null && (traineeTimelineBar == null || timelineSlider != traineeTimelineBar.SliderComponent))
             {
                 timelineSlider.minValue = 0;
                 timelineSlider.maxValue = Mathf.Max(0, maxFrames - 1);
@@ -3823,9 +3898,25 @@ namespace LeSoCo.SplitScreen
         private void UpdateTimelineUI()
         {
             int maxFrames = GetMaxFrames();
-            if (timelineSlider != null && !Mathf.Approximately(timelineSlider.value, currentFrame))
+            if (timelineSlider != null &&
+                (traineeTimelineBar == null || timelineSlider != traineeTimelineBar.SliderComponent) &&
+                !Mathf.Approximately(timelineSlider.value, currentFrame))
             {
                 timelineSlider.SetValueWithoutNotify(currentFrame);
+            }
+
+            int tCount = traineeFrames != null ? traineeFrames.Count : 0;
+            int tPlayhead = tCount > 0 ? Mathf.Clamp(currentFrame, 0, tCount - 1) : 0;
+            if (traineeTimelineBar != null)
+            {
+                traineeTimelineBar.SetPlayheadFrame(tPlayhead);
+            }
+
+            int cCount = coachFrames != null ? coachFrames.Count : 0;
+            int cPlayhead = cCount > 0 ? Mathf.Clamp(currentFrame + coachFrameOffset, 0, cCount - 1) : 0;
+            if (coachTimelineBar != null)
+            {
+                coachTimelineBar.SetPlayheadFrame(cPlayhead);
             }
 
             float fps = (currentCoachClip?.metadata?.fps > 0) ? currentCoachClip.metadata.fps : ((currentTraineeClip?.metadata?.fps > 0) ? currentTraineeClip.metadata.fps : 60f);
@@ -3847,15 +3938,13 @@ namespace LeSoCo.SplitScreen
 
             if (coachFramesText != null)
             {
-                int cCount = coachFrames != null ? coachFrames.Count : 0;
-                int cActive = cCount > 0 ? Mathf.Clamp(currentFrame + coachFrameOffset, 0, cCount - 1) + 1 : 0;
+                int cActive = cCount > 0 ? cPlayhead + 1 : 0;
                 coachFramesText.text = $"Frame {cActive}/{cCount}";
             }
 
             if (traineeFramesText != null)
             {
-                int tCount = traineeFrames != null ? traineeFrames.Count : 0;
-                int tActive = tCount > 0 ? Mathf.Clamp(currentFrame, 0, tCount - 1) + 1 : 0;
+                int tActive = tCount > 0 ? tPlayhead + 1 : 0;
                 traineeFramesText.text = $"Frame {tActive}/{tCount}";
             }
         }
@@ -4088,9 +4177,9 @@ namespace LeSoCo.SplitScreen
             float normX = mousePos.x / screenW;
             float normY = mousePos.y / screenH;
 
-            // Ignore clicks strictly inside top navbar (top 44px) or bottom timeline deck (bottom 95px)
+            // Ignore clicks strictly inside top navbar (top 44px) or bottom timeline deck
             float topNorm = 44f / screenH;
-            float bottomNorm = 95f / screenH;
+            float bottomNorm = BottomTimelineDeckHeight / screenH;
             if (normY < bottomNorm || normY > (1f - topNorm))
             {
                 return;
@@ -4198,7 +4287,7 @@ namespace LeSoCo.SplitScreen
                         canvas.transform,
                         new Vector2(0f, 0f),
                         new Vector2(0.5f, 1f),
-                        new Vector2(4f, 96f),
+                        new Vector2(4f, BottomTimelineDeckHeight + 1f),
                         new Vector2(-2f, isUIHidden ? 0f : -44f),
                         ModernUITheme.TextAccentCyan
                     );
@@ -4233,7 +4322,7 @@ namespace LeSoCo.SplitScreen
                         canvas.transform,
                         new Vector2(0.5f, 0f),
                         new Vector2(1f, 1f),
-                        new Vector2(2f, 96f),
+                        new Vector2(2f, BottomTimelineDeckHeight + 1f),
                         new Vector2(-4f, isUIHidden ? 0f : -44f),
                         ModernUITheme.TextAccentGold
                     );
@@ -4577,7 +4666,12 @@ namespace LeSoCo.SplitScreen
                 }
                 ResetBothCameras();
 
-                // 7. Reset timeline scrubber, timecode, and counters
+                // 7. Reset timeline scrubbers, thumbnails, timecode, and counters
+                if (traineeThumbCoroutine != null) { StopCoroutine(traineeThumbCoroutine); traineeThumbCoroutine = null; }
+                if (coachThumbCoroutine != null) { StopCoroutine(coachThumbCoroutine); coachThumbCoroutine = null; }
+                if (traineeTimelineBar != null) traineeTimelineBar.ResetToEmpty();
+                if (coachTimelineBar != null) coachTimelineBar.ResetToEmpty();
+
                 if (timelineSlider != null)
                 {
                     timelineSlider.minValue = 0;
@@ -5216,10 +5310,27 @@ namespace LeSoCo.SplitScreen
             }
 
             // Timeline & Transport
+            if (traineeTimelineBar == null)
+            {
+                var tBarGO = GameObject.Find("Trainee_TimelineBar");
+                if (tBarGO != null) traineeTimelineBar = tBarGO.GetComponent<SplitScreenTimelineBar>();
+            }
+            if (coachTimelineBar == null)
+            {
+                var cBarGO = GameObject.Find("Coach_TimelineBar");
+                if (cBarGO != null) coachTimelineBar = cBarGO.GetComponent<SplitScreenTimelineBar>();
+            }
             if (timelineSlider == null)
             {
-                var sld = GameObject.Find("Timeline_Scrubber");
-                if (sld != null) timelineSlider = sld.GetComponent<Slider>();
+                if (traineeTimelineBar != null && traineeTimelineBar.SliderComponent != null)
+                {
+                    timelineSlider = traineeTimelineBar.SliderComponent;
+                }
+                else
+                {
+                    var sld = GameObject.Find("Timeline_Scrubber");
+                    if (sld != null) timelineSlider = sld.GetComponent<Slider>();
+                }
             }
             if (playPauseButton == null)
             {
@@ -5524,9 +5635,250 @@ namespace LeSoCo.SplitScreen
                 }
             }
 
+            EnsureDualTimelineBars();
             EnsureStageControls();
             EnsurePlayheadStyling();
             DisableKeyboardNavigationOnUI();
+        }
+
+        /// <summary>
+        /// Ensures both Trainee (left) and Coach (right) have dedicated DaVinci-style timeline bars
+        /// inside Bottom_TimelineDeck (upgrading any legacy single-slider baked scene at runtime).
+        /// </summary>
+        public void EnsureDualTimelineBars()
+        {
+            if (bottomTimelineDeck == null)
+            {
+                var deckGO = GameObject.Find("Bottom_TimelineDeck");
+                if (deckGO != null) bottomTimelineDeck = deckGO;
+            }
+            if (bottomTimelineDeck == null) return;
+
+            RectTransform deckRect = bottomTimelineDeck.GetComponent<RectTransform>();
+            if (deckRect != null && deckRect.sizeDelta.y < BottomTimelineDeckHeight)
+            {
+                deckRect.sizeDelta = new Vector2(deckRect.sizeDelta.x, BottomTimelineDeckHeight);
+            }
+
+            Transform statusT = bottomTimelineDeck.transform.Find("Text_StatusBanner");
+            if (statusT is RectTransform statusRect)
+            {
+                statusRect.anchoredPosition = new Vector2(0f, -6f);
+                statusRect.sizeDelta = new Vector2(statusRect.sizeDelta.x, 16f);
+            }
+
+            // Hide/remove legacy single Timeline_Scrubber if migrating from an older baked scene
+            Transform legacyScrubber = bottomTimelineDeck.transform.Find("Timeline_Scrubber");
+            if (legacyScrubber != null)
+            {
+                if (timelineSlider != null && timelineSlider.transform == legacyScrubber)
+                {
+                    timelineSlider = null;
+                }
+                legacyScrubber.gameObject.SetActive(false);
+                if (Application.isPlaying) Destroy(legacyScrubber.gameObject);
+                else DestroyImmediate(legacyScrubber.gameObject);
+            }
+
+            Transform dualRowT = bottomTimelineDeck.transform.Find("Dual_TimelineRow");
+            if (dualRowT == null)
+            {
+                GameObject dualRowGO = new GameObject("Dual_TimelineRow", typeof(RectTransform));
+                dualRowGO.transform.SetParent(bottomTimelineDeck.transform, false);
+                RectTransform dualRect = dualRowGO.GetComponent<RectTransform>();
+                dualRect.anchorMin = new Vector2(0f, 1f);
+                dualRect.anchorMax = new Vector2(1f, 1f);
+                dualRect.pivot = new Vector2(0.5f, 1f);
+                dualRect.anchoredPosition = new Vector2(0f, -24f);
+                dualRect.sizeDelta = new Vector2(0f, 62f);
+                dualRowT = dualRowGO.transform;
+
+                Transform transportT = bottomTimelineDeck.transform.Find("Transport_Row");
+                if (transportT != null)
+                {
+                    dualRowT.SetSiblingIndex(transportT.GetSiblingIndex());
+                }
+            }
+
+            if (traineeTimelineBar == null)
+            {
+                Transform existingTrainee = dualRowT.Find("Trainee_TimelineSlot/Trainee_TimelineBar");
+                if (existingTrainee != null)
+                {
+                    traineeTimelineBar = existingTrainee.GetComponent<SplitScreenTimelineBar>();
+                }
+                else
+                {
+                    GameObject traineeSlotGO = new GameObject("Trainee_TimelineSlot", typeof(RectTransform));
+                    traineeSlotGO.transform.SetParent(dualRowT, false);
+                    RectTransform tsRect = traineeSlotGO.GetComponent<RectTransform>();
+                    tsRect.anchorMin = new Vector2(0f, 0f);
+                    tsRect.anchorMax = new Vector2(0.5f, 1f);
+                    tsRect.offsetMin = new Vector2(16f, 0f);
+                    tsRect.offsetMax = new Vector2(-6f, 0f);
+
+                    traineeTimelineBar = SplitScreenTimelineBar.Create("Trainee_TimelineBar", traineeSlotGO.transform, isCoachSide: false, OnTraineeTimelineScrubbed);
+                }
+            }
+
+            if (coachTimelineBar == null)
+            {
+                Transform existingCoach = dualRowT.Find("Coach_TimelineSlot/Coach_TimelineBar");
+                if (existingCoach != null)
+                {
+                    coachTimelineBar = existingCoach.GetComponent<SplitScreenTimelineBar>();
+                }
+                else
+                {
+                    GameObject coachSlotGO = new GameObject("Coach_TimelineSlot", typeof(RectTransform));
+                    coachSlotGO.transform.SetParent(dualRowT, false);
+                    RectTransform csRect = coachSlotGO.GetComponent<RectTransform>();
+                    csRect.anchorMin = new Vector2(0.5f, 0f);
+                    csRect.anchorMax = new Vector2(1f, 1f);
+                    csRect.offsetMin = new Vector2(6f, 0f);
+                    csRect.offsetMax = new Vector2(-16f, 0f);
+
+                    coachTimelineBar = SplitScreenTimelineBar.Create("Coach_TimelineBar", coachSlotGO.transform, isCoachSide: true, OnCoachTimelineScrubbed);
+                }
+            }
+
+            if (traineeTimelineBar != null)
+            {
+                traineeTimelineBar.BindScrubCallback(OnTraineeTimelineScrubbed);
+                if (timelineSlider == null) timelineSlider = traineeTimelineBar.SliderComponent;
+            }
+            if (coachTimelineBar != null)
+            {
+                coachTimelineBar.BindScrubCallback(OnCoachTimelineScrubbed);
+            }
+
+            RepositionBottomOverlaysAboveDeck();
+        }
+
+        private void RepositionBottomOverlaysAboveDeck()
+        {
+            float toolbarY = BottomTimelineDeckHeight + 10f;
+            float hintY = BottomTimelineDeckHeight + 45f;
+            float frameMinY = BottomTimelineDeckHeight + 1f;
+
+            if (traineeSelectionFrame != null)
+            {
+                var rt = traineeSelectionFrame.GetComponent<RectTransform>();
+                if (rt != null && rt.offsetMin.y < frameMinY) rt.offsetMin = new Vector2(rt.offsetMin.x, frameMinY);
+            }
+            if (coachSelectionFrame != null)
+            {
+                var rt = coachSelectionFrame.GetComponent<RectTransform>();
+                if (rt != null && rt.offsetMin.y < frameMinY) rt.offsetMin = new Vector2(rt.offsetMin.x, frameMinY);
+            }
+            if (floatingErrorBanner != null && floatingErrorBanner.anchoredPosition.y < toolbarY)
+            {
+                floatingErrorBanner.anchoredPosition = new Vector2(floatingErrorBanner.anchoredPosition.x, toolbarY);
+            }
+
+            RepositionOverlayPair(traineeHUD, "Trainee_Camera_Bar", "Text_TraineeCamHint", toolbarY, hintY);
+            RepositionOverlayPair(coachHUD, "Coach_Camera_Bar", "Text_CoachCamHint", toolbarY, hintY);
+        }
+
+        private static void RepositionOverlayPair(GameObject hudGO, string barName, string hintName, float toolbarY, float hintY)
+        {
+            if (hudGO == null) return;
+            Transform barT = hudGO.transform.Find(barName);
+            if (barT is RectTransform barRT && barRT.anchoredPosition.y < toolbarY)
+            {
+                barRT.anchoredPosition = new Vector2(barRT.anchoredPosition.x, toolbarY);
+            }
+            Transform hintT = hudGO.transform.Find(hintName);
+            if (hintT is RectTransform hintRT && hintRT.anchoredPosition.y < hintY)
+            {
+                hintRT.anchoredPosition = new Vector2(hintRT.anchoredPosition.x, hintY);
+            }
+        }
+
+        private void StartSideThumbnailGeneration(bool isCoach)
+        {
+            if (!Application.isPlaying || !gameObject.activeInHierarchy) return;
+
+            if (isCoach)
+            {
+                if (coachThumbCoroutine != null) StopCoroutine(coachThumbCoroutine);
+                if (coachTimelineBar != null) coachTimelineBar.ClearThumbnails();
+                if (coachFrames != null && coachFrames.Count > 0)
+                {
+                    coachThumbCoroutine = StartCoroutine(GenerateSideThumbnailsRoutine(isCoach: true));
+                }
+            }
+            else
+            {
+                if (traineeThumbCoroutine != null) StopCoroutine(traineeThumbCoroutine);
+                if (traineeTimelineBar != null) traineeTimelineBar.ClearThumbnails();
+                if (traineeFrames != null && traineeFrames.Count > 0)
+                {
+                    traineeThumbCoroutine = StartCoroutine(GenerateSideThumbnailsRoutine(isCoach: false));
+                }
+            }
+        }
+
+        private IEnumerator GenerateSideThumbnailsRoutine(bool isCoach)
+        {
+            SplitScreenTimelineBar bar = isCoach ? coachTimelineBar : traineeTimelineBar;
+            List<KinematicRingBuffer.FrameData> frames = isCoach ? coachFrames : traineeFrames;
+            Animator anim = isCoach ? coachAnimator : traineeAnimator;
+            Camera cam = isCoach ? coachCamera : traineeCamera;
+
+            if (bar == null || frames == null || frames.Count == 0 || anim == null || cam == null)
+            {
+                yield break;
+            }
+
+            int slotCount = bar.FilmstripSlots.Count;
+            if (slotCount <= 0) yield break;
+
+            const int thumbW = 192;
+            const int thumbH = 108;
+            RenderTexture thumbRT = RenderTexture.GetTemporary(thumbW, thumbH, 16, RenderTextureFormat.ARGB32);
+
+            for (int i = 0; i < slotCount; i++)
+            {
+                frames = isCoach ? coachFrames : traineeFrames;
+                if (frames == null || frames.Count == 0) break;
+
+                while (isPlaying || isUserScrubbing)
+                {
+                    yield return null;
+                }
+
+                float t = slotCount > 1 ? (float)i / (slotCount - 1) : 0f;
+                int sampleFrame = Mathf.Clamp(Mathf.RoundToInt(t * (frames.Count - 1)), 0, frames.Count - 1);
+
+                SetAvatarVisibility(isCoach, true);
+                ApplyFrameToAvatar(frames[sampleFrame], anim);
+
+                RenderTexture prevTarget = cam.targetTexture;
+                Rect prevRect = cam.rect;
+                cam.rect = new Rect(0f, 0f, 1f, 1f);
+                cam.targetTexture = thumbRT;
+                cam.Render();
+                cam.targetTexture = prevTarget;
+                cam.rect = prevRect;
+
+                RenderTexture prevActive = RenderTexture.active;
+                RenderTexture.active = thumbRT;
+                Texture2D tex = new Texture2D(thumbW, thumbH, TextureFormat.RGB24, false);
+                tex.name = isCoach ? $"Coach_Thumb_{i}" : $"Trainee_Thumb_{i}";
+                tex.ReadPixels(new Rect(0, 0, thumbW, thumbH), 0, 0);
+                tex.Apply();
+                RenderTexture.active = prevActive;
+
+                bar.RegisterOwnedThumbnail(i, tex);
+                yield return null;
+            }
+
+            RenderTexture.ReleaseTemporary(thumbRT);
+            ApplyCurrentPoses();
+
+            if (isCoach) coachThumbCoroutine = null;
+            else traineeThumbCoroutine = null;
         }
 
         /// <summary>
@@ -5542,6 +5894,11 @@ namespace LeSoCo.SplitScreen
             }
 
             if (timelineSlider == null) return;
+            if ((traineeTimelineBar != null && timelineSlider == traineeTimelineBar.SliderComponent) ||
+                (coachTimelineBar != null && timelineSlider == coachTimelineBar.SliderComponent))
+            {
+                return;
+            }
 
             // Handle Slide Area adjustment
             Transform handleArea = timelineSlider.transform.Find("Handle Slide Area");
@@ -6055,14 +6412,14 @@ namespace LeSoCo.SplitScreen
                 rt.anchorMin = new Vector2(0f, 0f);
                 rt.anchorMax = new Vector2(0f, 0f);
                 rt.pivot = new Vector2(0f, 0f);
-                rt.anchoredPosition = new Vector2(16f, 105f);
+                rt.anchoredPosition = new Vector2(16f, BottomTimelineDeckHeight + 10f);
             }
             else
             {
                 rt.anchorMin = new Vector2(1f, 0f);
                 rt.anchorMax = new Vector2(1f, 0f);
                 rt.pivot = new Vector2(1f, 0f);
-                rt.anchoredPosition = new Vector2(-16f, 105f);
+                rt.anchoredPosition = new Vector2(-16f, BottomTimelineDeckHeight + 10f);
             }
             rt.sizeDelta = new Vector2(505f, 30f);
 
@@ -6153,7 +6510,7 @@ namespace LeSoCo.SplitScreen
                 RectTransform hrt = hintT.GetComponent<RectTransform>();
                 if (hrt != null)
                 {
-                    hrt.anchoredPosition = new Vector2(isLeft ? 16f : -16f, 140f);
+                    hrt.anchoredPosition = new Vector2(isLeft ? 16f : -16f, BottomTimelineDeckHeight + 45f);
                 }
                 var tmp = hintT.GetComponent<TextMeshProUGUI>();
                 if (tmp != null)
