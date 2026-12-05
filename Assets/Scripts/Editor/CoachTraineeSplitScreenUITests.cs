@@ -49,6 +49,7 @@ namespace LeSoCo.EditorScripts
             Test("Split Screen Dual Viewports Are Layer-Isolated While Retaining Full Orbit Rotation", TestSplitScreenDualViewportIsolationAndOrbitRotation, ref passed, ref failed);
             Test("Camera Zooms Into Feet At Viewport Bottom And Frames User Height", TestCameraZoomsToFeetAtBottomAndFramesUserHeight, ref passed, ref failed);
             Test("Camera Cannot Turn, Pan, Or Zoom When No Motion Is Imported In Split Screen", TestCameraLockedWhenNoMotionImported, ref passed, ref failed);
+            Test("Dedicated Coach And Trainee Timeline Bars Without Trimming Controlled By Shared Play Bar", TestDedicatedDualTimelineBarsWithoutTrimAndSharedPlayControl, ref passed, ref failed);
 
             Debug.Log("=========================================================");
             Debug.Log($"[TEST SUMMARY] Total: {passed + failed} | Passed: {passed} | Failed: {failed}");
@@ -1336,6 +1337,88 @@ namespace LeSoCo.EditorScripts
                 coachOrbit.OrbitCamera(45f, 10f);
                 Assert(Mathf.Approximately(coachOrbit.targetYaw, startCoachYaw + 45f),
                     "Coach camera must turn normally once Coach motion is imported");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void TestDedicatedDualTimelineBarsWithoutTrimAndSharedPlayControl()
+        {
+            var (root, controller) = CreateTestHarness();
+            try
+            {
+                controller.EnsureDualTimelineBars();
+
+                Assert(controller.traineeTimelineBar != null && controller.coachTimelineBar != null,
+                    "Both Trainee and Coach must have dedicated SplitScreenTimelineBar instances.");
+                Assert(!controller.traineeTimelineBar.IsCoach && controller.coachTimelineBar.IsCoach,
+                    "Trainee timeline bar IsCoach must be false and Coach timeline bar IsCoach must be true.");
+                Assert(controller.traineeTimelineBar.FilmstripSlots.Count == SplitScreenTimelineBar.ThumbnailCount &&
+                       controller.coachTimelineBar.FilmstripSlots.Count == SplitScreenTimelineBar.ThumbnailCount,
+                    "Both timeline bars must contain filmstrip thumbnail slots.");
+
+                // Verify NO trimming controls exist on either dedicated bar
+                Assert(controller.traineeTimelineBar.transform.Find("Marker_In") == null &&
+                       controller.traineeTimelineBar.transform.Find("Marker_Out") == null &&
+                       controller.coachTimelineBar.transform.Find("Marker_In") == null &&
+                       controller.coachTimelineBar.transform.Find("Marker_Out") == null,
+                    "Split Screen timeline bars must NOT expose trim markers.");
+
+                // Populate separate Trainee (60f @ 60fps = 1.0s) and Coach (120f @ 60fps = 2.0s) clips
+                var traineeClip = new LeSoCoClip();
+                traineeClip.metadata.title = "Trainee_Kick";
+                traineeClip.metadata.fps = 60f;
+                var coachClip = new LeSoCoClip();
+                coachClip.metadata.title = "Coach_Benchmark";
+                coachClip.metadata.fps = 60f;
+
+                var tFrames = new List<KinematicRingBuffer.FrameData>();
+                for (int i = 0; i < 61; i++) tFrames.Add(new KinematicRingBuffer.FrameData());
+                var cFrames = new List<KinematicRingBuffer.FrameData>();
+                for (int i = 0; i < 121; i++) cFrames.Add(new KinematicRingBuffer.FrameData());
+
+                controller.currentTraineeClip = traineeClip;
+                controller.traineeFrames = tFrames;
+                controller.currentCoachClip = coachClip;
+                controller.coachFrames = cFrames;
+
+                controller.UpdateAllUI();
+
+                var tEndTick = controller.traineeTimelineBar.transform.Find("Timeline_Ruler/Tick_4")?.GetComponent<TextMeshProUGUI>();
+                var cEndTick = controller.coachTimelineBar.transform.Find("Timeline_Ruler/Tick_4")?.GetComponent<TextMeshProUGUI>();
+                Assert(tEndTick != null && tEndTick.text == "1.0s",
+                    $"Trainee ruler end tick should show 1.0s, got '{tEndTick?.text}'.");
+                Assert(cEndTick != null && cEndTick.text == "2.0s",
+                    $"Coach ruler end tick should show 2.0s, got '{cEndTick?.text}'.");
+
+                // Shared play control drives both playheads (with Sync Offset applied to Coach)
+                controller.ScrubToFrame(30);
+                Assert(Mathf.Approximately(controller.traineeTimelineBar.SliderComponent.value, 30f),
+                    $"Trainee timeline playhead should be at frame 30, got {controller.traineeTimelineBar.SliderComponent.value}.");
+                Assert(Mathf.Approximately(controller.coachTimelineBar.SliderComponent.value, 30f),
+                    $"Coach timeline playhead should be at frame 30, got {controller.coachTimelineBar.SliderComponent.value}.");
+
+                controller.SetCoachOffset(15);
+                Assert(Mathf.Approximately(controller.traineeTimelineBar.SliderComponent.value, 30f),
+                    "Trainee timeline playhead must remain at frame 30 after SetCoachOffset(15).");
+                Assert(Mathf.Approximately(controller.coachTimelineBar.SliderComponent.value, 45f),
+                    $"Coach timeline playhead must reflect +15f offset (frame 45), got {controller.coachTimelineBar.SliderComponent.value}.");
+
+                // Scrubbing Coach timeline directly moves Coach to frame 60 and Trainee in sync (60 - 15 = 45)
+                controller.coachTimelineBar.SliderComponent.value = 60f;
+                Assert(controller.currentFrame == 45,
+                    $"Scrubbing Coach bar to 60 with +15 offset must move shared currentFrame to 45, got {controller.currentFrame}.");
+                Assert(Mathf.Approximately(controller.traineeTimelineBar.SliderComponent.value, 45f),
+                    $"Trainee bar must move to 45 when Coach bar is scrubbed to 60, got {controller.traineeTimelineBar.SliderComponent.value}.");
+
+                // Both dedicated timeline bars remain active in hidden UI mode alongside Play button
+                controller.ApplyUIVisibilityImmediate(false);
+                Assert(controller.traineeTimelineBar.gameObject.activeSelf && controller.coachTimelineBar.gameObject.activeSelf,
+                    "Both dedicated timeline bars must remain visible in hidden UI mode.");
+                Assert(controller.playPauseButton.gameObject.activeSelf,
+                    "Shared play control must remain visible in hidden UI mode.");
             }
             finally
             {
