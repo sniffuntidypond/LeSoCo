@@ -575,7 +575,7 @@ namespace LeSoCo.SplitScreen
             if (!isUiHidden)
             {
                 float topMarginNorm = 44f / screenH;
-                float bottomMarginNorm = 95f / screenH;
+                float bottomMarginNorm = CoachTraineeSplitScreenController.BottomTimelineDeckHeight / screenH;
                 if (normY < bottomMarginNorm || normY > (1f - topMarginNorm))
                 {
                     return false;
