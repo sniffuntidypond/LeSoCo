@@ -550,7 +550,7 @@ namespace LeSoCo.EditorScripts
             GameObject hintGO = CreateText("Text_TraineeCamHint", "Left/Right Drag: Orbit  •  Mid/Shift+Drag or WASD: Pan  •  Scroll: Zoom  •  [F] Frame  •  [1-5] Views", leftOverlay.transform, 10, ModernUITheme.TextMuted);
             RectTransform hRect = hintGO.GetComponent<RectTransform>();
             hRect.anchorMin = hRect.anchorMax = hRect.pivot = new Vector2(0f, 0f);
-            hRect.anchoredPosition = new Vector2(16f, 140f);
+            hRect.anchoredPosition = new Vector2(16f, 181f);
 
             // Empty State Warning Prompt (Trainee)
             GameObject traineePrompt = new GameObject("Placeholder_Prompt_Trainee", typeof(RectTransform));
@@ -660,7 +660,7 @@ namespace LeSoCo.EditorScripts
             GameObject hintGO = CreateText("Text_CoachCamHint", "Left/Right Drag: Orbit  •  Mid/Shift+Drag or WASD: Pan  •  Scroll: Zoom  •  [F] Frame  •  [1-5] Views", rightOverlay.transform, 10, ModernUITheme.TextMuted);
             RectTransform hRect = hintGO.GetComponent<RectTransform>();
             hRect.anchorMin = hRect.anchorMax = hRect.pivot = new Vector2(1f, 0f);
-            hRect.anchoredPosition = new Vector2(-16f, 140f);
+            hRect.anchoredPosition = new Vector2(-16f, 181f);
             hintGO.GetComponent<TextMeshProUGUI>().alignment = TextAlignmentOptions.Right;
 
             // Empty State Warning Prompt (Coach)
@@ -690,25 +690,51 @@ namespace LeSoCo.EditorScripts
             dRect.anchorMax = new Vector2(1f, 0f);
             dRect.pivot = new Vector2(0.5f, 0f);
             dRect.anchoredPosition = Vector2.zero;
-            dRect.sizeDelta = new Vector2(0f, 95f);
+            dRect.sizeDelta = new Vector2(0f, CoachTraineeSplitScreenController.BottomTimelineDeckHeight);
             deckGO.GetComponent<Image>().color = ModernUITheme.ResolvePanelBg;
             ModernUITheme.ApplyCardOutline(deckGO, ModernUITheme.ResolveBorder);
 
-            // Status Banner right above controls
+            // Status Banner right above dual timelines
             GameObject statusGO = CreateText("Text_StatusBanner", "Ready to review motion", deckGO.transform, 11, ModernUITheme.TextSecondary);
             RectTransform stRect = statusGO.GetComponent<RectTransform>();
             stRect.anchorMin = stRect.anchorMax = stRect.pivot = new Vector2(0.5f, 1f);
-            stRect.anchoredPosition = new Vector2(0f, -8f);
-            stRect.sizeDelta = new Vector2(1200, 18);
+            stRect.anchoredPosition = new Vector2(0f, -6f);
+            stRect.sizeDelta = new Vector2(1200, 16);
             statusGO.GetComponent<TextMeshProUGUI>().alignment = TextAlignmentOptions.Center;
             controller.statusBannerText = statusGO.GetComponent<TextMeshProUGUI>();
 
-            // Full-Width Scrubber Slider
-            GameObject sliderGO = CreateSlider("Timeline_Scrubber", deckGO.transform, new Vector2(1860f, 20f));
-            RectTransform sRect = sliderGO.GetComponent<RectTransform>();
-            sRect.anchorMin = sRect.anchorMax = sRect.pivot = new Vector2(0.5f, 1f);
-            sRect.anchoredPosition = new Vector2(0f, -30f);
-            controller.timelineSlider = sliderGO.GetComponent<Slider>();
+            // Dedicated Side-by-Side DaVinci-Style Timeline Bars (Trainee Left | Coach Right, read-only / no trimming)
+            GameObject dualRowGO = new GameObject("Dual_TimelineRow", typeof(RectTransform));
+            dualRowGO.transform.SetParent(deckGO.transform, false);
+            RectTransform dualRect = dualRowGO.GetComponent<RectTransform>();
+            dualRect.anchorMin = new Vector2(0f, 1f);
+            dualRect.anchorMax = new Vector2(1f, 1f);
+            dualRect.pivot = new Vector2(0.5f, 1f);
+            dualRect.anchoredPosition = new Vector2(0f, -24f);
+            dualRect.sizeDelta = new Vector2(0f, 62f);
+
+            GameObject traineeSlotGO = new GameObject("Trainee_TimelineSlot", typeof(RectTransform));
+            traineeSlotGO.transform.SetParent(dualRowGO.transform, false);
+            RectTransform tsRect = traineeSlotGO.GetComponent<RectTransform>();
+            tsRect.anchorMin = new Vector2(0f, 0f);
+            tsRect.anchorMax = new Vector2(0.5f, 1f);
+            tsRect.offsetMin = new Vector2(16f, 0f);
+            tsRect.offsetMax = new Vector2(-6f, 0f);
+
+            var traineeBar = SplitScreenTimelineBar.Create("Trainee_TimelineBar", traineeSlotGO.transform, isCoachSide: false, onScrubbed: null);
+            controller.traineeTimelineBar = traineeBar;
+            controller.timelineSlider = traineeBar.SliderComponent;
+
+            GameObject coachSlotGO = new GameObject("Coach_TimelineSlot", typeof(RectTransform));
+            coachSlotGO.transform.SetParent(dualRowGO.transform, false);
+            RectTransform csRect = coachSlotGO.GetComponent<RectTransform>();
+            csRect.anchorMin = new Vector2(0.5f, 0f);
+            csRect.anchorMax = new Vector2(1f, 1f);
+            csRect.offsetMin = new Vector2(6f, 0f);
+            csRect.offsetMax = new Vector2(-16f, 0f);
+
+            var coachBar = SplitScreenTimelineBar.Create("Coach_TimelineBar", coachSlotGO.transform, isCoachSide: true, onScrubbed: null);
+            controller.coachTimelineBar = coachBar;
 
             // Lower Transport Row
             GameObject transportGO = new GameObject("Transport_Row", typeof(RectTransform));
@@ -843,7 +869,7 @@ namespace LeSoCo.EditorScripts
             bannerGO.transform.SetParent(canvasT, false);
             RectTransform rt = bannerGO.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0f);
-            rt.anchoredPosition = new Vector2(0f, 85f);
+            rt.anchoredPosition = new Vector2(0f, 146f);
             rt.sizeDelta = new Vector2(580f, 38f);
 
             Image img = bannerGO.GetComponent<Image>();
