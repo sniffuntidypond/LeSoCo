@@ -61,6 +61,8 @@ namespace LeSoCo.SplitScreen
 
         [Header("Playback & Scrubbing Deck")]
         public const float BottomTimelineDeckHeight = 136f;
+        public const float TimelineOuterMargin = 20f;
+        public const float TimelineCenterHalfGap = 20f;
         public SplitScreenTimelineBar traineeTimelineBar;
         public SplitScreenTimelineBar coachTimelineBar;
         public Slider timelineSlider;
@@ -5700,45 +5702,47 @@ namespace LeSoCo.SplitScreen
                 }
             }
 
+            Transform traineeSlotT = dualRowT.Find("Trainee_TimelineSlot");
+            if (traineeSlotT == null)
+            {
+                GameObject traineeSlotGO = new GameObject("Trainee_TimelineSlot", typeof(RectTransform));
+                traineeSlotGO.transform.SetParent(dualRowT, false);
+                traineeSlotT = traineeSlotGO.transform;
+            }
+            ConfigureTimelineSlotRect(traineeSlotT.GetComponent<RectTransform>(), isCoachSide: false);
+
             if (traineeTimelineBar == null)
             {
-                Transform existingTrainee = dualRowT.Find("Trainee_TimelineSlot/Trainee_TimelineBar");
+                Transform existingTrainee = traineeSlotT.Find("Trainee_TimelineBar");
                 if (existingTrainee != null)
                 {
                     traineeTimelineBar = existingTrainee.GetComponent<SplitScreenTimelineBar>();
                 }
                 else
                 {
-                    GameObject traineeSlotGO = new GameObject("Trainee_TimelineSlot", typeof(RectTransform));
-                    traineeSlotGO.transform.SetParent(dualRowT, false);
-                    RectTransform tsRect = traineeSlotGO.GetComponent<RectTransform>();
-                    tsRect.anchorMin = new Vector2(0f, 0f);
-                    tsRect.anchorMax = new Vector2(0.5f, 1f);
-                    tsRect.offsetMin = new Vector2(16f, 0f);
-                    tsRect.offsetMax = new Vector2(-6f, 0f);
-
-                    traineeTimelineBar = SplitScreenTimelineBar.Create("Trainee_TimelineBar", traineeSlotGO.transform, isCoachSide: false, OnTraineeTimelineScrubbed);
+                    traineeTimelineBar = SplitScreenTimelineBar.Create("Trainee_TimelineBar", traineeSlotT, isCoachSide: false, OnTraineeTimelineScrubbed);
                 }
             }
 
+            Transform coachSlotT = dualRowT.Find("Coach_TimelineSlot");
+            if (coachSlotT == null)
+            {
+                GameObject coachSlotGO = new GameObject("Coach_TimelineSlot", typeof(RectTransform));
+                coachSlotGO.transform.SetParent(dualRowT, false);
+                coachSlotT = coachSlotGO.transform;
+            }
+            ConfigureTimelineSlotRect(coachSlotT.GetComponent<RectTransform>(), isCoachSide: true);
+
             if (coachTimelineBar == null)
             {
-                Transform existingCoach = dualRowT.Find("Coach_TimelineSlot/Coach_TimelineBar");
+                Transform existingCoach = coachSlotT.Find("Coach_TimelineBar");
                 if (existingCoach != null)
                 {
                     coachTimelineBar = existingCoach.GetComponent<SplitScreenTimelineBar>();
                 }
                 else
                 {
-                    GameObject coachSlotGO = new GameObject("Coach_TimelineSlot", typeof(RectTransform));
-                    coachSlotGO.transform.SetParent(dualRowT, false);
-                    RectTransform csRect = coachSlotGO.GetComponent<RectTransform>();
-                    csRect.anchorMin = new Vector2(0.5f, 0f);
-                    csRect.anchorMax = new Vector2(1f, 1f);
-                    csRect.offsetMin = new Vector2(6f, 0f);
-                    csRect.offsetMax = new Vector2(-16f, 0f);
-
-                    coachTimelineBar = SplitScreenTimelineBar.Create("Coach_TimelineBar", coachSlotGO.transform, isCoachSide: true, OnCoachTimelineScrubbed);
+                    coachTimelineBar = SplitScreenTimelineBar.Create("Coach_TimelineBar", coachSlotT, isCoachSide: true, OnCoachTimelineScrubbed);
                 }
             }
 
@@ -5753,6 +5757,18 @@ namespace LeSoCo.SplitScreen
             }
 
             RepositionBottomOverlaysAboveDeck();
+        }
+
+        /// <summary>
+        /// Positions a dedicated timeline slot inside Dual_TimelineRow with outer padding and a clear center gap.
+        /// </summary>
+        public static void ConfigureTimelineSlotRect(RectTransform slotRect, bool isCoachSide)
+        {
+            if (slotRect == null) return;
+            slotRect.anchorMin = new Vector2(isCoachSide ? 0.5f : 0f, 0f);
+            slotRect.anchorMax = new Vector2(isCoachSide ? 1f : 0.5f, 1f);
+            slotRect.offsetMin = new Vector2(isCoachSide ? TimelineCenterHalfGap : TimelineOuterMargin, 0f);
+            slotRect.offsetMax = new Vector2(isCoachSide ? -TimelineOuterMargin : -TimelineCenterHalfGap, 0f);
         }
 
         private void RepositionBottomOverlaysAboveDeck()
