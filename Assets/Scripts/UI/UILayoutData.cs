@@ -85,5 +85,10 @@ namespace LeSoCo.UI
         public float cameraPitch;
         public float cameraDistance;
         public Vector3 cameraFocusOffset;
+
+        public bool hasStudioNavState;
+        public int activeStudioTabIndex;
+        public bool isSideSheetOpen = true;
+        public bool isJogPopoverOpen;
     }
 }

@@ -117,7 +117,10 @@ namespace LeSoCo.UI
                                      CoachTraineeSplitScreenController.IsReturningFromSplitScreen ||
                                      PlayerPrefs.GetInt(CoachTraineeSplitScreenController.PREF_KEY_RETURNING_FROM_SPLITSCREEN, 0) == 1;
 
-            if (steps == null || steps.Count < 11 || !HasStep("HideAll") || !HasStep("ShowAll") || !HasStep("VideoEditor"))
+            bool isAppleStudio = StudioNavigationController.Instance != null ||
+                                 FindFirstObjectByType<StudioNavigationController>(FindObjectsInactive.Include) != null;
+
+            if (isAppleStudio || steps == null || steps.Count < 11 || !HasStep("HideAll") || !HasStep("ShowAll") || !HasStep("VideoEditor"))
             {
                 PopulateDefaultSteps();
             }
@@ -284,6 +287,114 @@ namespace LeSoCo.UI
         public void PopulateDefaultSteps()
         {
             steps.Clear();
+
+            bool isAppleStudio = StudioNavigationController.Instance != null ||
+                                 FindFirstObjectByType<StudioNavigationController>(FindObjectsInactive.Include) != null;
+
+            if (isAppleStudio)
+            {
+                steps.Add(new TutorialStep(
+                    "Welcome",
+                    "",
+                    "Welcome to LeSoCo Studio",
+                    "Your streamlined 3D motion coaching and biomechanical analysis workspace. Take a quick tour of the controls, or press Esc / Skip anytime to dive right in.",
+                    "Assets/UI Images/motion_analysis_icon.jpg",
+                    center: true
+                ));
+
+                steps.Add(new TutorialStep(
+                    "OrbitCamera",
+                    "",
+                    "Unobstructed 3D Athlete Stage",
+                    "Inspect posture and movement from any angle across the open 3D stage:\n• Left-Click Drag: 360° orbit around athlete\n• Right-Click Drag: Pan across the floor\n• Scroll Wheel: Smooth zoom\n• Double-Click: Focus on a specific joint",
+                    "Assets/UI Images/icon_playback_1785596784886.jpg",
+                    center: true
+                ));
+
+                steps.Add(new TutorialStep(
+                    "TopBar",
+                    "Top_Studio_Bar",
+                    "Top Studio Navigation Bar",
+                    "Monitor your active clip and Coach/Trainee status on the left, switch side-sheet tools in the center (Capture, Annotate, Metrics, More), and launch Split View, Motion Editor, or Focus Mode on the right.",
+                    "Assets/UI Images/icon_settings_1785596770795.jpg",
+                    center: false
+                ));
+
+                steps.Add(new TutorialStep(
+                    "Recording",
+                    "Side_Sheet",
+                    "Capture & Clips",
+                    "Switch between Trainee and Coach roles, record or play sessions, smooth IMU sensor noise, compare against a benchmark ghost, or save and load .lsc motion clips.",
+                    "Assets/UI Images/icon_recording_1785596757220.jpg",
+                    center: false
+                ));
+
+                steps.Add(new TutorialStep(
+                    "Timeline",
+                    "Bottom_Playback_Dock",
+                    "Unified Playback Dock & Jog Dial",
+                    "Scrub frames smoothly with the timeline bar, press Space to Play/Pause, step frame-by-frame (< 1f / 1f >), jump between 3D note pins, tag Key Poses, or tap 'Dial ▾' for the precision Jog-Shuttle wheel.",
+                    "Assets/UI Images/timeline_icon.jpg",
+                    center: false
+                ));
+
+                steps.Add(new TutorialStep(
+                    "Annotation",
+                    "Side_Sheet",
+                    "3D Spatial Annotations",
+                    "Click 'Capture 3D Pin (O)' to freeze a key pose, enter your coaching title and note, and click directly on the 3D athlete to attach an interactive viewpoint pin.",
+                    "Assets/UI Images/icon_annotation.jpg",
+                    center: false
+                ));
+
+                steps.Add(new TutorialStep(
+                    "Analytics",
+                    "Side_Sheet",
+                    "Live Motion Metrics",
+                    "Compare real-time Coach vs. Trainee shoulder and arm elevation angles with live delta badges and instant posture coaching feedback.",
+                    "Assets/UI Images/motion_analysis_icon.jpg",
+                    center: false
+                ));
+
+                steps.Add(new TutorialStep(
+                    "SplitScreen",
+                    "Btn_SplitView",
+                    "Coach & Trainee Split View",
+                    "Tap 'Split View' anytime to open a synchronized 50/50 side-by-side comparison of Coach and Trainee recordings with locked 3D cameras.",
+                    "Assets/UI Images/icon_playback_1785596784886.jpg",
+                    center: false
+                ));
+
+                steps.Add(new TutorialStep(
+                    "VideoEditor",
+                    "Btn_VideoEditor",
+                    "Motion Video Editor & Trimmer",
+                    "Tap 'Editor' in the top bar to open the studio trimmer where you can set In/Out bounds, scrub frame-accurately, and export trimmed .lsc clips.",
+                    "Assets/UI Images/timeline_icon.jpg",
+                    center: false,
+                    actionBtnText: "Open Motion Editor"
+                ));
+
+                steps.Add(new TutorialStep(
+                    "FocusMode",
+                    "Btn_ZenMode",
+                    "Declutter & Focus Mode",
+                    "Click the active tab again (or the ‹ button) to hide the side sheet while keeping playback visible—or tap 'Focus' in the top bar to hide all UI (press Esc to return).",
+                    "Assets/UI Images/icon_settings_1785596770795.jpg",
+                    center: false
+                ));
+
+                steps.Add(new TutorialStep(
+                    "Finish",
+                    "",
+                    "You're Ready to Coach!",
+                    "You now have everything you need to capture, review, and annotate athlete motion. Re-open this guide anytime by tapping '?' in the top bar or pressing F1.",
+                    "Assets/UI Images/motion_analysis_icon.jpg",
+                    center: true
+                ));
+
+                return;
+            }
 
             steps.Add(new TutorialStep(
                 "Welcome",
@@ -547,6 +658,16 @@ namespace LeSoCo.UI
 
             TutorialStep step = steps[index];
 
+            // Auto-switch the Apple Studio Side Sheet tab when spotlighting a tab-specific step
+            var studioNav = StudioNavigationController.Instance ?? FindFirstObjectByType<StudioNavigationController>(FindObjectsInactive.Include);
+            if (studioNav != null)
+            {
+                if (step.stepID == "Recording") studioNav.SelectTab(StudioTab.Capture, openSheet: true, immediate: true);
+                else if (step.stepID == "Annotation") studioNav.SelectTab(StudioTab.Annotate, openSheet: true, immediate: true);
+                else if (step.stepID == "Analytics") studioNav.SelectTab(StudioTab.Metrics, openSheet: true, immediate: true);
+                else if (step.stepID == "Workspace") studioNav.SelectTab(StudioTab.More, openSheet: true, immediate: true);
+            }
+
             // 1. Texts
             if (titleText != null) titleText.text = step.title;
             if (descriptionText != null) descriptionText.text = step.description;
@@ -669,15 +790,15 @@ namespace LeSoCo.UI
                 if (go != null) return go;
             }
             // Known aliases for Split Screen
-            else if (targetName == "Btn_SplitScreen" || targetName == "SplitScreen_Btn" || targetName == "SplitScreen")
+            else if (targetName == "Btn_SplitScreen" || targetName == "Btn_SplitView" || targetName == "SplitScreen_Btn" || targetName == "SplitScreen")
             {
-                go = GameObject.Find("Btn_SplitScreen") ?? GameObject.Find("SplitScreen_Btn") ?? GameObject.Find("Global_Toolbar");
+                go = GameObject.Find("Btn_SplitView") ?? GameObject.Find("Btn_SplitScreen") ?? GameObject.Find("SplitScreen_Btn") ?? GameObject.Find("Global_Toolbar");
                 if (go != null) return go;
             }
-            // Known aliases for Hide All
-            else if (targetName == "Btn_FoldAll" || targetName == "FoldAll_Btn" || targetName == "HideAll_Btn")
+            // Known aliases for Hide All / Focus Mode
+            else if (targetName == "Btn_FoldAll" || targetName == "Btn_ZenMode" || targetName == "FoldAll_Btn" || targetName == "HideAll_Btn")
             {
-                go = GameObject.Find("Btn_FoldAll") ?? GameObject.Find("FoldAll_Btn") ?? GameObject.Find("HideAll_Btn") ?? GameObject.Find("Global_Toolbar");
+                go = GameObject.Find("Btn_ZenMode") ?? GameObject.Find("Btn_FoldAll") ?? GameObject.Find("FoldAll_Btn") ?? GameObject.Find("HideAll_Btn") ?? GameObject.Find("Global_Toolbar");
                 if (go != null) return go;
             }
             // Known aliases for Show All

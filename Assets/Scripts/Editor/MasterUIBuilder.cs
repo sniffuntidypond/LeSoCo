@@ -17,72 +17,81 @@ namespace LeSoCo.EditorScripts
             }
 
             // Ensure CanvasScaler is set for 4K Ultra-HD dynamic screen adaptation
-            LeSoCo.UI.ModernUITheme.ConfigureCanvasFor4K(canvas, 0.82f);
+            LeSoCo.UI.ModernUITheme.ConfigureCanvasFor4K(canvas, 0.88f);
 
             if (Object.FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
             {
                 GameObject esGO = new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem), typeof(UnityEngine.EventSystems.StandaloneInputModule));
             }
 
-            // 1. Destroy existing auto-built panels in the scene (including hidden ones)
+            // 1. Destroy existing legacy & Apple Studio auto-built panels in the scene (including hidden ones)
             DestroyIfExists(canvas.transform, "Timeline_Collapsible");
             DestroyIfExists(canvas.transform, "JogWheel_Panel");
+            DestroyIfExists(canvas.transform, "JVC_SubPanel");
             DestroyIfExists(canvas.transform, "Workspace_Menu_AutoBuilt");
             DestroyIfExists(canvas.transform, "Analytics_Dashboard_AutoBuilt");
             DestroyIfExists(canvas.transform, "Annotation_Toolbox_AutoBuilt");
             DestroyIfExists(canvas.transform, "RecordingDashboard_AutoBuilt");
             DestroyIfExists(canvas.transform, "Recording_Dashboard_AutoBuilt");
+            DestroyIfExists(canvas.transform, "ParkingLot_2x2");
             DestroyIfExists(canvas.transform, "Top_Right_Dock");
             DestroyIfExists(canvas.transform, "Left_Docking_Zone");
             DestroyIfExists(canvas.transform, "Right_Docking_Zone");
             DestroyIfExists(canvas.transform, "Global_Toolbar");
+            DestroyIfExists(canvas.transform, "Top_Studio_Bar");
+            DestroyIfExists(canvas.transform, "Side_Sheet");
+            DestroyIfExists(canvas.transform, "Bottom_Playback_Dock");
+            DestroyIfExists(canvas.transform, "Jog_Popover");
             DestroyIfExists(canvas.transform, "WorkspaceManager");
             DestroyIfExists(canvas.transform, "DockingManager");
             DestroyIfExists(canvas.transform, "Onboarding_Tutorial_Overlay");
             GameObject existingZen = GameObject.Find("ZenMode_Overlay");
             if (existingZen != null) Object.DestroyImmediate(existingZen);
 
-            // Create Managers: Parent them BEFORE adding components so Awake() can find the Canvas!
-            GameObject wmGO = new GameObject("WorkspaceManager");
-            wmGO.transform.SetParent(canvas.transform, false);
-            wmGO.AddComponent<LeSoCo.UI.WorkspaceManager>();
-            
-            GameObject dmGO = new GameObject("DockingManager");
-            dmGO.transform.SetParent(canvas.transform, false);
-            dmGO.AddComponent<LeSoCo.UI.DockingManager>();
-
-            // 2. Call the individual builder scripts
-            WorkspaceMenuBuilder.BuildWorkspaceMenu();
-            AnalyticsDashboardBuilder.BuildDashboard();
-            AnnotationToolboxBuilder.BuildToolbox();
-            RecordingDashboardBuilder.BuildDashboard();
-            ReplayUIBuilder.BuildReplayUI();
+            // 2. Build the streamlined Apple Dark Pro Studio Stage UI + Onboarding Tutorial
+            AppleStudioUIBuilder.BuildAppleStudioUI();
             TutorialOverlayBuilder.BuildTutorialOverlay();
-            var wm = wmGO.GetComponent<LeSoCo.UI.WorkspaceManager>();
+
+            var wm = Object.FindFirstObjectByType<LeSoCo.UI.WorkspaceManager>();
             if (wm != null)
             {
-                wm.EnsureParkingLotExists();
                 wm.EnsureZenModeOverlay();
             }
 
-            // 3. Spawn all standard panels to the left zone grid
-            LeSoCo.UI.DockingManager dm = dmGO.GetComponent<LeSoCo.UI.DockingManager>();
-            
-            LeSoCo.UI.DockablePanel p1 = GameObject.Find("Workspace_Menu_AutoBuilt")?.GetComponent<LeSoCo.UI.DockablePanel>();
-            LeSoCo.UI.DockablePanel p2 = GameObject.Find("Analytics_Dashboard_AutoBuilt")?.GetComponent<LeSoCo.UI.DockablePanel>();
-            LeSoCo.UI.DockablePanel p3 = GameObject.Find("Annotation_Toolbox_AutoBuilt")?.GetComponent<LeSoCo.UI.DockablePanel>();
-            LeSoCo.UI.DockablePanel p4 = GameObject.Find("RecordingDashboard_AutoBuilt")?.GetComponent<LeSoCo.UI.DockablePanel>();
-            
-            System.Collections.Generic.List<LeSoCo.UI.DockablePanel> panels = new System.Collections.Generic.List<LeSoCo.UI.DockablePanel>();
-            if (p1 != null) panels.Add(p1);
-            if (p2 != null) panels.Add(p2);
-            if (p3 != null) panels.Add(p3);
-            if (p4 != null) panels.Add(p4);
-            
-            dm.InitialSpawnGrid(panels);
-            dm.EnsureAllPanelsRegistered();
+            var tut = Object.FindFirstObjectByType<LeSoCo.UI.OnboardingTutorialController>(FindObjectsInactive.Include);
+            if (tut != null)
+            {
+                tut.PopulateDefaultSteps();
+                EditorUtility.SetDirty(tut);
+            }
 
-            Debug.Log("[LeSoCo] All UI Panels have been successfully rebuilt from scratch!");
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(canvas.gameObject.scene);
+            Debug.Log("[LeSoCo] Apple Dark Pro Studio Stage UI rebuilt cleanly from scratch!");
+        }
+
+        [MenuItem("LeSoCo/Rebuild Primary Coaching UI (Both Scenes)", false, 24)]
+        public static void RebuildPrimaryScenes()
+        {
+            string[] scenePaths = new string[]
+            {
+                "Assets/Scenes/LeSoCo_v1.3.10.unity",
+                "Assets/Scenes/Tutorial_Level.unity"
+            };
+
+            foreach (string scenePath in scenePaths)
+            {
+                if (System.IO.File.Exists(scenePath))
+                {
+                    var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
+                    RebuildAll();
+                    UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+                    Debug.Log($"[LeSoCo] Rebuilt and saved Apple Dark Pro UI in scene: {scenePath}");
+                }
+                else
+                {
+                    Debug.LogWarning($"[LeSoCo] Primary scene not found: {scenePath}");
+                }
+            }
         }
 
         [MenuItem("LeSoCo/Apply Modern Theme to Active Scene", false, 22)]

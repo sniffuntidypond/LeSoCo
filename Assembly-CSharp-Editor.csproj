@@ -77,6 +77,7 @@
     <Compile Include="Assets\Scripts\Editor\AnnotationToolboxBuilder.cs" />
     <Compile Include="Assets\Scripts\Editor\VideoEditorSceneBuilder.cs" />
     <Compile Include="Assets\Reallusion\CCiC Unity Tools\Editor\CameraProxyEditor.cs" />
+    <Compile Include="Assets\Scripts\Editor\AppleStudioUITests.cs" />
     <Compile Include="Assets\Reallusion\CCiC Unity Tools\Editor\BoneDriverEditor.cs" />
     <Compile Include="Assets\Reallusion\CCiC Unity Tools\Editor\LightProxyEditor.cs" />
     <Compile Include="Assets\Scripts\Editor\WorkspaceMenuBuilder.cs" />
@@ -86,6 +87,7 @@
     <Compile Include="Assets\Scripts\Editor\ProjectBuilder.cs" />
     <Compile Include="Assets\Scripts\Editor\AvatarAutoLinker.cs" />
     <Compile Include="Assets\Scripts\Editor\DockingSystemTests.cs" />
+    <Compile Include="Assets\Scripts\Editor\AppleStudioUIBuilder.cs" />
     <Compile Include="Assets\Scripts\Editor\VideoEditorTutorialPlaybackTests.cs" />
     <Compile Include="Assets\Scripts\Editor\ReplayUIBuilder.cs" />
     <Compile Include="Assets\Scripts\Editor\MasterUIBuilder.cs" />

@@ -230,11 +230,34 @@ namespace LeSoCo.UI
             }
         }
 
+        public bool IsAppleStudioLayoutActive()
+        {
+            if (StudioNavigationController.Instance != null) return true;
+            return UnityEngine.Object.FindFirstObjectByType<StudioNavigationController>(FindObjectsInactive.Include) != null;
+        }
+
         public void EnsureParkingLotExists()
         {
             ResolveMainCanvas();
             if (mainCanvas == null) return;
             Canvas canvas = mainCanvas;
+
+            if (IsAppleStudioLayoutActive())
+            {
+                Transform strayLot = canvas.transform.Find("ParkingLot_2x2");
+                if (strayLot != null)
+                {
+                    if (Application.isPlaying) Destroy(strayLot.gameObject);
+                    else DestroyImmediate(strayLot.gameObject);
+                }
+                Transform strayBar = canvas.transform.Find("Global_Toolbar");
+                if (strayBar != null)
+                {
+                    if (Application.isPlaying) Destroy(strayBar.gameObject);
+                    else DestroyImmediate(strayBar.gameObject);
+                }
+                return;
+            }
 
             if (parkingLotContainer == null)
             {
@@ -331,6 +354,8 @@ namespace LeSoCo.UI
 
         public void SpawnGlobalToolbar(Transform canvasTransform = null)
         {
+            if (IsAppleStudioLayoutActive()) return;
+
             if (canvasTransform == null)
             {
                 ResolveMainCanvas();
@@ -518,6 +543,15 @@ namespace LeSoCo.UI
 
         public void CollapseAll()
         {
+            var studioNav = StudioNavigationController.Instance ?? UnityEngine.Object.FindFirstObjectByType<StudioNavigationController>(FindObjectsInactive.Include);
+            if (studioNav != null)
+            {
+                studioNav.SetSideSheetOpen(false);
+                studioNav.SetJogPopoverOpen(false);
+                ScheduleSavePersistedUILayout();
+                return;
+            }
+
             foreach (var kvp in registeredPanels)
             {
                 if (System.Array.IndexOf(CorePanelIDs, kvp.Key) >= 0)
@@ -531,6 +565,14 @@ namespace LeSoCo.UI
 
         public void ExpandAll()
         {
+            var studioNav = StudioNavigationController.Instance ?? UnityEngine.Object.FindFirstObjectByType<StudioNavigationController>(FindObjectsInactive.Include);
+            if (studioNav != null)
+            {
+                studioNav.SetSideSheetOpen(true);
+                ScheduleSavePersistedUILayout();
+                return;
+            }
+
             foreach (var kvp in registeredPanels)
             {
                 if (System.Array.IndexOf(CorePanelIDs, kvp.Key) >= 0)
@@ -598,7 +640,7 @@ namespace LeSoCo.UI
 
             ModernUITheme.ConfigureCanvasFor4K(zenCanvas, 0.82f);
 
-            // Create Unhide Button
+            // Create Unhide Button (Apple Dark Pro floating glass pill)
             GameObject btnGO = new GameObject("Unhide_Btn", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
             btnGO.transform.SetParent(zenModeOverlay.transform, false);
 
@@ -606,23 +648,21 @@ namespace LeSoCo.UI
             btnRect.anchorMin = new Vector2(1, 1);
             btnRect.anchorMax = new Vector2(1, 1);
             btnRect.pivot = new Vector2(1, 1);
-            btnRect.anchoredPosition = new Vector2(-20, -20);
-            btnRect.sizeDelta = new Vector2(180, 36);
+            btnRect.anchoredPosition = new Vector2(-24, -18);
+            btnRect.sizeDelta = new Vector2(210, 40);
 
-            Image btnImg = btnGO.GetComponent<Image>();
-            btnImg.color = ModernUITheme.BtnSlateDark;
-            ModernUITheme.ApplyButtonOutline(btnGO, new Color(0.2f, 0.5f, 0.8f, 0.65f));
+            ModernUITheme.ApplyApplePill(btnGO, ModernUITheme.AppleGlassElevated, ModernUITheme.AppleGlassBorder);
 
             var shadow = btnGO.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.5f);
-            shadow.effectDistance = new Vector2(2, -2);
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.45f);
+            shadow.effectDistance = new Vector2(0, -4);
 
             unhideButton = btnGO.GetComponent<Button>();
             ColorBlock cb = unhideButton.colors;
-            cb.normalColor = ModernUITheme.BtnSlateDark;
-            cb.highlightedColor = new Color(0.18f, 0.25f, 0.36f, 1f);
-            cb.pressedColor = new Color(0.08f, 0.12f, 0.18f, 1f);
-            cb.selectedColor = ModernUITheme.BtnSlateDark;
+            cb.normalColor = Color.white;
+            cb.highlightedColor = new Color(1.12f, 1.12f, 1.15f, 1f);
+            cb.pressedColor = new Color(0.85f, 0.85f, 0.90f, 1f);
+            cb.selectedColor = Color.white;
             unhideButton.colors = cb;
             unhideButton.onClick.AddListener(() => ToggleZenMode(false));
 
@@ -644,11 +684,12 @@ namespace LeSoCo.UI
                     tmp.font = sampleTmp.font;
                 }
             }
-            tmp.text = "UNHIDE UI (EXIT ZEN)";
+            tmp.text = "Show Controls  \u00B7  Esc";
             tmp.alignment = TextAlignmentOptions.Center;
-            tmp.fontSize = 11;
+            tmp.fontSize = 13;
             tmp.fontStyle = FontStyles.Bold;
-            tmp.color = ModernUITheme.TextPrimary;
+            tmp.color = ModernUITheme.AppleTextPrimary;
+            ModernUITheme.ApplyCrispSDFText(tmp);
 
             // Start deactivated unless already in Zen Mode
             zenModeOverlay.SetActive(IsZenMode);
@@ -737,7 +778,7 @@ namespace LeSoCo.UI
             if (s_IsApplyingCoachUISnapshot || s_HasPendingCoachUIRestore) return false;
 
             CoachUISessionSnapshot layoutSnapshot = CaptureCoachUISnapshotInternal(includeSessionState: false, out bool blockedBySubScene);
-            if (blockedBySubScene || layoutSnapshot == null || layoutSnapshot.panels == null || layoutSnapshot.panels.Count == 0)
+            if (blockedBySubScene || layoutSnapshot == null || ((layoutSnapshot.panels == null || layoutSnapshot.panels.Count == 0) && !layoutSnapshot.hasStudioNavState))
             {
                 return false;
             }
@@ -777,7 +818,7 @@ namespace LeSoCo.UI
                 if (string.IsNullOrWhiteSpace(json)) return false;
 
                 CoachUISessionSnapshot loaded = JsonUtility.FromJson<CoachUISessionSnapshot>(json);
-                if (loaded == null || loaded.panels == null || loaded.panels.Count == 0) return false;
+                if (loaded == null || ((loaded.panels == null || loaded.panels.Count == 0) && !loaded.hasStudioNavState)) return false;
 
                 // Strip any transient session fields so fresh .exe launches only restore fixed UI preferences
                 loaded.hasDashboardState = false;
@@ -871,8 +912,9 @@ namespace LeSoCo.UI
 
             var allPanels = UnityEngine.Object.FindObjectsByType<DockablePanel>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             var dash = UnityEngine.Object.FindFirstObjectByType<RecordingDashboardPanel>(FindObjectsInactive.Include);
+            var studioNav = StudioNavigationController.Instance ?? UnityEngine.Object.FindFirstObjectByType<StudioNavigationController>(FindObjectsInactive.Include);
 
-            if ((allPanels == null || allPanels.Length == 0) && Instance == null && dash == null)
+            if ((allPanels == null || allPanels.Length == 0) && Instance == null && dash == null && studioNav == null)
             {
                 return null;
             }
@@ -882,6 +924,14 @@ namespace LeSoCo.UI
                 sceneName = sceneName,
                 isZenMode = Instance != null && Instance.IsZenMode
             };
+
+            if (studioNav != null)
+            {
+                snapshot.hasStudioNavState = true;
+                snapshot.activeStudioTabIndex = (int)studioNav.ActiveTab;
+                snapshot.isSideSheetOpen = studioNav.IsSideSheetOpen;
+                snapshot.isJogPopoverOpen = studioNav.IsJogPopoverOpen;
+            }
 
             if (allPanels != null)
             {
@@ -1164,6 +1214,19 @@ namespace LeSoCo.UI
 
                 // Restore relative sibling Z-order per parent transform without shifting non-panel siblings
                 RestoreSiblingOrder(snapMatches);
+            }
+
+            // 2.5 Restore Apple Studio Navigation State (Active Tab, Side Sheet Open, Jog Popover)
+            if (snapshot.hasStudioNavState)
+            {
+                var studioNav = StudioNavigationController.Instance ?? UnityEngine.Object.FindFirstObjectByType<StudioNavigationController>(FindObjectsInactive.Include);
+                if (studioNav != null)
+                {
+                    studioNav.RestoreStateImmediate(
+                        snapshot.activeStudioTabIndex,
+                        snapshot.isSideSheetOpen,
+                        snapshot.isJogPopoverOpen);
+                }
             }
 
             // 3. Restore Zen Mode

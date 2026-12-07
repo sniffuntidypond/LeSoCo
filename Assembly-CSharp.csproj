@@ -107,7 +107,9 @@
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\ShaderPropAnimator.cs" />
     <Compile Include="Assets\Scripts\SplitScreen\SplitScreenOrbitCamera.cs" />
     <Compile Include="Assets\Scripts\UI\MotionStagesPrompt.cs" />
+    <Compile Include="Assets\Scripts\UI\StudioNavigationController.cs" />
     <Compile Include="Assets\Scripts\PoseAssess\CoachMetricsAnalyzer.cs" />
+    <Compile Include="Assets\Scripts\UI\AppleSwitchToggle.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_TextInfoDebugTool.cs" />
     <Compile Include="Assets\Scripts\UI\MotionSavedPrompt.cs" />
     <Compile Include="Assets\Scripts\UI\AnalyticsDashboardPanel.cs" />
@@ -140,6 +142,7 @@
     <Compile Include="Assets\Scripts\UI\SubPanelSlider.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\DropdownSample.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\VertexColorCycler.cs" />
+    <Compile Include="Assets\Scripts\UI\AppleRoundedSurface.cs" />
     <Compile Include="Assets\Scripts\CoachOrbitCamera.cs" />
     <Compile Include="Assets\Scripts\Serialization\MotionFileManager.cs" />
     <Compile Include="Assets\Scripts\Serialization\LeSoCoClip.cs" />

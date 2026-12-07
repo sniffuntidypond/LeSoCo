@@ -24,6 +24,8 @@ namespace LeSoCo.UI
         [Header("Playback Controls")]
         public Button playPauseButton;
         public TextMeshProUGUI playPauseText;
+        public Button stepBackButton;
+        public Button stepForwardButton;
         public UnityEngine.UI.Toggle rawDataToggle;
         
         [Header("Annotation Navigation")]
@@ -66,7 +68,22 @@ namespace LeSoCo.UI
             FindReferencesIfMissing();
 
             if (playPauseButton != null)
+            {
+                playPauseButton.onClick.RemoveAllListeners();
                 playPauseButton.onClick.AddListener(TogglePlayPause);
+            }
+
+            if (stepBackButton != null)
+            {
+                stepBackButton.onClick.RemoveAllListeners();
+                stepBackButton.onClick.AddListener(() => StepFrame(-1));
+            }
+
+            if (stepForwardButton != null)
+            {
+                stepForwardButton.onClick.RemoveAllListeners();
+                stepForwardButton.onClick.AddListener(() => StepFrame(1));
+            }
 
             if (rawDataToggle != null)
             {
@@ -117,6 +134,8 @@ namespace LeSoCo.UI
         public void SetupTooltips()
         {
             TooltipTrigger.SetTooltip(playPauseButton, "<b>Play / Pause (Space)</b>\nToggle motion replay playback.");
+            TooltipTrigger.SetTooltip(stepBackButton, "<b>Previous Frame (←)</b>\nStep backward by exactly 1 frame.");
+            TooltipTrigger.SetTooltip(stepForwardButton, "<b>Next Frame (→)</b>\nStep forward by exactly 1 frame.");
             TooltipTrigger.SetTooltip(tagPoseBtn, "<b>Tag Key Pose</b>\nBookmark key kinematic pose (Impact, Windup, Follow-through).");
             TooltipTrigger.SetTooltip(jvcTagPoseBtn, "<b>Tag Key Pose</b>\nBookmark key kinematic pose from JVC remote.");
             TooltipTrigger.SetTooltip(prevAnnotationBtn, "<b>Previous Annotation (Page Up)</b>\nNavigate to previous coaching note or pose marker.");
@@ -128,24 +147,41 @@ namespace LeSoCo.UI
 
         public void ApplyModernTimelineStyling()
         {
+            bool isApple = StudioNavigationController.Instance != null ||
+                           FindFirstObjectByType<StudioNavigationController>(FindObjectsInactive.Include) != null;
+
             if (timelineSlider != null)
             {
                 var bg = timelineSlider.transform.Find("Background")?.GetComponent<Image>();
-                if (bg != null) bg.color = ModernUITheme.TimelineTrackBg;
-                if (bg != null) ModernUITheme.ApplyCardOutline(bg.gameObject, new Color(0.20f, 0.26f, 0.36f, 0.45f));
+                if (bg != null)
+                {
+                    bg.color = ModernUITheme.TimelineTrackBg;
+                    if (isApple) ModernUITheme.ApplyApplePill(bg.gameObject, ModernUITheme.TimelineTrackBg);
+                    else ModernUITheme.ApplyCardOutline(bg.gameObject, new Color(0.20f, 0.26f, 0.36f, 0.45f));
+                }
 
                 var fill = timelineSlider.transform.Find("Fill Area/Fill")?.GetComponent<Image>();
-                if (fill != null) fill.color = ModernUITheme.TimelineFill;
+                if (fill != null)
+                {
+                    fill.color = ModernUITheme.TimelineFill;
+                    if (isApple) ModernUITheme.ApplyApplePill(fill.gameObject, ModernUITheme.TimelineFill);
+                }
 
                 var handle = timelineSlider.transform.Find("Handle Slide Area/Handle")?.GetComponent<Image>();
                 if (handle != null)
                 {
-                    handle.color = ModernUITheme.TimelineHandle;
+                    if (isApple) ModernUITheme.ApplyAppleCircle(handle.gameObject, ModernUITheme.TimelineHandle);
+                    else handle.color = ModernUITheme.TimelineHandle;
                     var shadow = handle.gameObject.GetComponent<Shadow>();
                     if (shadow == null) shadow = handle.gameObject.AddComponent<Shadow>();
                     shadow.effectColor = new Color(0f, 0f, 0f, 0.4f);
                     shadow.effectDistance = new Vector2(0f, -2f);
                 }
+            }
+
+            if (isApple)
+            {
+                return;
             }
 
             if (playPauseButton != null)
@@ -491,6 +527,16 @@ namespace LeSoCo.UI
                     Debug.LogWarning("[ReplayControllerPanel] Play ignored: No motion recorded or loaded.");
                 }
             }
+        }
+
+        public void StepFrame(int delta)
+        {
+            if (replayManager == null) return;
+            if (!replayManager.isReviewMode && !replayManager.HasPlayableMotion()) return;
+
+            replayManager.Pause();
+            int nextFrame = Mathf.Clamp(replayManager.currentFrame + delta, replayManager.minFrame, replayManager.maxFrame);
+            replayManager.ForceScrub(nextFrame);
         }
 
         private void OnTimelineScrubbed(float value)

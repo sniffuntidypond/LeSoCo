@@ -20,55 +20,78 @@ namespace LeSoCo.UI
         public const float DefaultReferencePixelsPerUnit = 100f;
         public const float HiDpi4KDensityFactor = 2.0f; // Maps 1920x1080 logical layout coordinates to 3840x2160 4K reference space
 
-        // --- Surface Colors ---
-        public static readonly Color PanelBg = new Color(0.07f, 0.09f, 0.13f, 0.96f);        // Deep Obsidian Slate #121721
-        public static readonly Color PanelHeader = new Color(0.11f, 0.14f, 0.20f, 0.98f);    // Sleek Slate Header #1C2433
-        public static readonly Color PanelBorder = new Color(0.24f, 0.31f, 0.42f, 0.40f);    // Precision Micro Border
-        public static readonly Color DropShadow = new Color(0f, 0f, 0f, 0.35f);               // Soft Ambient Drop Shadow
+        // --- Apple Dark Pro Surface & Accent Design Tokens (Matches style.css) ---
+        public static readonly Color AppleGlassBg = new Color(0.086f, 0.086f, 0.094f, 0.88f);       // #161618 Frosted Dark Glass
+        public static readonly Color AppleGlassElevated = new Color(0.125f, 0.125f, 0.141f, 0.94f); // #202024 Elevated Popover Glass
+        public static readonly Color AppleCardSurface = new Color(0.157f, 0.157f, 0.173f, 0.78f);   // #28282C Inset Card Surface
+        public static readonly Color AppleControlBg = new Color(0.196f, 0.196f, 0.216f, 0.85f);     // #323237 Neutral Control Fill
+        public static readonly Color AppleInputBg = new Color(0.063f, 0.063f, 0.071f, 0.92f);       // #101012 Recessed Input Field
+        public static readonly Color AppleGlassBorder = new Color(1f, 1f, 1f, 0.12f);               // Subtle 1px Glass Rim
+        public static readonly Color AppleDivider = new Color(1f, 1f, 1f, 0.08f);                   // Hairline Divider
+        public static readonly Color ApplePillTrack = new Color(0.070f, 0.070f, 0.082f, 0.88f);     // Segmented Control Track
+        public static readonly Color ApplePillInactive = new Color(0f, 0f, 0f, 0f);                 // Transparent Inactive Pill
 
-        public static readonly Color CardBg = new Color(0.09f, 0.12f, 0.17f, 0.88f);         // Inset Card Surface #171E2B
-        public static readonly Color CardBorder = new Color(0.20f, 0.28f, 0.38f, 0.35f);     // Subtle Card Border
+        public static readonly Color AppleBlue = new Color(0.000f, 0.443f, 0.890f, 1f);             // #0071E3 Apple Primary Blue
+        public static readonly Color AppleBlueSoft = new Color(0.161f, 0.592f, 1.000f, 1f);         // #2997FF Apple Link Blue
+        public static readonly Color AppleGreen = new Color(0.188f, 0.820f, 0.345f, 1f);            // #30D158 Apple System Green
+        public static readonly Color AppleRed = new Color(1.000f, 0.271f, 0.227f, 1f);              // #FF453A Apple System Red
+        public static readonly Color AppleAmber = new Color(1.000f, 0.624f, 0.039f, 1f);            // #FF9F0A Apple System Orange/Amber
+        public static readonly Color AppleCyan = new Color(0.196f, 0.678f, 0.902f, 1f);             // #32ADE6 Apple System Cyan
+        public static readonly Color AppleIndigo = new Color(0.369f, 0.361f, 0.902f, 1f);           // #5E5CE6 Apple System Indigo
+
+        public static readonly Color AppleTextPrimary = new Color(0.961f, 0.961f, 0.969f, 1f);      // #F5F5F7 Apple Primary Text
+        public static readonly Color AppleTextSecondary = new Color(0.596f, 0.596f, 0.616f, 1f);    // #98989D Apple Secondary Text
+        public static readonly Color AppleTextMuted = new Color(0.431f, 0.431f, 0.451f, 1f);        // #6E6E73 Apple Tertiary/Muted
+
+        // --- Surface Colors (Semantic Aliases aligned with Apple Dark Pro) ---
+        public static readonly Color PanelBg = AppleGlassBg;
+        public static readonly Color PanelHeader = AppleGlassElevated;
+        public static readonly Color PanelBorder = AppleGlassBorder;
+        public static readonly Color DropShadow = new Color(0f, 0f, 0f, 0.42f);
+
+        public static readonly Color CardBg = AppleCardSurface;
+        public static readonly Color CardBorder = AppleDivider;
 
         // --- Typography ---
-        public static readonly Color TextPrimary = new Color(0.96f, 0.97f, 0.99f, 1f);        // High-Contrast Pure White #F5F7FA
-        public static readonly Color TextSecondary = new Color(0.58f, 0.64f, 0.72f, 1f);      // Cool Slate Secondary #94A3B8
-        public static readonly Color TextMuted = new Color(0.40f, 0.46f, 0.54f, 1f);          // Slate Muted / Placeholder #64748B
-        public static readonly Color TextAccentCyan = new Color(0.22f, 0.74f, 0.97f, 1f);     // Electric Sky Cyan #38BDF8
-        public static readonly Color TextAccentGold = new Color(0.98f, 0.75f, 0.14f, 1f);     // Master Coach Gold #FBBF24
-        public static readonly Color TextAccentMint = new Color(0.20f, 0.83f, 0.60f, 1f);     // Emerald Mint #34D399
-        public static readonly Color TextAccentRuby = new Color(0.97f, 0.44f, 0.44f, 1f);     // Crimson Rose #F87171
+        public static readonly Color TextPrimary = AppleTextPrimary;
+        public static readonly Color TextSecondary = AppleTextSecondary;
+        public static readonly Color TextMuted = AppleTextMuted;
+        public static readonly Color TextAccentCyan = AppleCyan;
+        public static readonly Color TextAccentGold = AppleAmber;
+        public static readonly Color TextAccentMint = AppleGreen;
+        public static readonly Color TextAccentRuby = AppleRed;
 
         // --- Action Buttons ---
-        public static readonly Color BtnRecord = new Color(0.94f, 0.27f, 0.27f, 1f);          // Modern Ruby Red #EF4444
-        public static readonly Color BtnPlay = new Color(0.06f, 0.72f, 0.51f, 1f);            // Energetic Mint Emerald #10B981
-        public static readonly Color BtnPause = new Color(0.96f, 0.62f, 0.07f, 1f);           // Vibrant Warm Amber #F59E0B
-        public static readonly Color BtnStop = new Color(0.20f, 0.25f, 0.34f, 1f);            // Slate Dark #334155
-        public static readonly Color BtnSlateDark = new Color(0.12f, 0.16f, 0.23f, 1f);       // Modern Dark Card #1E293B
-        public static readonly Color BtnBackgroundDark = BtnSlateDark;                         // Dark Button Background (Alias for BtnSlateDark)
-        public static readonly Color BtnSlateBorder = new Color(0.25f, 0.33f, 0.45f, 0.40f);   // 1px Border Outline
-        public static readonly Color BtnSave = new Color(0.15f, 0.38f, 0.85f, 1f);            // Sapphire Cobalt #2563EB
-        public static readonly Color BtnLoad = new Color(0.85f, 0.50f, 0.05f, 1f);            // Amber Gold #D97706
-        public static readonly Color BtnFolder = new Color(0.20f, 0.25f, 0.34f, 1f);          // Neutral Cool Slate #334155
-        public static readonly Color BtnSnapshot = new Color(0.39f, 0.28f, 0.75f, 1f);        // Modern Indigo #6366F1
-        public static readonly Color BtnTraineeActive = new Color(0.01f, 0.52f, 0.78f, 1f);   // Athlete Electric Cyan #0284C7
-        public static readonly Color BtnCoachActive = new Color(0.85f, 0.47f, 0.02f, 1f);     // Coach Amber Gold #D97706
-        public static readonly Color BtnInactiveMode = new Color(0.12f, 0.16f, 0.22f, 1f);    // Inactive Mode Card #1E293B
-        public static readonly Color BtnPolishedActive = new Color(0.02f, 0.71f, 0.83f, 0.95f);// Dynamic Cyan #06B6D4
-        public static readonly Color BtnRawActive = new Color(0.85f, 0.50f, 0.05f, 0.95f);    // Dynamic Amber #D97706
-        public static readonly Color BtnDisabled = new Color(0.15f, 0.18f, 0.24f, 0.50f);     // Disabled Button Face
+        public static readonly Color BtnRecord = AppleRed;
+        public static readonly Color BtnPlay = AppleGreen;
+        public static readonly Color BtnPause = AppleAmber;
+        public static readonly Color BtnStop = AppleControlBg;
+        public static readonly Color BtnSlateDark = AppleControlBg;
+        public static readonly Color BtnBackgroundDark = AppleControlBg;
+        public static readonly Color BtnSlateBorder = AppleGlassBorder;
+        public static readonly Color BtnSave = AppleBlue;
+        public static readonly Color BtnLoad = new Color(0.220f, 0.220f, 0.243f, 0.95f);
+        public static readonly Color BtnFolder = AppleControlBg;
+        public static readonly Color BtnSnapshot = AppleIndigo;
+        public static readonly Color BtnTraineeActive = AppleCyan;
+        public static readonly Color BtnCoachActive = AppleAmber;
+        public static readonly Color BtnInactiveMode = AppleCardSurface;
+        public static readonly Color BtnPolishedActive = AppleCyan;
+        public static readonly Color BtnRawActive = AppleAmber;
+        public static readonly Color BtnDisabled = new Color(0.18f, 0.18f, 0.20f, 0.45f);
 
         // --- Inputs & Controls ---
-        public static readonly Color InputBg = new Color(0.05f, 0.07f, 0.10f, 0.95f);         // Recessed Dark Slot #0D111A
-        public static readonly Color InputBorder = new Color(0.22f, 0.29f, 0.39f, 0.50f);     // Inset Micro Border
+        public static readonly Color InputBg = AppleInputBg;
+        public static readonly Color InputBorder = AppleGlassBorder;
 
         // --- Timeline ---
-        public static readonly Color TimelineTrackBg = new Color(0.06f, 0.08f, 0.12f, 1f);    // Recessed Dark Track
-        public static readonly Color TimelineFill = new Color(0.06f, 0.65f, 0.91f, 1f);       // Electric Sky Blue Fill #0EA5E9
-        public static readonly Color TimelineHandle = new Color(0.98f, 0.99f, 1f, 1f);        // Crisp White Knob
-        public static readonly Color MarkerAnno = new Color(0.02f, 0.71f, 0.83f, 0.95f);      // Cyan Pin #06B6D4
-        public static readonly Color MarkerAnnoActive = new Color(0.13f, 0.83f, 0.93f, 1f);  // Cyan Pin Active #22D3EE
-        public static readonly Color MarkerPose = new Color(0.96f, 0.62f, 0.07f, 0.95f);      // Gold Pin #F59E0B
-        public static readonly Color MarkerPoseActive = new Color(0.99f, 0.88f, 0.28f, 1f);  // Gold Pin Active #FDE047
+        public static readonly Color TimelineTrackBg = new Color(1f, 1f, 1f, 0.14f);
+        public static readonly Color TimelineFill = AppleBlue;
+        public static readonly Color TimelineHandle = new Color(1f, 1f, 1f, 1f);
+        public static readonly Color MarkerAnno = AppleCyan;
+        public static readonly Color MarkerAnnoActive = new Color(0.39f, 0.82f, 1f, 1f);
+        public static readonly Color MarkerPose = AppleAmber;
+        public static readonly Color MarkerPoseActive = new Color(1f, 0.84f, 0.25f, 1f);
 
         // --- DaVinci Resolve Minimalist Design Tokens ---
         public static readonly Color ResolveDarkest = new Color(0.067f, 0.071f, 0.082f, 1f);     // #111215 Deepest matte background
@@ -92,6 +115,9 @@ namespace LeSoCo.UI
 
         // --- Cached High-DPI Procedural Vector Sprites ---
         private static Sprite s_VectorCardSprite;
+        private static Sprite s_VectorRoundedCardSprite;
+        private static Sprite s_VectorInnerCardSprite;
+        private static Sprite s_VectorCapsuleSprite;
         private static Sprite s_VectorCircleSprite;
         private static Sprite s_VectorCheckmarkSprite;
         private static Sprite s_VectorDropdownArrowSprite;
@@ -109,22 +135,12 @@ namespace LeSoCo.UI
         private static Sprite s_VectorHelpSprite;
         private static readonly HashSet<int> s_TunedFontMaterialIds = new HashSet<int>();
 
-        /// <summary>
-        /// Generates a 4K-crisp procedural 9-slice rounded rectangle Sprite (256x256, 400 PPU)
-        /// using analytical Signed Distance Field (SDF) evaluation so edges stay razor-sharp at any zoom.
-        /// Replaces Unity's legacy 16x16 UISprite.psd and Background.psd.
-        /// </summary>
-        public static Sprite GetVectorCardSprite()
+        private static Sprite CreateProceduralRoundedRectSprite(string spriteName, float radiusPx, float slicePx)
         {
-            if (s_VectorCardSprite != null) return s_VectorCardSprite;
-
             const int size = 256;
-            const float radius = 16f;
-            const float slice = 32f;
-
             Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
             {
-                name = "LeSoCo_4K_Vector9Slice_Card",
+                name = spriteName,
                 filterMode = FilterMode.Bilinear,
                 wrapMode = TextureWrapMode.Clamp,
                 anisoLevel = 8,
@@ -133,7 +149,8 @@ namespace LeSoCo.UI
 
             Color32[] pixels = new Color32[size * size];
             float half = size * 0.5f;
-            Vector2 halfSize = new Vector2(half - radius - 1f, half - radius - 1f);
+            float clampedRadius = Mathf.Clamp(radiusPx, 2f, half - 2f);
+            Vector2 halfSize = new Vector2(half - clampedRadius - 1f, half - clampedRadius - 1f);
 
             for (int y = 0; y < size; y++)
             {
@@ -147,7 +164,7 @@ namespace LeSoCo.UI
                     float oy = Mathf.Max(qy, 0f);
                     float outsideDist = Mathf.Sqrt(ox * ox + oy * oy);
                     float insideDist = Mathf.Min(Mathf.Max(qx, qy), 0f);
-                    float sdf = outsideDist + insideDist - radius;
+                    float sdf = outsideDist + insideDist - clampedRadius;
 
                     float alpha = Mathf.Clamp01(0.5f - sdf);
                     byte a = (byte)Mathf.RoundToInt(alpha * 255f);
@@ -158,16 +175,58 @@ namespace LeSoCo.UI
             tex.SetPixels32(pixels);
             tex.Apply(false, false);
 
-            s_VectorCardSprite = Sprite.Create(
+            Sprite sp = Sprite.Create(
                 tex,
                 new Rect(0, 0, size, size),
                 new Vector2(0.5f, 0.5f),
                 400f,
                 0,
                 SpriteMeshType.FullRect,
-                new Vector4(slice, slice, slice, slice));
-            s_VectorCardSprite.name = "LeSoCo_4K_Vector9Slice_Card";
+                new Vector4(slicePx, slicePx, slicePx, slicePx));
+            sp.name = spriteName;
+            return sp;
+        }
+
+        /// <summary>
+        /// Generates a 4K-crisp procedural 9-slice rounded rectangle Sprite (256x256, 400 PPU)
+        /// using analytical Signed Distance Field (SDF) evaluation so edges stay razor-sharp at any zoom.
+        /// Replaces Unity's legacy 16x16 UISprite.psd and Background.psd.
+        /// </summary>
+        public static Sprite GetVectorCardSprite()
+        {
+            if (s_VectorCardSprite != null) return s_VectorCardSprite;
+            s_VectorCardSprite = CreateProceduralRoundedRectSprite("LeSoCo_4K_Vector9Slice_Card", 16f, 32f);
             return s_VectorCardSprite;
+        }
+
+        /// <summary>
+        /// Generates a soft Apple-style rounded card 9-slice Sprite (~18pt visual corner radius at 100 RPU).
+        /// </summary>
+        public static Sprite GetVectorRoundedCardSprite()
+        {
+            if (s_VectorRoundedCardSprite != null) return s_VectorRoundedCardSprite;
+            s_VectorRoundedCardSprite = CreateProceduralRoundedRectSprite("LeSoCo_4K_Apple_RoundedCard", 72f, 80f);
+            return s_VectorRoundedCardSprite;
+        }
+
+        /// <summary>
+        /// Generates a medium Apple-style inset card / input field 9-slice Sprite (~12pt visual corner radius).
+        /// </summary>
+        public static Sprite GetVectorInnerCardSprite()
+        {
+            if (s_VectorInnerCardSprite != null) return s_VectorInnerCardSprite;
+            s_VectorInnerCardSprite = CreateProceduralRoundedRectSprite("LeSoCo_4K_Apple_InnerCard", 48f, 56f);
+            return s_VectorInnerCardSprite;
+        }
+
+        /// <summary>
+        /// Generates a pill/capsule 9-slice Sprite with full semicircle end caps for Apple-style pills and segmented controls.
+        /// </summary>
+        public static Sprite GetVectorCapsuleSprite()
+        {
+            if (s_VectorCapsuleSprite != null) return s_VectorCapsuleSprite;
+            s_VectorCapsuleSprite = CreateProceduralRoundedRectSprite("LeSoCo_4K_Apple_Capsule", 120f, 124f);
+            return s_VectorCapsuleSprite;
         }
 
         /// <summary>
@@ -947,6 +1006,129 @@ namespace LeSoCo.UI
                 if (pTmp != null)
                 {
                     pTmp.color = TextMuted;
+                    ApplyCrispSDFText(pTmp);
+                }
+            }
+        }
+
+        // --- Apple Dark Pro Surface Helpers ---
+
+        public static void ApplyAppleGlassCard(GameObject go, Color? bgColor = null, Color? borderColor = null, bool addShadow = true)
+        {
+            if (go == null) return;
+            var img = go.GetComponent<Image>();
+            if (img != null)
+            {
+                img.sprite = GetVectorRoundedCardSprite();
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = 1f;
+                img.color = bgColor ?? AppleGlassBg;
+            }
+
+            var surf = go.GetComponent<AppleRoundedSurface>() ?? go.AddComponent<AppleRoundedSurface>();
+            surf.shape = AppleSurfaceShape.RoundedCard;
+
+            var outline = go.GetComponent<Outline>() ?? go.AddComponent<Outline>();
+            outline.effectColor = borderColor ?? AppleGlassBorder;
+            outline.effectDistance = new Vector2(1f, -1f);
+            outline.enabled = true;
+
+            if (addShadow)
+            {
+                var shadow = go.GetComponent<Shadow>() ?? go.AddComponent<Shadow>();
+                shadow.effectColor = DropShadow;
+                shadow.effectDistance = new Vector2(0f, -6f);
+                shadow.enabled = true;
+            }
+        }
+
+        public static void ApplyAppleInnerCard(GameObject go, Color? bgColor = null, Color? borderColor = null)
+        {
+            if (go == null) return;
+            var img = go.GetComponent<Image>();
+            if (img != null)
+            {
+                img.sprite = GetVectorInnerCardSprite();
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = 1f;
+                img.color = bgColor ?? AppleCardSurface;
+            }
+
+            var surf = go.GetComponent<AppleRoundedSurface>() ?? go.AddComponent<AppleRoundedSurface>();
+            surf.shape = AppleSurfaceShape.InnerCard;
+
+            var outline = go.GetComponent<Outline>() ?? go.AddComponent<Outline>();
+            outline.effectColor = borderColor ?? AppleDivider;
+            outline.effectDistance = new Vector2(1f, -1f);
+            outline.enabled = true;
+        }
+
+        public static void ApplyApplePill(GameObject go, Color bgColor, Color? borderColor = null)
+        {
+            if (go == null) return;
+            var img = go.GetComponent<Image>();
+            if (img != null)
+            {
+                img.sprite = GetVectorCapsuleSprite();
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = 1f;
+                img.color = bgColor;
+            }
+
+            var surf = go.GetComponent<AppleRoundedSurface>() ?? go.AddComponent<AppleRoundedSurface>();
+            surf.shape = AppleSurfaceShape.Capsule;
+
+            if (borderColor.HasValue)
+            {
+                var outline = go.GetComponent<Outline>() ?? go.AddComponent<Outline>();
+                outline.effectColor = borderColor.Value;
+                outline.effectDistance = new Vector2(1f, -1f);
+                outline.enabled = true;
+            }
+
+            var tmp = go.GetComponentInChildren<TMP_Text>(true);
+            if (tmp != null) ApplyCrispSDFText(tmp);
+        }
+
+        public static void ApplyAppleCircle(GameObject go, Color bgColor, Color? borderColor = null)
+        {
+            if (go == null) return;
+            var img = go.GetComponent<Image>();
+            if (img != null)
+            {
+                img.sprite = GetVectorCircleSprite();
+                img.type = Image.Type.Simple;
+                img.color = bgColor;
+            }
+
+            var surf = go.GetComponent<AppleRoundedSurface>() ?? go.AddComponent<AppleRoundedSurface>();
+            surf.shape = AppleSurfaceShape.Circle;
+
+            if (borderColor.HasValue)
+            {
+                var outline = go.GetComponent<Outline>() ?? go.AddComponent<Outline>();
+                outline.effectColor = borderColor.Value;
+                outline.effectDistance = new Vector2(1f, -1f);
+                outline.enabled = true;
+            }
+        }
+
+        public static void ApplyAppleInputStyling(TMP_InputField input)
+        {
+            if (input == null) return;
+            ApplyAppleInnerCard(input.gameObject, AppleInputBg, AppleGlassBorder);
+
+            if (input.textComponent != null)
+            {
+                input.textComponent.color = AppleTextPrimary;
+                ApplyCrispSDFText(input.textComponent);
+            }
+            if (input.placeholder != null)
+            {
+                var pTmp = input.placeholder.GetComponent<TextMeshProUGUI>();
+                if (pTmp != null)
+                {
+                    pTmp.color = AppleTextMuted;
                     ApplyCrispSDFText(pTmp);
                 }
             }

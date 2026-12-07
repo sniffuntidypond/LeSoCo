@@ -554,8 +554,37 @@ namespace LeSoCo.UI
             }
         }
 
+        private bool IsAppleStudioLayout()
+        {
+            return StudioNavigationController.Instance != null ||
+                   FindFirstObjectByType<StudioNavigationController>(FindObjectsInactive.Include) != null;
+        }
+
         public void ApplyModernDashboardStyling()
         {
+            bool isApple = IsAppleStudioLayout();
+            if (isApple)
+            {
+                if (compareButton != null)
+                {
+                    bool isCoach = currentTargetMode == RecordTargetMode.Coach;
+                    compareButton.interactable = !isCoach;
+                    var txt = compareButton.GetComponentInChildren<TextMeshProUGUI>();
+                    if (txt != null) txt.color = !isCoach ? ModernUITheme.AppleCyan : new Color(1f, 1f, 1f, 0.30f);
+                }
+                if (titleInput != null) ModernUITheme.ApplyAppleInputStyling(titleInput);
+                if (athleteInput != null) ModernUITheme.ApplyAppleInputStyling(athleteInput);
+                if (loadDropdown != null)
+                {
+                    ModernUITheme.ApplyAppleInnerCard(loadDropdown.gameObject, ModernUITheme.AppleInputBg, ModernUITheme.AppleGlassBorder);
+                    if (loadDropdown.captionText != null) loadDropdown.captionText.color = ModernUITheme.AppleTextPrimary;
+                }
+                UpdateModeButtonVisuals();
+                EnsureRecordingGlowUI();
+                UpdateRecordingGlowVisuals();
+                return;
+            }
+
             if (recordButton != null)
             {
                 var img = recordButton.GetComponent<Image>();
@@ -986,12 +1015,36 @@ namespace LeSoCo.UI
                     dashboardIconFrameOutline.effectDistance = new Vector2(2f, -2f);
                 }
             }
+
+            if (recordingIndicator != null)
+            {
+                recordingIndicator.color = isRec
+                    ? Color.Lerp(new Color(0.65f, 0.12f, 0.12f, 1f), ModernUITheme.AppleRed, pulse)
+                    : ModernUITheme.AppleGreen;
+            }
+
+            if (IsAppleStudioLayout() && recordButton != null)
+            {
+                var recOutline = recordButton.GetComponent<Outline>();
+                if (recOutline != null)
+                {
+                    recOutline.effectColor = isRec
+                        ? new Color(1f, 0.35f, 0.32f, Mathf.Lerp(0.45f, 0.95f, pulse))
+                        : new Color(1f, 0.27f, 0.23f, 0.25f);
+                    recOutline.effectDistance = isRec ? new Vector2(2.5f, -2.5f) : new Vector2(1f, -1f);
+                }
+            }
         }
 
         private void ResolveUIReferences()
         {
             if (saveButton == null) saveButton = saveTraineeButton;
             if (loadButton == null) loadButton = loadTraineeButton;
+
+            if (IsAppleStudioLayout())
+            {
+                return;
+            }
 
             var panelGO = GameObject.Find("RecordingDashboard_AutoBuilt");
             if (panelGO != null)
@@ -1405,20 +1458,27 @@ namespace LeSoCo.UI
         public void UpdateModeButtonVisuals()
         {
             bool isCoach = currentTargetMode == RecordTargetMode.Coach;
+            bool isApple = IsAppleStudioLayout();
 
             if (traineeModeButton != null)
             {
                 var img = traineeModeButton.GetComponent<Image>();
                 if (img != null)
                 {
-                    img.color = !isCoach ? ModernUITheme.BtnTraineeActive : ModernUITheme.BtnInactiveMode;
+                    img.color = !isCoach
+                        ? ModernUITheme.BtnTraineeActive
+                        : (isApple ? ModernUITheme.ApplePillInactive : ModernUITheme.BtnInactiveMode);
                 }
                 var txt = traineeModeButton.GetComponentInChildren<TextMeshProUGUI>();
                 if (txt != null)
                 {
                     txt.color = !isCoach ? ModernUITheme.TextPrimary : ModernUITheme.TextSecondary;
+                    if (isApple) txt.fontStyle = !isCoach ? FontStyles.Bold : FontStyles.Normal;
                 }
-                ModernUITheme.ApplyButtonOutline(traineeModeButton.gameObject, !isCoach ? new Color(0.01f, 0.52f, 0.78f, 0.6f) : ModernUITheme.BtnSlateBorder);
+                if (!isApple)
+                {
+                    ModernUITheme.ApplyButtonOutline(traineeModeButton.gameObject, !isCoach ? new Color(0.01f, 0.52f, 0.78f, 0.6f) : ModernUITheme.BtnSlateBorder);
+                }
             }
 
             if (coachModeButton != null)
@@ -1426,14 +1486,20 @@ namespace LeSoCo.UI
                 var img = coachModeButton.GetComponent<Image>();
                 if (img != null)
                 {
-                    img.color = isCoach ? ModernUITheme.BtnCoachActive : ModernUITheme.BtnInactiveMode;
+                    img.color = isCoach
+                        ? ModernUITheme.BtnCoachActive
+                        : (isApple ? ModernUITheme.ApplePillInactive : ModernUITheme.BtnInactiveMode);
                 }
                 var txt = coachModeButton.GetComponentInChildren<TextMeshProUGUI>();
                 if (txt != null)
                 {
                     txt.color = isCoach ? ModernUITheme.TextPrimary : ModernUITheme.TextSecondary;
+                    if (isApple) txt.fontStyle = isCoach ? FontStyles.Bold : FontStyles.Normal;
                 }
-                ModernUITheme.ApplyButtonOutline(coachModeButton.gameObject, isCoach ? new Color(0.85f, 0.47f, 0.02f, 0.6f) : ModernUITheme.BtnSlateBorder);
+                if (!isApple)
+                {
+                    ModernUITheme.ApplyButtonOutline(coachModeButton.gameObject, isCoach ? new Color(0.85f, 0.47f, 0.02f, 0.6f) : ModernUITheme.BtnSlateBorder);
+                }
             }
 
             if (compareButton != null)
