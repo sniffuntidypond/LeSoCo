@@ -194,7 +194,7 @@ namespace LeSoCo.UI
         /// </summary>
         public static Sprite GetVectorCardSprite()
         {
-            if (s_VectorCardSprite != null) return s_VectorCardSprite;
+            if (s_VectorCardSprite != null && s_VectorCardSprite.texture != null) return s_VectorCardSprite;
             s_VectorCardSprite = CreateProceduralRoundedRectSprite("LeSoCo_4K_Vector9Slice_Card", 16f, 32f);
             return s_VectorCardSprite;
         }
@@ -204,7 +204,7 @@ namespace LeSoCo.UI
         /// </summary>
         public static Sprite GetVectorRoundedCardSprite()
         {
-            if (s_VectorRoundedCardSprite != null) return s_VectorRoundedCardSprite;
+            if (s_VectorRoundedCardSprite != null && s_VectorRoundedCardSprite.texture != null) return s_VectorRoundedCardSprite;
             s_VectorRoundedCardSprite = CreateProceduralRoundedRectSprite("LeSoCo_4K_Apple_RoundedCard", 72f, 80f);
             return s_VectorRoundedCardSprite;
         }
@@ -214,7 +214,7 @@ namespace LeSoCo.UI
         /// </summary>
         public static Sprite GetVectorInnerCardSprite()
         {
-            if (s_VectorInnerCardSprite != null) return s_VectorInnerCardSprite;
+            if (s_VectorInnerCardSprite != null && s_VectorInnerCardSprite.texture != null) return s_VectorInnerCardSprite;
             s_VectorInnerCardSprite = CreateProceduralRoundedRectSprite("LeSoCo_4K_Apple_InnerCard", 48f, 56f);
             return s_VectorInnerCardSprite;
         }
@@ -224,7 +224,7 @@ namespace LeSoCo.UI
         /// </summary>
         public static Sprite GetVectorCapsuleSprite()
         {
-            if (s_VectorCapsuleSprite != null) return s_VectorCapsuleSprite;
+            if (s_VectorCapsuleSprite != null && s_VectorCapsuleSprite.texture != null) return s_VectorCapsuleSprite;
             s_VectorCapsuleSprite = CreateProceduralRoundedRectSprite("LeSoCo_4K_Apple_Capsule", 120f, 124f);
             return s_VectorCapsuleSprite;
         }
@@ -235,7 +235,7 @@ namespace LeSoCo.UI
         /// </summary>
         public static Sprite GetVectorCircleSprite()
         {
-            if (s_VectorCircleSprite != null) return s_VectorCircleSprite;
+            if (s_VectorCircleSprite != null && s_VectorCircleSprite.texture != null) return s_VectorCircleSprite;
 
             const int size = 256;
             float center = size * 0.5f;
@@ -284,7 +284,7 @@ namespace LeSoCo.UI
         /// </summary>
         public static Sprite GetVectorCheckmarkSprite()
         {
-            if (s_VectorCheckmarkSprite != null) return s_VectorCheckmarkSprite;
+            if (s_VectorCheckmarkSprite != null && s_VectorCheckmarkSprite.texture != null) return s_VectorCheckmarkSprite;
 
             const int size = 128;
             Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
@@ -330,7 +330,7 @@ namespace LeSoCo.UI
         /// </summary>
         public static Sprite GetVectorDropdownArrowSprite()
         {
-            if (s_VectorDropdownArrowSprite != null) return s_VectorDropdownArrowSprite;
+            if (s_VectorDropdownArrowSprite != null && s_VectorDropdownArrowSprite.texture != null) return s_VectorDropdownArrowSprite;
 
             const int size = 128;
             Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
@@ -713,27 +713,53 @@ namespace LeSoCo.UI
         {
             if (img == null) return;
 
+            var surf = img.GetComponent<AppleRoundedSurface>();
+            if (surf != null)
+            {
+                surf.ApplySprite();
+                return;
+            }
+
             Sprite sp = img.sprite;
             if (sp != null)
             {
                 string spName = sp.name;
-                if (spName == "UISprite" || spName == "Background" || spName == "InputFieldBackground")
+                if (spName == "UISprite" || spName == "Background" || spName == "InputFieldBackground" ||
+                    (spName == "LeSoCo_4K_Vector9Slice_Card" && sp.texture == null))
                 {
                     img.sprite = GetVectorCardSprite();
                     img.type = Image.Type.Sliced;
                     img.pixelsPerUnitMultiplier = 1f;
                 }
-                else if (spName == "Knob")
+                else if (spName == "LeSoCo_4K_Apple_RoundedCard" && sp.texture == null)
+                {
+                    img.sprite = GetVectorRoundedCardSprite();
+                    img.type = Image.Type.Sliced;
+                    img.pixelsPerUnitMultiplier = 1f;
+                }
+                else if (spName == "LeSoCo_4K_Apple_InnerCard" && sp.texture == null)
+                {
+                    img.sprite = GetVectorInnerCardSprite();
+                    img.type = Image.Type.Sliced;
+                    img.pixelsPerUnitMultiplier = 1f;
+                }
+                else if (spName == "LeSoCo_4K_Apple_Capsule" && sp.texture == null)
+                {
+                    img.sprite = GetVectorCapsuleSprite();
+                    img.type = Image.Type.Sliced;
+                    img.pixelsPerUnitMultiplier = 1f;
+                }
+                else if (spName == "Knob" || (spName == "LeSoCo_4K_Vector_Circle" && sp.texture == null))
                 {
                     img.sprite = GetVectorCircleSprite();
                     img.type = Image.Type.Simple;
                 }
-                else if (spName == "Checkmark")
+                else if (spName == "Checkmark" || (spName == "LeSoCo_4K_Vector_Checkmark" && sp.texture == null))
                 {
                     img.sprite = GetVectorCheckmarkSprite();
                     img.type = Image.Type.Simple;
                 }
-                else if (spName == "DropdownArrow")
+                else if (spName == "DropdownArrow" || (spName == "LeSoCo_4K_Vector_DropdownArrow" && sp.texture == null))
                 {
                     img.sprite = GetVectorDropdownArrowSprite();
                     img.type = Image.Type.Simple;

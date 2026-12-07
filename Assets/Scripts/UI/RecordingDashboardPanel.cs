@@ -1975,7 +1975,14 @@ namespace LeSoCo.UI
 
                 if (txt != null)
                 {
-                    txt.text = "<size=200%>\u25CF</size>";
+                    if (IsAppleStudioLayout())
+                    {
+                        txt.text = isRec ? "\u25CF  Rec..." : "\u25CF  Record";
+                    }
+                    else
+                    {
+                        txt.text = "<size=200%>\u25CF</size>";
+                    }
                     txt.color = canRecord ? ModernUITheme.TextPrimary : new Color(1f, 1f, 1f, 0.40f);
                 }
                 if (img != null)
@@ -2043,6 +2050,7 @@ namespace LeSoCo.UI
             if (playButton != null)
             {
                 bool hasMotion = HasRecordedMotion();
+                bool isApple = IsAppleStudioLayout();
                 var txt = playButton.GetComponentInChildren<TextMeshProUGUI>();
                 var img = playButton.GetComponent<Image>();
 
@@ -2050,7 +2058,7 @@ namespace LeSoCo.UI
                 {
                     if (txt != null)
                     {
-                        txt.text = "<size=150%><b>||</b></size>";
+                        txt.text = isApple ? "||  Pause" : "<size=150%><b>||</b></size>";
                         txt.color = ModernUITheme.TextPrimary;
                     }
                     if (img != null)
@@ -2063,7 +2071,7 @@ namespace LeSoCo.UI
                 {
                     if (txt != null)
                     {
-                        txt.text = "<size=200%>\u25B6</size>";
+                        txt.text = isApple ? "\u25B6  Play" : "<size=200%>\u25B6</size>";
                         txt.color = ModernUITheme.TextPrimary;
                     }
                     if (img != null)
@@ -2076,7 +2084,7 @@ namespace LeSoCo.UI
                 {
                     if (txt != null)
                     {
-                        txt.text = "<size=200%>\u25B6</size>";
+                        txt.text = isApple ? "\u25B6  Play" : "<size=200%>\u25B6</size>";
                         txt.color = new Color(1f, 1f, 1f, 0.35f);
                     }
                     if (img != null)
@@ -2090,6 +2098,7 @@ namespace LeSoCo.UI
             // Sync polish button icon, styling, and tooltip
             if (polishButton != null)
             {
+                bool isApple = IsAppleStudioLayout();
                 var txt = polishButton.GetComponentInChildren<TextMeshProUGUI>();
                 var img = polishButton.GetComponent<Image>();
 
@@ -2104,13 +2113,21 @@ namespace LeSoCo.UI
                     }
                     if (txt != null)
                     {
-                        txt.text = isShowingRaw 
-                            ? "<line-height=55%><size=130%><color=#FDE68A><b>~</b></color></size>\n<size=130%><color=#FFFFFF55>_</color></size></line-height>" 
-                            : "<line-height=55%><size=130%><color=#FFFFFF55>~</color></size>\n<size=130%><color=#CFFAFE><b>_</b></color></size></line-height>";
+                        if (isApple)
+                        {
+                            txt.text = isShowingRaw ? "Raw IMU" : "Smoothed";
+                            txt.color = ModernUITheme.TextPrimary;
+                        }
+                        else
+                        {
+                            txt.text = isShowingRaw 
+                                ? "<line-height=55%><size=130%><color=#FDE68A><b>~</b></color></size>\n<size=130%><color=#FFFFFF55>_</color></size></line-height>" 
+                                : "<line-height=55%><size=130%><color=#FFFFFF55>~</color></size>\n<size=130%><color=#CFFAFE><b>_</b></color></size></line-height>";
+                        }
                     }
                     TooltipTrigger.SetTooltip(polishButton, isShowingRaw 
-                        ? "<b>Active: Raw Sensor Data (~)</b>\nClick or press 'P' to switch to Polished (_)" 
-                        : "<b>Active: Polished Motion (_)</b>\nClick or press 'P' to switch to Raw (~)");
+                        ? "<b>Active: Raw Sensor Data</b>\nClick or press 'P' to switch to Smoothed" 
+                        : "<b>Active: Smoothed Motion</b>\nClick or press 'P' to switch to Raw IMU");
                 }
                 else
                 {
@@ -2120,10 +2137,10 @@ namespace LeSoCo.UI
                     }
                     if (txt != null)
                     {
-                        txt.text = "<line-height=55%><size=130%>~</size>\n<size=130%>_</size></line-height>";
-                        txt.color = ModernUITheme.TextSecondary;
+                        txt.text = isApple ? "Smooth" : "<line-height=55%><size=130%>~</size>\n<size=130%>_</size></line-height>";
+                        txt.color = isApple ? ModernUITheme.TextPrimary : ModernUITheme.TextSecondary;
                     }
-                    TooltipTrigger.SetTooltip(polishButton, "<b>Polish Motion (P)</b>\nSmooth sensor jitter and impact spikes");
+                    TooltipTrigger.SetTooltip(polishButton, "<b>Smooth Motion (P)</b>\nFilter IMU jitter and impact spikes");
                 }
             }
         }
@@ -2663,7 +2680,7 @@ namespace LeSoCo.UI
                 var txt = playButton.GetComponentInChildren<TextMeshProUGUI>();
                 if (txt != null)
                 {
-                    txt.text = "<size=200%>\u25B6</size>";
+                    txt.text = IsAppleStudioLayout() ? "\u25B6  Play" : "<size=200%>\u25B6</size>";
                     txt.color = new Color(1f, 1f, 1f, 0.35f);
                 }
             }

@@ -417,7 +417,12 @@ namespace LeSoCo.UI
             if (playPauseText != null && replayManager != null)
             {
                 bool hasMotion = replayManager.HasPlayableMotion();
-                if (playPauseText.text.Contains("\u25B6") || playPauseText.text.Contains("||") || playPauseText.text.Contains("⏸"))
+                bool isApple = StudioNavigationController.Instance != null;
+                if (isApple)
+                {
+                    playPauseText.text = replayManager.isPlaying ? "||  Pause" : "\u25B6  Play";
+                }
+                else if (playPauseText.text.Contains("\u25B6") || playPauseText.text.Contains("||") || playPauseText.text.Contains("⏸"))
                 {
                     playPauseText.text = replayManager.isPlaying ? "<size=150%><b>||</b></size>" : "<size=200%>\u25B6</size>";
                 }

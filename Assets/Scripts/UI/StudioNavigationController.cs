@@ -245,7 +245,7 @@ namespace LeSoCo.UI
             }
             if (jogPopoverToggleText != null)
             {
-                jogPopoverToggleText.text = open ? "Dial \u25B4" : "Dial \u25BE";
+                jogPopoverToggleText.text = open ? "Dial ^" : "Dial v";
                 jogPopoverToggleText.color = ModernUITheme.AppleTextPrimary;
             }
         }

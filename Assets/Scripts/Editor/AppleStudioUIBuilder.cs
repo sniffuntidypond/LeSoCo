@@ -425,10 +425,10 @@ namespace LeSoCo.EditorScripts
             GameObject transportCard = CreateInnerCard("Transport_Card", tabGO.transform, 12, 10);
             CreateSectionCaption("Transport_Caption", "SESSION CONTROLS", transportCard.transform);
 
-            GameObject recRow = CreateFlexRow("Record_Row", transportCard.transform, 56f, 8f);
-            Button recordBtn = CreateFlexPillButton("Record_Button", "\u25CF  Record", recRow.transform, 56f, ModernUITheme.AppleRed, ModernUITheme.AppleTextPrimary, 14f);
-            Button stopBtn = CreateFlexPillButton("Stop_Button", "\u25A0  Stop", recRow.transform, 56f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 14f, ModernUITheme.AppleGlassBorder);
-            Button playBtn = CreateFlexPillButton("Play_Button", "\u25B6  Play", recRow.transform, 56f, ModernUITheme.AppleGreen, ModernUITheme.AppleTextPrimary, 14f);
+            GameObject recRow = CreateFlexRow("Record_Row", transportCard.transform, 52f, 8f);
+            Button recordBtn = CreateFlexRoundedButton("Record_Button", "\u25CF  Record", recRow.transform, 52f, ModernUITheme.AppleRed, ModernUITheme.AppleTextPrimary, 14f);
+            Button stopBtn = CreateFlexRoundedButton("Stop_Button", "\u25A0  Stop", recRow.transform, 52f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 14f, ModernUITheme.AppleGlassBorder);
+            Button playBtn = CreateFlexRoundedButton("Play_Button", "\u25B6  Play", recRow.transform, 52f, ModernUITheme.AppleGreen, ModernUITheme.AppleTextPrimary, 14f);
 
             dashboard.recordButton = recordBtn;
             dashboard.stopButton = stopBtn;
@@ -436,9 +436,9 @@ namespace LeSoCo.EditorScripts
 
             // 3. Plain-English Motion Actions Row (Smooth | Compare | New Session)
             GameObject actionRow = CreateFlexRow("Action_Row", transportCard.transform, 38f, 8f);
-            Button polishBtn = CreateFlexPillButton("Polish_Button", "Smooth", actionRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 12.5f, ModernUITheme.AppleDivider);
-            Button compareBtn = CreateFlexPillButton("Compare_Button", "Compare", actionRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleCyan, 12.5f, ModernUITheme.AppleDivider);
-            Button resetBtn = CreateFlexPillButton("Reset_Button", "New Session", actionRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 12.5f, ModernUITheme.AppleDivider);
+            Button polishBtn = CreateFlexRoundedButton("Polish_Button", "Smooth", actionRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 12.5f, ModernUITheme.AppleDivider);
+            Button compareBtn = CreateFlexRoundedButton("Compare_Button", "Compare", actionRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleCyan, 12.5f, ModernUITheme.AppleDivider);
+            Button resetBtn = CreateFlexRoundedButton("Reset_Button", "New Session", actionRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 12.5f, ModernUITheme.AppleDivider);
 
             dashboard.polishButton = polishBtn;
             dashboard.compareButton = compareBtn;
@@ -464,9 +464,9 @@ namespace LeSoCo.EditorScripts
             dashboard.athleteInput = athleteInput;
 
             GameObject saveLoadRow = CreateFlexRow("SaveLoad_Row", clipCard.transform, 38f, 8f);
-            Button saveBtn = CreateFlexPillButton("Save_Button", "Save Clip", saveLoadRow.transform, 38f, ModernUITheme.AppleBlue, ModernUITheme.AppleTextPrimary, 13f);
-            Button loadBtn = CreateFlexPillButton("Load_Button", "Open...", saveLoadRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 13f, ModernUITheme.AppleGlassBorder);
-            Button folderBtn = CreateFlexPillButton("Folder_Button", "Folder", saveLoadRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextSecondary, 12.5f, ModernUITheme.AppleDivider);
+            Button saveBtn = CreateFlexRoundedButton("Save_Button", "Save Clip", saveLoadRow.transform, 38f, ModernUITheme.AppleBlue, ModernUITheme.AppleTextPrimary, 13f);
+            Button loadBtn = CreateFlexRoundedButton("Load_Button", "Open...", saveLoadRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 13f, ModernUITheme.AppleGlassBorder);
+            Button folderBtn = CreateFlexRoundedButton("Folder_Button", "Folder", saveLoadRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextSecondary, 12.5f, ModernUITheme.AppleDivider);
             folderBtn.GetComponent<LayoutElement>().flexibleWidth = 0.72f;
 
             dashboard.saveButton = saveBtn;
@@ -744,7 +744,7 @@ namespace LeSoCo.EditorScripts
             vlg.childForceExpandHeight = false;
 
             // --- ROW 1: Scrubber Track Row ---
-            GameObject scrubRow = CreateFlexRow("Scrubber_Row", innerGO.transform, 32f, 12f);
+            GameObject scrubRow = CreateFlexRow("Scrubber_Row", innerGO.transform, 32f, 12f, forceExpandWidth: false);
 
             TextMeshProUGUI frameTxt = CreateText("Frame_Text", "Frame: 0", scrubRow.transform, 12.5f, ModernUITheme.AppleCyan, FontStyles.Bold, TextAlignmentOptions.Left);
             var frameLE = frameTxt.gameObject.AddComponent<LayoutElement>();
@@ -813,10 +813,10 @@ namespace LeSoCo.EditorScripts
             controller.tagPoseBtn = tagPoseBtn;
 
             // --- ROW 2: Transport & Milestone Navigation Row ---
-            GameObject transportRow = CreateFlexRow("Transport_Row", innerGO.transform, 36f, 10f);
+            GameObject transportRow = CreateFlexRow("Transport_Row", innerGO.transform, 36f, 10f, forceExpandWidth: false);
 
             // Play / Pause + Single Frame Steppers
-            Button playPauseBtn = CreateApplePillButton("PlayPause_Btn", "\u25B6  PLAY", transportRow.transform, 96f, 34f, ModernUITheme.AppleGreen, ModernUITheme.AppleTextPrimary, null, 12.5f);
+            Button playPauseBtn = CreateApplePillButton("PlayPause_Btn", "\u25B6  Play", transportRow.transform, 96f, 34f, ModernUITheme.AppleGreen, ModernUITheme.AppleTextPrimary, null, 12.5f);
             playPauseBtn.onClick.AddListener(controller.TogglePlayPause);
             controller.playPauseButton = playPauseBtn;
             controller.playPauseText = playPauseBtn.GetComponentInChildren<TextMeshProUGUI>();
@@ -868,7 +868,7 @@ namespace LeSoCo.EditorScripts
             CreateFlexibleSpacer(transportRow.transform);
 
             // Precision Jog-Shuttle Popover Toggle Button
-            Button dialToggleBtn = CreateApplePillButton("Dial_Toggle_Btn", "Dial \u25BE", transportRow.transform, 84f, 34f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, ModernUITheme.AppleGlassBorder, 12.5f);
+            Button dialToggleBtn = CreateApplePillButton("Dial_Toggle_Btn", "Dial v", transportRow.transform, 84f, 34f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, ModernUITheme.AppleGlassBorder, 12.5f);
             nav.jogPopoverToggleButton = dialToggleBtn;
             nav.jogPopoverToggleBg = dialToggleBtn.GetComponent<Image>();
             nav.jogPopoverToggleText = dialToggleBtn.GetComponentInChildren<TextMeshProUGUI>();
@@ -1059,7 +1059,7 @@ namespace LeSoCo.EditorScripts
             return cardGO;
         }
 
-        private static GameObject CreateFlexRow(string name, Transform parent, float height, float spacing)
+        private static GameObject CreateFlexRow(string name, Transform parent, float height, float spacing, bool forceExpandWidth = true)
         {
             GameObject rowGO = new GameObject(name, typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
             rowGO.transform.SetParent(parent, false);
@@ -1072,7 +1072,7 @@ namespace LeSoCo.EditorScripts
             hlg.childAlignment = TextAnchor.MiddleCenter;
             hlg.childControlWidth = true;
             hlg.childControlHeight = true;
-            hlg.childForceExpandWidth = true;
+            hlg.childForceExpandWidth = forceExpandWidth;
             hlg.childForceExpandHeight = false;
             return rowGO;
         }
@@ -1125,6 +1125,30 @@ namespace LeSoCo.EditorScripts
             le.preferredHeight = height;
             le.flexibleWidth = 1f;
             ModernUITheme.ApplyApplePill(btnGO, bgColor, borderColor);
+
+            TextMeshProUGUI tmp = CreateText("Text", label, btnGO.transform, fontSize, textColor, FontStyles.Bold, TextAlignmentOptions.Center);
+            StretchFill(tmp.rectTransform);
+            tmp.raycastTarget = false;
+            return btnGO.GetComponent<Button>();
+        }
+
+        private static Button CreateFlexRoundedButton(
+            string name,
+            string label,
+            Transform parent,
+            float height,
+            Color bgColor,
+            Color textColor,
+            float fontSize = 13f,
+            Color? borderColor = null)
+        {
+            GameObject btnGO = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(LayoutElement));
+            btnGO.transform.SetParent(parent, false);
+            var le = btnGO.GetComponent<LayoutElement>();
+            le.minHeight = height;
+            le.preferredHeight = height;
+            le.flexibleWidth = 1f;
+            ModernUITheme.ApplyAppleInnerCard(btnGO, bgColor, borderColor ?? new Color(1f, 1f, 1f, 0.08f));
 
             TextMeshProUGUI tmp = CreateText("Text", label, btnGO.transform, fontSize, textColor, FontStyles.Bold, TextAlignmentOptions.Center);
             StretchFill(tmp.rectTransform);

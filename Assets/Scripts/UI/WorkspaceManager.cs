@@ -105,7 +105,8 @@ namespace LeSoCo.UI
                 }
                 if (mainCanvas != null)
                 {
-                    ModernUITheme.ConfigureCanvasFor4K(mainCanvas, 0.82f);
+                    float targetScale = IsAppleStudioLayoutActive() ? 0.88f : 0.82f;
+                    ModernUITheme.ConfigureCanvasFor4K(mainCanvas, targetScale);
 
                     Transform canvasRogue = mainCanvas.transform.Find("SplitScreen_Btn");
                     if (canvasRogue != null)
