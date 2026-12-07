@@ -1417,8 +1417,7 @@ namespace LeSoCo.VideoEditor
             if (oldNavSaveTrim != null) Destroy(oldNavSaveTrim.gameObject);
 
             Transform headerMediaPool = FindDeepChild(ct, "Header_MediaPool");
-            Transform oldMediaPoolSub = headerMediaPool != null ? headerMediaPool.Find("Sub") : null;
-            if (oldMediaPoolSub != null) Destroy(oldMediaPoolSub.gameObject);
+            if (headerMediaPool != null) ConfigureMediaPoolHeader(headerMediaPool);
 
             Transform navRight = FindDeepChild(ct, "Right_Actions");
             if (navRight != null)
@@ -6220,9 +6219,7 @@ namespace LeSoCo.VideoEditor
             headerGO.GetComponent<Image>().color = ModernUITheme.ResolveHeaderBg;
             ModernUITheme.ApplyCardOutline(headerGO, ModernUITheme.ResolveBorder);
 
-            GameObject titleText = CreateRuntimeText("Title", "📁 MEDIA POOL", headerGO.transform, 12, ModernUITheme.TextPrimary, font);
-            titleText.GetComponent<RectTransform>().anchoredPosition = new Vector2(10, 0);
-            titleText.GetComponent<TextMeshProUGUI>().fontStyle = FontStyles.Bold;
+            ConfigureMediaPoolHeader(headerGO.transform, font);
 
             // Media Pool Content Stack
             GameObject contentGO = new GameObject("Pool_Content", typeof(RectTransform), typeof(VerticalLayoutGroup));
@@ -7032,6 +7029,115 @@ namespace LeSoCo.VideoEditor
             iconImg.raycastTarget = false;
 
             return btn;
+        }
+
+        /// <summary>
+        /// Configures the Media Pool header strip with a centered folder logo icon and bold "MEDIA POOL" label.
+        /// Safely upgrades any legacy ungrouped Title or Sub children in existing scenes.
+        /// </summary>
+        public static void ConfigureMediaPoolHeader(Transform headerTransform, TMP_FontAsset font = null)
+        {
+            if (headerTransform == null) return;
+
+            Transform existingDirectTitle = headerTransform.Find("Title");
+            if (font == null && existingDirectTitle != null)
+            {
+                var oldTmp = existingDirectTitle.GetComponent<TextMeshProUGUI>();
+                if (oldTmp != null) font = oldTmp.font;
+            }
+            if (font == null)
+            {
+                font = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+            }
+
+            void RemoveChild(Transform child)
+            {
+                if (child == null) return;
+                if (Application.isPlaying) Destroy(child.gameObject);
+                else DestroyImmediate(child.gameObject);
+            }
+
+            RemoveChild(headerTransform.Find("Sub"));
+            RemoveChild(existingDirectTitle);
+
+            Transform groupT = headerTransform.Find("Title_Group");
+            GameObject groupGO;
+            if (groupT == null)
+            {
+                groupGO = new GameObject("Title_Group", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(ContentSizeFitter));
+                groupGO.transform.SetParent(headerTransform, false);
+                groupT = groupGO.transform;
+            }
+            else
+            {
+                groupGO = groupT.gameObject;
+            }
+
+            RectTransform groupRect = groupGO.GetComponent<RectTransform>();
+            groupRect.anchorMin = new Vector2(0.5f, 0.5f);
+            groupRect.anchorMax = new Vector2(0.5f, 0.5f);
+            groupRect.pivot = new Vector2(0.5f, 0.5f);
+            groupRect.anchoredPosition = Vector2.zero;
+
+            var hlg = groupGO.GetComponent<HorizontalLayoutGroup>() ?? groupGO.AddComponent<HorizontalLayoutGroup>();
+            hlg.childAlignment = TextAnchor.MiddleCenter;
+            hlg.spacing = 7f;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = true;
+            hlg.childForceExpandWidth = false;
+            hlg.childForceExpandHeight = false;
+
+            var csf = groupGO.GetComponent<ContentSizeFitter>() ?? groupGO.AddComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            Transform iconT = groupT.Find("Icon_MediaPool");
+            GameObject iconGO = iconT != null
+                ? iconT.gameObject
+                : new GameObject("Icon_MediaPool", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            if (iconT == null) iconGO.transform.SetParent(groupT, false);
+
+            var iconLayout = GetOrAddLayoutElement(iconGO);
+            iconLayout.preferredWidth = 15f;
+            iconLayout.preferredHeight = 15f;
+            iconLayout.minWidth = 15f;
+            iconLayout.minHeight = 15f;
+
+            var iconImg = iconGO.GetComponent<Image>() ?? iconGO.AddComponent<Image>();
+            iconImg.sprite = LoadHeaderIconSprite("icon_folder");
+            iconImg.preserveAspect = true;
+            iconImg.color = ModernUITheme.TextAccentCyan;
+            iconImg.raycastTarget = false;
+
+            Transform titleT = groupT.Find("Title");
+            GameObject titleGO = titleT != null
+                ? titleT.gameObject
+                : CreateRuntimeText("Title", "MEDIA POOL", groupT, 12, ModernUITheme.TextPrimary, font);
+            var titleTMP = titleGO.GetComponent<TextMeshProUGUI>();
+            if (titleTMP != null)
+            {
+                if (font != null) titleTMP.font = font;
+                titleTMP.text = "MEDIA POOL";
+                titleTMP.fontSize = 12;
+                titleTMP.fontStyle = FontStyles.Bold;
+                titleTMP.color = ModernUITheme.TextPrimary;
+                titleTMP.alignment = TextAlignmentOptions.Center;
+                titleTMP.enableWordWrapping = false;
+            }
+        }
+
+        private static Sprite LoadHeaderIconSprite(string iconName)
+        {
+            if (string.IsNullOrEmpty(iconName)) return null;
+            Sprite s = Resources.Load<Sprite>("Icons/" + iconName);
+            if (s != null) return s;
+#if UNITY_EDITOR
+            s = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/Icons/" + iconName + ".png");
+            if (s != null) return s;
+            s = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI Images/" + iconName + ".png");
+            if (s != null) return s;
+#endif
+            return null;
         }
 
         private static GameObject CreateRuntimeText(string name, string text, Transform parent, int fontSize, Color color, TMP_FontAsset font)
