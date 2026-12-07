@@ -18,6 +18,8 @@ namespace LeSoCo.UI
     /// <summary>
     /// Ensures procedural 4K SDF vector sprites and Liquid Glass specular rims are automatically bound
     /// on scene load, in Edit Mode, and in standalone builds.
+    /// Dynamically tunes pixelsPerUnitMultiplier on Capsule / CapsuleRim shapes so end caps are always
+    /// mathematically exact semicircles (radius = height / 2) like iOS stadium pill buttons.
     /// </summary>
     [ExecuteAlways]
     [RequireComponent(typeof(Image))]
@@ -26,6 +28,7 @@ namespace LeSoCo.UI
         public AppleSurfaceShape shape = AppleSurfaceShape.RoundedCard;
 
         private Image cachedImage;
+        private RectTransform cachedRect;
 
         private void Awake()
         {
@@ -37,9 +40,18 @@ namespace LeSoCo.UI
             ApplySprite();
         }
 
+        private void OnRectTransformDimensionsChange()
+        {
+            if (shape == AppleSurfaceShape.Capsule || shape == AppleSurfaceShape.CapsuleRim)
+            {
+                ApplyCapsulePpuMultiplier();
+            }
+        }
+
         public void ApplySprite()
         {
             if (cachedImage == null) cachedImage = GetComponent<Image>();
+            if (cachedRect == null) cachedRect = GetComponent<RectTransform>();
             if (cachedImage == null) return;
 
             switch (shape)
@@ -57,7 +69,7 @@ namespace LeSoCo.UI
                 case AppleSurfaceShape.Capsule:
                     cachedImage.sprite = ModernUITheme.GetVectorCapsuleSprite();
                     cachedImage.type = Image.Type.Sliced;
-                    cachedImage.pixelsPerUnitMultiplier = 1f;
+                    ApplyCapsulePpuMultiplier();
                     break;
                 case AppleSurfaceShape.Circle:
                     cachedImage.sprite = ModernUITheme.GetVectorCircleSprite();
@@ -81,9 +93,32 @@ namespace LeSoCo.UI
                 case AppleSurfaceShape.CapsuleRim:
                     cachedImage.sprite = ModernUITheme.GetVectorCapsuleRimSprite();
                     cachedImage.type = Image.Type.Sliced;
-                    cachedImage.pixelsPerUnitMultiplier = 1f;
+                    ApplyCapsulePpuMultiplier();
                     break;
             }
+        }
+
+        private void ApplyCapsulePpuMultiplier()
+        {
+            if (cachedImage == null) cachedImage = GetComponent<Image>();
+            if (cachedRect == null) cachedRect = GetComponent<RectTransform>();
+            if (cachedImage == null || cachedRect == null) return;
+
+            float h = cachedRect.rect.height;
+            if (h <= 1f)
+            {
+                h = cachedRect.sizeDelta.y;
+            }
+            if (h <= 1f)
+            {
+                var le = GetComponent<LayoutElement>();
+                if (le != null && le.preferredHeight > 1f) h = le.preferredHeight;
+            }
+            if (h <= 1f) h = 38f;
+
+            // Capsule sprite is 256x256 at 400 PPU with 126px slice border -> 31.5 UI units unscaled.
+            // Setting pixelsPerUnitMultiplier = 63f / h scales the border to exactly h * 0.5f (true semicircle caps).
+            cachedImage.pixelsPerUnitMultiplier = Mathf.Clamp(63f / h, 0.25f, 12f);
         }
     }
 }

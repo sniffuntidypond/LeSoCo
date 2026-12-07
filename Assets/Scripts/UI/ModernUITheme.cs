@@ -1218,12 +1218,12 @@ namespace LeSoCo.UI
             {
                 img.sprite = GetVectorCapsuleSprite();
                 img.type = Image.Type.Sliced;
-                img.pixelsPerUnitMultiplier = 1f;
                 img.color = bgColor;
             }
 
             var surf = go.GetComponent<AppleRoundedSurface>() ?? go.AddComponent<AppleRoundedSurface>();
             surf.shape = AppleSurfaceShape.Capsule;
+            surf.ApplySprite();
 
             RemoveLegacyOutline(go);
             if (borderColor.HasValue)
