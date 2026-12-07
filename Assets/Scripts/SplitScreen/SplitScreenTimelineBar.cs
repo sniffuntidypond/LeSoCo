@@ -360,23 +360,23 @@ namespace LeSoCo.SplitScreen
             int maxF = frameCount - 1;
             if (detection.isRunDetected)
             {
-                AddStageBlock("Run-Up", detection.runStartFrame, detection.runEndFrame, maxF, MotionStagesPrompt.ColorRun);
+                AddStageBlock("Run-Up", "RUN", detection.runStartFrame, detection.runEndFrame, maxF, MotionStagesPrompt.ColorRun, Color.white);
             }
             if (detection.isPreparationDetected)
             {
-                AddStageBlock("Preparation", detection.prepStartFrame, detection.prepEndFrame, maxF, MotionStagesPrompt.ColorPreparation);
+                AddStageBlock("Preparation", "PREP", detection.prepStartFrame, detection.prepEndFrame, maxF, MotionStagesPrompt.ColorPreparation, new Color(0.14f, 0.10f, 0.02f, 1f));
             }
             if (detection.isKickDetected)
             {
-                AddStageBlock("Kick", detection.kickStartFrame, detection.kickEndFrame, maxF, MotionStagesPrompt.ColorKick);
+                AddStageBlock("Kick", "KICK", detection.kickStartFrame, detection.kickEndFrame, maxF, MotionStagesPrompt.ColorKick, Color.white);
             }
             if (detection.isFollowThroughDetected)
             {
-                AddStageBlock("Follow-Through", detection.followStartFrame, detection.followEndFrame, maxF, MotionStagesPrompt.ColorFollow);
+                AddStageBlock("Follow-Through", "FOLLOW", detection.followStartFrame, detection.followEndFrame, maxF, MotionStagesPrompt.ColorFollow, Color.white);
             }
         }
 
-        private void AddStageBlock(string stageName, int startFrame, int endFrame, int maxF, Color stageColor)
+        private void AddStageBlock(string stageName, string shortLabel, int startFrame, int endFrame, int maxF, Color stageColor, Color labelColor)
         {
             float startNorm = Mathf.Clamp01((float)Mathf.Clamp(startFrame, 0, maxF) / maxF);
             float endNorm = Mathf.Clamp01((float)Mathf.Clamp(endFrame, 0, maxF) / maxF);
@@ -391,9 +391,34 @@ namespace LeSoCo.SplitScreen
             bRect.offsetMax = Vector2.zero;
 
             Image img = blockGO.GetComponent<Image>();
-            stageColor.a = 0.45f;
-            img.color = stageColor;
+            Color fillColor = stageColor;
+            fillColor.a = 0.48f;
+            img.color = fillColor;
             img.raycastTarget = false;
+
+            GameObject topBarGO = new GameObject("TopAccentBar", typeof(RectTransform), typeof(Image));
+            topBarGO.transform.SetParent(blockGO.transform, false);
+            RectTransform topRect = topBarGO.GetComponent<RectTransform>();
+            topRect.anchorMin = new Vector2(0f, 1f);
+            topRect.anchorMax = new Vector2(1f, 1f);
+            topRect.pivot = new Vector2(0.5f, 1f);
+            topRect.anchoredPosition = Vector2.zero;
+            topRect.sizeDelta = new Vector2(0f, 3f);
+            Image topImg = topBarGO.GetComponent<Image>();
+            Color accentColor = stageColor;
+            accentColor.a = 0.96f;
+            topImg.color = accentColor;
+            topImg.raycastTarget = false;
+
+            var lblTmp = CreateTMP("StageLabel", shortLabel, blockGO.transform, 9.5f, FontStyles.Bold, labelColor);
+            RectTransform lblRect = lblTmp.GetComponent<RectTransform>();
+            lblRect.anchorMin = Vector2.zero;
+            lblRect.anchorMax = Vector2.one;
+            lblRect.offsetMin = new Vector2(4f, 2f);
+            lblRect.offsetMax = new Vector2(-4f, -3f);
+            lblTmp.alignment = TextAlignmentOptions.TopRight;
+            lblTmp.enableWordWrapping = false;
+            lblTmp.overflowMode = TextOverflowModes.Truncate;
         }
 
         public void ClearStageHighlights()
