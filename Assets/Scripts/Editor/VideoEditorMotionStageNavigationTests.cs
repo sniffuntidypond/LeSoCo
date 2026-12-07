@@ -43,6 +43,9 @@ namespace LeSoCo.EditorScripts
             Test("Coach UI stage pop-up shows active stage after clicking Auto Detect", TestCoachPopupShowsActiveStageAfterAutoDetectClick, ref passed, ref failed);
             Test("Video Editor Auto Detect only analyzes and highlights the non-trimmed section", TestVideoEditorAutoDetectOnlyUsesNonTrimmedSection, ref passed, ref failed);
             Test("Save Trimmed .LSC trims active clip in memory without writing to computer", TestSaveTrimmedLscTrimsInMemoryWithoutWritingToComputer, ref passed, ref failed);
+            Test("Split Screen timeline bars hide stage highlights unless Auto Detect button is clicked", TestSplitScreenTimelineBarsRequireAutoDetectClick, ref passed, ref failed);
+            Test("Video Editor timeline hides auto-detected stages unless Auto Detect was clicked in Split Screen", TestVideoEditorTimelineRequiresSplitScreenAutoDetect, ref passed, ref failed);
+            Test("Coach UI ReplayControllerPanel timeline hides auto-detected stages unless Auto Detect was clicked in Split Screen", TestReplayPanelTimelineRequiresSplitScreenAutoDetect, ref passed, ref failed);
 
             Debug.Log("=========================================================");
             Debug.Log($"[TEST SUMMARY] Total: {passed + failed} | Passed: {passed} | Failed: {failed}");
@@ -829,6 +832,228 @@ namespace LeSoCo.EditorScripts
                 if (File.Exists(explicitExportPath)) File.Delete(explicitExportPath);
                 LeSoCo.VideoEditor.VideoEditorController.ClearActiveSessionHandoff();
                 UnityEngine.Object.DestroyImmediate(editorRoot);
+            }
+        }
+
+        private static void TestSplitScreenTimelineBarsRequireAutoDetectClick()
+        {
+            CoachTraineeSplitScreenController.ClearAllAutoDetectHandoff();
+            var (root, controller) = CreateTestHarness();
+            try
+            {
+                controller.EnsureDualTimelineBars();
+                Assert(controller.traineeTimelineBar != null && controller.coachTimelineBar != null,
+                    "Expected both Trainee and Coach timeline bars to exist.");
+
+                // Even if EnsureStagesDetected / JumpToNextStage / UpdateAllUI / SetActiveTargetSide run,
+                // timeline bars MUST NOT show stage highlights if Auto Detect button was never clicked.
+                controller.EnsureStagesDetected();
+                controller.JumpToNextStage();
+                controller.SetActiveTargetSide(CoachTraineeSplitScreenController.SplitScreenTargetSide.Coach, showNotification: false);
+                controller.UpdateAllUI();
+
+                Transform traineeTrack = controller.traineeTimelineBar.transform.Find("Lanes_Container/Lane_V1/Block_Track_V1/Stage_Highlights_Track");
+                Transform coachTrack = controller.coachTimelineBar.transform.Find("Lanes_Container/Lane_V1/Block_Track_V1/Stage_Highlights_Track");
+                Assert(traineeTrack != null && traineeTrack.childCount == 0,
+                    $"Trainee timeline bar must have 0 stage blocks without Auto Detect click, got {traineeTrack?.childCount ?? -1}.");
+                Assert(coachTrack != null && coachTrack.childCount == 0,
+                    $"Coach timeline bar must have 0 stage blocks without Auto Detect click, got {coachTrack?.childCount ?? -1}.");
+
+                // Clicking Auto Detect button in Split Screen populates stage highlights on the timeline bars
+                controller.autoDetectStagesButton.onClick.Invoke();
+                MotionStagesPrompt.Dismiss();
+
+                Assert((traineeTrack.childCount > 0 || coachTrack.childCount > 0),
+                    "Expected timeline bar stage highlight blocks after clicking Auto Detect in Split Screen.");
+            }
+            finally
+            {
+                MotionStagesPrompt.Dismiss();
+                CoachTraineeSplitScreenController.ClearAllAutoDetectHandoff();
+                if (MotionStagePlayingPopup.Instance != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(MotionStagePlayingPopup.Instance.gameObject);
+                }
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void TestVideoEditorTimelineRequiresSplitScreenAutoDetect()
+        {
+            CoachTraineeSplitScreenController.ClearAllAutoDetectHandoff();
+            LeSoCo.VideoEditor.VideoEditorController.ClearActiveSessionHandoff();
+            GameObject editorRoot = new GameObject("Test_VideoEditor_SplitScreenGating_Root");
+            try
+            {
+                editorRoot.AddComponent<Canvas>();
+                var editor = editorRoot.AddComponent<LeSoCo.VideoEditor.VideoEditorController>();
+
+                var blockGO = new GameObject("Block_Track_V1", typeof(RectTransform));
+                blockGO.transform.SetParent(editorRoot.transform, false);
+                var trimDimGO = new GameObject("TrimDimLeft", typeof(RectTransform));
+                trimDimGO.transform.SetParent(blockGO.transform, false);
+                editor.trimDimLeft = trimDimGO.GetComponent<RectTransform>();
+
+                var sliderGO = new GameObject("Timeline_Slider", typeof(RectTransform), typeof(Slider));
+                sliderGO.transform.SetParent(editorRoot.transform, false);
+                editor.timelineSlider = sliderGO.GetComponent<Slider>();
+
+                float fps = 60f;
+                var frames = BuildSyntheticKickSegmentFrames(120, fps, 0f, 0f);
+                var prePopulatedPoses = new List<KeyPoseData>
+                {
+                    new KeyPoseData { poseID = 1, name = "Run-Up", stageType = KeyPoseStageType.RunUp.ToString(), frameIndex = 10, autoDetected = true },
+                    new KeyPoseData { poseID = 2, name = "Wind-Up", stageType = KeyPoseStageType.WindUp.ToString(), frameIndex = 45, autoDetected = true },
+                    new KeyPoseData { poseID = 3, name = "Impact", stageType = KeyPoseStageType.Impact.ToString(), frameIndex = 65, autoDetected = true },
+                    new KeyPoseData { poseID = 4, name = "Follow-Through", stageType = KeyPoseStageType.FollowThrough.ToString(), frameIndex = 95, autoDetected = true }
+                };
+
+                var clipWithoutAutoDetect = LeSoCoClip.CreateFromBuffer(frames, new ClipMetadata
+                {
+                    title = "Active_Session_Test",
+                    fps = fps,
+                    frameCount = frames.Count,
+                    isCoachStandard = false
+                }, poses: prePopulatedPoses);
+
+                // 1. User NEVER clicked Auto Detect in Split Screen -> Video Editor timeline MUST NOT show stage markers or highlights
+                editor.InitializeWithClip(clipWithoutAutoDetect);
+
+                Transform markersContainer = editor.timelineSlider.transform.Find("KeyPoses_Markers");
+                int markerCountBefore = markersContainer != null ? markersContainer.childCount : 0;
+                Assert(markerCountBefore == 0,
+                    $"Expected 0 auto-detected stage markers on Video Editor timeline when Auto Detect was never clicked in Split Screen, got {markerCountBefore}.");
+                Assert(!editor.hasUserTriggeredAutoDetect && !editor.hasDetectedRunSegment && !editor.hasDetectedKickSegment,
+                    "Expected no active stage highlights when Auto Detect was never clicked in Split Screen.");
+
+                // 2. User clicks Auto Detect in Split Screen -> Video Editor timeline MUST show both stage highlights and markers for that clip
+                var (splitRoot, splitController) = CreateTestHarness();
+                try
+                {
+                    splitController.currentTraineeClip = clipWithoutAutoDetect;
+                    splitController.traineeFrames = new List<KinematicRingBuffer.FrameData>(frames);
+                    splitController.autoDetectStagesButton.onClick.Invoke();
+                    MotionStagesPrompt.Dismiss();
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(splitRoot);
+                }
+
+                editor.InitializeWithClip(clipWithoutAutoDetect);
+                Assert(editor.hasUserTriggeredAutoDetect,
+                    "Expected Video Editor to recognize Split Screen Auto Detect handoff for the clip.");
+                Assert(editor.hasDetectedKickSegment || editor.hasDetectedRunSegment,
+                    "Expected Video Editor stage segments to be populated from Split Screen Auto Detect.");
+
+                int markerCountAfter = markersContainer != null ? markersContainer.childCount : 0;
+                Assert(markerCountAfter > 0,
+                    "Expected stage markers on Video Editor timeline after clicking Auto Detect in Split Screen.");
+
+                // 3. Loading a DIFFERENT clip without Split Screen Auto Detect MUST clear stage markers and highlights again
+                var otherClip = LeSoCoClip.CreateFromBuffer(frames, new ClipMetadata
+                {
+                    title = "Other_Unanalyzed_Clip",
+                    fps = fps,
+                    frameCount = frames.Count,
+                    isCoachStandard = false
+                }, poses: prePopulatedPoses);
+                editor.InitializeWithClip(otherClip);
+
+                int markerCountOther = markersContainer != null ? markersContainer.childCount : 0;
+                Assert(!editor.hasUserTriggeredAutoDetect && markerCountOther == 0,
+                    $"Expected 0 stage markers for unanalyzed clip, got {markerCountOther}.");
+            }
+            finally
+            {
+                MotionStagesPrompt.Dismiss();
+                CoachTraineeSplitScreenController.ClearAllAutoDetectHandoff();
+                LeSoCo.VideoEditor.VideoEditorController.ClearActiveSessionHandoff();
+                if (MotionStagePlayingPopup.Instance != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(MotionStagePlayingPopup.Instance.gameObject);
+                }
+                UnityEngine.Object.DestroyImmediate(editorRoot);
+            }
+        }
+
+        private static void TestReplayPanelTimelineRequiresSplitScreenAutoDetect()
+        {
+            CoachTraineeSplitScreenController.ClearAllAutoDetectHandoff();
+            GameObject root = new GameObject("Test_ReplayPanel_SplitScreenGating_Root");
+            try
+            {
+                root.AddComponent<Canvas>();
+                var fileMgr = root.AddComponent<MotionFileManager>();
+                var replayMgr = root.AddComponent<ReplayManager>();
+                fileMgr.replayManager = replayMgr;
+
+                var panel = root.AddComponent<ReplayControllerPanel>();
+                panel.replayManager = replayMgr;
+
+                var sliderGO = new GameObject("Timeline_Slider", typeof(RectTransform), typeof(Slider));
+                sliderGO.transform.SetParent(root.transform, false);
+                var bgGO = new GameObject("Background", typeof(RectTransform), typeof(Image));
+                bgGO.transform.SetParent(sliderGO.transform, false);
+                panel.timelineSlider = sliderGO.GetComponent<Slider>();
+
+                float fps = 60f;
+                var frames = BuildSyntheticKickSegmentFrames(120, fps, 0f, 0f);
+                var autoPoses = new List<KeyPoseData>
+                {
+                    new KeyPoseData { poseID = 1, name = "Run-Up", stageType = KeyPoseStageType.RunUp.ToString(), frameIndex = 10, autoDetected = true },
+                    new KeyPoseData { poseID = 2, name = "Impact", stageType = KeyPoseStageType.Impact.ToString(), frameIndex = 65, autoDetected = true }
+                };
+                var traineeClip = LeSoCoClip.CreateFromBuffer(frames, new ClipMetadata
+                {
+                    title = "Trainee_Session",
+                    fps = fps,
+                    frameCount = frames.Count,
+                    isCoachStandard = false
+                }, poses: autoPoses);
+
+                fileMgr.SetCurrentTraineeAttempt(traineeClip);
+                replayMgr.PrepareReviewData(frames, frames, 10, 40, 65, 119);
+                replayMgr.StartManualReview();
+
+                // 1. Before clicking Auto Detect in Split Screen -> 0 auto-detected stage markers or highlights
+                panel.RebuildTimelineMarkers();
+                Transform poseContainer = sliderGO.transform.Find("KeyPoses_Markers");
+                Transform highlightTrack = bgGO.transform.Find("Stage_Highlights_Track");
+                Assert((poseContainer?.childCount ?? 0) == 0,
+                    $"ReplayControllerPanel must show 0 auto-detected markers before Split Screen Auto Detect, got {poseContainer?.childCount ?? -1}.");
+                Assert((highlightTrack?.childCount ?? 0) == 0,
+                    $"ReplayControllerPanel must show 0 stage highlights before Split Screen Auto Detect, got {highlightTrack?.childCount ?? -1}.");
+
+                // 2. Click Auto Detect in Split Screen -> ReplayControllerPanel now shows stage markers & highlights
+                var (splitRoot, splitController) = CreateTestHarness();
+                try
+                {
+                    splitController.currentTraineeClip = traineeClip;
+                    splitController.traineeFrames = new List<KinematicRingBuffer.FrameData>(frames);
+                    splitController.autoDetectStagesButton.onClick.Invoke();
+                    MotionStagesPrompt.Dismiss();
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(splitRoot);
+                }
+
+                panel.RebuildTimelineMarkers();
+                Assert((poseContainer?.childCount ?? 0) > 0,
+                    "ReplayControllerPanel must show stage markers after Split Screen Auto Detect.");
+                Assert((highlightTrack?.childCount ?? 0) > 0,
+                    "ReplayControllerPanel must show stage highlights after Split Screen Auto Detect.");
+            }
+            finally
+            {
+                MotionStagesPrompt.Dismiss();
+                CoachTraineeSplitScreenController.ClearAllAutoDetectHandoff();
+                if (MotionStagePlayingPopup.Instance != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(MotionStagePlayingPopup.Instance.gameObject);
+                }
+                UnityEngine.Object.DestroyImmediate(root);
             }
         }
     }
