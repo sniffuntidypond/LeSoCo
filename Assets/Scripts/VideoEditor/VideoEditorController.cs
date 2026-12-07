@@ -1416,6 +1416,10 @@ namespace LeSoCo.VideoEditor
             Transform oldNavSaveTrim = FindDeepChild(ct, "Btn_SaveTrim");
             if (oldNavSaveTrim != null) Destroy(oldNavSaveTrim.gameObject);
 
+            Transform headerMediaPool = FindDeepChild(ct, "Header_MediaPool");
+            Transform oldMediaPoolSub = headerMediaPool != null ? headerMediaPool.Find("Sub") : null;
+            if (oldMediaPoolSub != null) Destroy(oldMediaPoolSub.gameObject);
+
             Transform navRight = FindDeepChild(ct, "Right_Actions");
             if (navRight != null)
             {
@@ -6219,12 +6223,6 @@ namespace LeSoCo.VideoEditor
             GameObject titleText = CreateRuntimeText("Title", "📁 MEDIA POOL", headerGO.transform, 12, ModernUITheme.TextPrimary, font);
             titleText.GetComponent<RectTransform>().anchoredPosition = new Vector2(10, 0);
             titleText.GetComponent<TextMeshProUGUI>().fontStyle = FontStyles.Bold;
-
-            GameObject subText = CreateRuntimeText("Sub", "Master / .lsc Clips", headerGO.transform, 11, ModernUITheme.TextMuted, font);
-            subText.GetComponent<RectTransform>().anchorMin = new Vector2(1, 0.5f);
-            subText.GetComponent<RectTransform>().anchorMax = new Vector2(1, 0.5f);
-            subText.GetComponent<RectTransform>().pivot = new Vector2(1, 0.5f);
-            subText.GetComponent<RectTransform>().anchoredPosition = new Vector2(-10, 0);
 
             // Media Pool Content Stack
             GameObject contentGO = new GameObject("Pool_Content", typeof(RectTransform), typeof(VerticalLayoutGroup));
