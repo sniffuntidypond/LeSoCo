@@ -124,7 +124,7 @@ LeSoCo/
 │   ├── MocopiReceiver/                   # Sony Mocopi wireless UDP receiver & packet parsing
 │   ├── Resources/                        # Runtime UI assets, materials, and prefab resources
 │   ├── Scenes/
-│   │   ├── LeSoCo_v1.3.10.unity            # Primary coaching & live capture session scene
+│   │   ├── LeSoCo_v1.3.10.unity          # Primary coaching & live capture session scene
 │   │   └── VideoEditor.unity             # DaVinci-style 4K kinematics motion editor
 │   ├── Scripts/
 │   │   ├── Editor/                       # Automated UI builders & setup scripts
@@ -184,14 +184,7 @@ LeSoCo/
 
 Track live feature development and active sprint tickets on our official [Living Monograph Roadmap](https://monogr.ph/s/4Dr8yxLzxa).
 
-- **v1.4 (Q1 2027)**:
-  - Multi-IMU automated wireless zero-drift auto-calibration (12+ sensor streams).
-  - AI-driven posture diagnostics for high-velocity motions.
-  - Lossless export pipeline to standard BVH, FBX, and CSV telemetry.
-  - 3D Kinematic ribbon trajectory tracing with acceleration heatmaps.
-- **v2.0 (Mid 2027)**:
-  - Multi-user collaborative XR coaching rooms.
-  - Convai NeuroSync interactive conversational AI digital human avatar coaches.
+- **Version 1.4 coming December 10, 2026**:
 
 ---
 
