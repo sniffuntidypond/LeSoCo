@@ -88,6 +88,9 @@ namespace LeSoCo.SplitScreen
         public bool hasDetectedCoachStages => coachDetectionResult != null && coachDetectionResult.success;
         public bool hasDetectedTraineeStages => traineeDetectionResult != null && traineeDetectionResult.success;
         public bool hasDetectedStages => hasDetectedCoachStages || hasDetectedTraineeStages;
+        public bool hasUserAutoDetectedStages =>
+            (HandoffCoachAutoDetected && hasDetectedCoachStages) ||
+            (HandoffTraineeAutoDetected && hasDetectedTraineeStages);
 
         [Header("Playback Speed Buttons")]
         public Button speedQuarterBtn;
@@ -1240,9 +1243,77 @@ namespace LeSoCo.SplitScreen
             EnsureEmptyPromptsExist();
             UpdatePromptVisibility();
             RefreshTimelineMaxRange();
+            RestoreAutoDetectResultsFromHandoff();
             ScrubToFrame(0);
             if (coachFrames != null && coachFrames.Count > 0) StartSideThumbnailGeneration(isCoach: true);
             if (traineeFrames != null && traineeFrames.Count > 0) StartSideThumbnailGeneration(isCoach: false);
+        }
+
+        private static bool ClipsMatchIdentity(LeSoCoClip a, LeSoCoClip b)
+        {
+            if (a == null || b == null) return false;
+            if (ReferenceEquals(a, b)) return true;
+            string titleA = a.metadata?.title ?? "";
+            string titleB = b.metadata?.title ?? "";
+            int framesA = (a.metadata != null && a.metadata.frameCount > 0) ? a.metadata.frameCount : a.frameCount;
+            int framesB = (b.metadata != null && b.metadata.frameCount > 0) ? b.metadata.frameCount : b.frameCount;
+            return framesA > 0 && framesA == framesB && string.Equals(titleA, titleB, StringComparison.Ordinal);
+        }
+
+        private void RestoreAutoDetectResultsFromHandoff()
+        {
+            if (HandoffCoachAutoDetected && HandoffCoachDetectionResult != null && HandoffCoachDetectionResult.success &&
+                currentCoachClip != null && (HandoffCoachClip == null || ClipsMatchIdentity(currentCoachClip, HandoffCoachClip)))
+            {
+                coachDetectionResult = HandoffCoachDetectionResult;
+                HandoffCoachClip = currentCoachClip;
+            }
+            else
+            {
+                coachDetectionResult = null;
+                if (HandoffCoachAutoDetected) ClearCoachAutoDetectHandoff();
+            }
+
+            if (HandoffTraineeAutoDetected && HandoffTraineeDetectionResult != null && HandoffTraineeDetectionResult.success &&
+                currentTraineeClip != null && (HandoffTraineeClip == null || ClipsMatchIdentity(currentTraineeClip, HandoffTraineeClip)))
+            {
+                traineeDetectionResult = HandoffTraineeDetectionResult;
+                HandoffTraineeClip = currentTraineeClip;
+            }
+            else
+            {
+                traineeDetectionResult = null;
+                if (HandoffTraineeAutoDetected) ClearTraineeAutoDetectHandoff();
+            }
+
+            if (lastClickedSide == SplitScreenTargetSide.Coach && hasDetectedCoachStages)
+            {
+                ActiveDetectionResult = coachDetectionResult;
+                ActiveClip = currentCoachClip;
+            }
+            else if (lastClickedSide == SplitScreenTargetSide.Trainee && hasDetectedTraineeStages)
+            {
+                ActiveDetectionResult = traineeDetectionResult;
+                ActiveClip = currentTraineeClip;
+            }
+            else if (hasDetectedCoachStages)
+            {
+                ActiveDetectionResult = coachDetectionResult;
+                ActiveClip = currentCoachClip;
+            }
+            else if (hasDetectedTraineeStages)
+            {
+                ActiveDetectionResult = traineeDetectionResult;
+                ActiveClip = currentTraineeClip;
+            }
+            else
+            {
+                ActiveDetectionResult = null;
+                ActiveClip = null;
+            }
+
+            if (hasUserAutoDetectedStages) UpdateTimelineStageHighlights();
+            else ClearTimelineStageHighlights();
         }
 
         /// <summary>
@@ -3121,8 +3192,19 @@ namespace LeSoCo.SplitScreen
             // Arm Coach UI & Split Screen stage playback HUD exclusively when user clicked "AUTO DETECT"
             HandoffCoachAutoDetected = hasCoach && coachDetectionResult != null && coachDetectionResult.success;
             HandoffCoachDetectionResult = HandoffCoachAutoDetected ? coachDetectionResult : null;
+            if (HandoffCoachAutoDetected)
+            {
+                HandoffCoachClip = currentCoachClip;
+                if (string.IsNullOrEmpty(HandoffCoachPath) && fileMgr != null) HandoffCoachPath = fileMgr.LoadedCoachFilePath;
+            }
+
             HandoffTraineeAutoDetected = hasTrainee && traineeDetectionResult != null && traineeDetectionResult.success;
             HandoffTraineeDetectionResult = HandoffTraineeAutoDetected ? traineeDetectionResult : null;
+            if (HandoffTraineeAutoDetected)
+            {
+                HandoffTraineeClip = currentTraineeClip;
+                if (string.IsNullOrEmpty(HandoffTraineePath) && fileMgr != null) HandoffTraineePath = fileMgr.LoadedTraineeFilePath;
+            }
 
             if (HandoffCoachAutoDetected || HandoffTraineeAutoDetected)
             {
@@ -3385,13 +3467,15 @@ namespace LeSoCo.SplitScreen
 
             if (traineeTimelineBar != null)
             {
+                bool traineeAuto = HandoffTraineeAutoDetected && traineeDetectionResult != null && traineeDetectionResult.success;
                 int tCount = traineeFrames != null ? traineeFrames.Count : 0;
-                traineeTimelineBar.SetStageHighlights(traineeDetectionResult, tCount);
+                traineeTimelineBar.SetStageHighlights(traineeAuto ? traineeDetectionResult : null, tCount);
             }
             if (coachTimelineBar != null)
             {
+                bool coachAuto = HandoffCoachAutoDetected && coachDetectionResult != null && coachDetectionResult.success;
                 int cCount = coachFrames != null ? coachFrames.Count : 0;
-                coachTimelineBar.SetStageHighlights(coachDetectionResult, cCount);
+                coachTimelineBar.SetStageHighlights(coachAuto ? coachDetectionResult : null, cCount);
             }
 
             if (timelineSlider == null) return;
@@ -3400,7 +3484,7 @@ namespace LeSoCo.SplitScreen
 
             int totalF = GetMaxFrames();
             if (totalF <= 1) return;
-            if (!hasDetectedStages) return;
+            if (!hasUserAutoDetectedStages) return;
 
             var stages = GetDetectedStageBoundaries();
             if (stages == null || stages.Count == 0) return;
@@ -3992,7 +4076,7 @@ namespace LeSoCo.SplitScreen
 
             UpdateHeightUI();
             UpdateHeadReferenceLine();
-            if (hasDetectedStages) UpdateTimelineStageHighlights();
+            if (hasUserAutoDetectedStages) UpdateTimelineStageHighlights();
             else ClearTimelineStageHighlights();
         }
 
@@ -4031,7 +4115,7 @@ namespace LeSoCo.SplitScreen
             PlayerPrefs.Save();
 
             UpdateSelectionHighlightVisuals();
-            if (hasDetectedStages) UpdateTimelineStageHighlights();
+            if (hasUserAutoDetectedStages) UpdateTimelineStageHighlights();
             else ClearTimelineStageHighlights();
 
             if (showNotification)
