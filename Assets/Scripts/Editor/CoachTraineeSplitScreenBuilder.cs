@@ -715,11 +715,7 @@ namespace LeSoCo.EditorScripts
 
             GameObject traineeSlotGO = new GameObject("Trainee_TimelineSlot", typeof(RectTransform));
             traineeSlotGO.transform.SetParent(dualRowGO.transform, false);
-            RectTransform tsRect = traineeSlotGO.GetComponent<RectTransform>();
-            tsRect.anchorMin = new Vector2(0f, 0f);
-            tsRect.anchorMax = new Vector2(0.5f, 1f);
-            tsRect.offsetMin = new Vector2(16f, 0f);
-            tsRect.offsetMax = new Vector2(-6f, 0f);
+            CoachTraineeSplitScreenController.ConfigureTimelineSlotRect(traineeSlotGO.GetComponent<RectTransform>(), isCoachSide: false);
 
             var traineeBar = SplitScreenTimelineBar.Create("Trainee_TimelineBar", traineeSlotGO.transform, isCoachSide: false, onScrubbed: null);
             controller.traineeTimelineBar = traineeBar;
@@ -727,11 +723,7 @@ namespace LeSoCo.EditorScripts
 
             GameObject coachSlotGO = new GameObject("Coach_TimelineSlot", typeof(RectTransform));
             coachSlotGO.transform.SetParent(dualRowGO.transform, false);
-            RectTransform csRect = coachSlotGO.GetComponent<RectTransform>();
-            csRect.anchorMin = new Vector2(0.5f, 0f);
-            csRect.anchorMax = new Vector2(1f, 1f);
-            csRect.offsetMin = new Vector2(6f, 0f);
-            csRect.offsetMax = new Vector2(-16f, 0f);
+            CoachTraineeSplitScreenController.ConfigureTimelineSlotRect(coachSlotGO.GetComponent<RectTransform>(), isCoachSide: true);
 
             var coachBar = SplitScreenTimelineBar.Create("Coach_TimelineBar", coachSlotGO.transform, isCoachSide: true, onScrubbed: null);
             controller.coachTimelineBar = coachBar;
