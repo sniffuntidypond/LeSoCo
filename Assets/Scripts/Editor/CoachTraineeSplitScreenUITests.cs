@@ -1359,6 +1359,13 @@ namespace LeSoCo.EditorScripts
                        controller.coachTimelineBar.FilmstripSlots.Count == SplitScreenTimelineBar.ThumbnailCount,
                     "Both timeline bars must contain filmstrip thumbnail slots.");
 
+                var traineeSlotRt = controller.traineeTimelineBar.transform.parent.GetComponent<RectTransform>();
+                var coachSlotRt = controller.coachTimelineBar.transform.parent.GetComponent<RectTransform>();
+                Assert(traineeSlotRt != null && coachSlotRt != null &&
+                       traineeSlotRt.offsetMax.x <= -CoachTraineeSplitScreenController.TimelineCenterHalfGap &&
+                       coachSlotRt.offsetMin.x >= CoachTraineeSplitScreenController.TimelineCenterHalfGap,
+                    "Trainee and Coach timeline slots must maintain a visible center gap.");
+
                 // Verify NO trimming controls exist on either dedicated bar
                 Assert(controller.traineeTimelineBar.transform.Find("Marker_In") == null &&
                        controller.traineeTimelineBar.transform.Find("Marker_Out") == null &&
