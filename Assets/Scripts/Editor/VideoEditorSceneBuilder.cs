@@ -286,9 +286,7 @@ namespace LeSoCo.EditorScripts
             headerGO.GetComponent<Image>().color = ModernUITheme.ResolveHeaderBg;
             ModernUITheme.ApplyCardOutline(headerGO, ModernUITheme.ResolveBorder);
 
-            GameObject titleText = CreateText("Title", "📁 MEDIA POOL", headerGO.transform, 12, ModernUITheme.TextPrimary);
-            titleText.GetComponent<RectTransform>().anchoredPosition = new Vector2(10, 0);
-            titleText.GetComponent<TextMeshProUGUI>().fontStyle = FontStyles.Bold;
+            VideoEditorController.ConfigureMediaPoolHeader(headerGO.transform);
 
             // Content Stack
             GameObject contentGO = new GameObject("Pool_Content", typeof(RectTransform), typeof(VerticalLayoutGroup));
