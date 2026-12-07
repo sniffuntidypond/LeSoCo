@@ -45,6 +45,7 @@ namespace LeSoCo.UI
         private int currentAnnotationIndex = -1;
         private int lastKnownAnnotationCount = -1;
         private int lastKnownPoseCount = -1;
+        private bool lastKnownAutoDetectState = false;
         public bool isUserScrubbing = false;
         public bool IsUserScrubbing => isUserScrubbing;
 
@@ -360,13 +361,17 @@ namespace LeSoCo.UI
         {
             if (replayManager == null) replayManager = FindFirstObjectByType<ReplayManager>(FindObjectsInactive.Include);
 
-            // Detect when notes or poses are added or cleared dynamically
+            // Detect when notes, poses, or Split Screen auto-detect state change dynamically
             var annotations = GetCurrentAnnotations();
             var poses = GetCurrentKeyPoses();
-            if (annotations.Count != lastKnownAnnotationCount || poses.Count != lastKnownPoseCount)
+            bool autoDetectActive = IsAutoDetectActiveForCurrentMode(out _);
+            if (annotations.Count != lastKnownAnnotationCount ||
+                poses.Count != lastKnownPoseCount ||
+                autoDetectActive != lastKnownAutoDetectState)
             {
                 lastKnownAnnotationCount = annotations.Count;
                 lastKnownPoseCount = poses.Count;
+                lastKnownAutoDetectState = autoDetectActive;
                 RefreshAnnotationNavigation();
             }
 
@@ -1043,10 +1048,80 @@ namespace LeSoCo.UI
             }
         }
 
+        private bool IsAutoDetectActiveForCurrentMode(out LeSoCo.PoseAssess.KickStageDetectionResult detectionResult)
+        {
+            var fileMgr = MotionFileManager.Instance ?? FindFirstObjectByType<MotionFileManager>(FindObjectsInactive.Include);
+            bool isCoach;
+            if (fileMgr != null)
+            {
+                isCoach = fileMgr.IsCoachTabActive();
+            }
+            else
+            {
+                var dash = FindFirstObjectByType<RecordingDashboardPanel>(FindObjectsInactive.Include);
+                isCoach = dash != null && dash.currentTargetMode == RecordingDashboardPanel.RecordTargetMode.Coach;
+            }
+
+            if (isCoach)
+            {
+                bool active = LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffCoachAutoDetected;
+                detectionResult = active ? LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffCoachDetectionResult : null;
+                return active;
+            }
+            else
+            {
+                bool active = LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffTraineeAutoDetected;
+                detectionResult = active ? LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffTraineeDetectionResult : null;
+                return active;
+            }
+        }
+
+        private static bool IsAutoDetectedStagePose(KeyPoseData pose)
+        {
+            if (pose == null) return false;
+            if (pose.autoDetected) return true;
+            string st = pose.stageType ?? "";
+            return st == KeyPoseStageType.RunUp.ToString() ||
+                   st == KeyPoseStageType.WindUp.ToString() ||
+                   st == KeyPoseStageType.Preparation.ToString() ||
+                   st == KeyPoseStageType.Impact.ToString() ||
+                   st == KeyPoseStageType.BallContact.ToString() ||
+                   st == KeyPoseStageType.FollowThrough.ToString();
+        }
+
+        private static void ClassifyStagePose(KeyPoseData pose, out bool isRun, out bool isPrep, out bool isKick, out bool isFollow)
+        {
+            string st = pose?.stageType ?? "";
+            string pName = pose?.name ?? "";
+            isRun = st == KeyPoseStageType.RunUp.ToString() ||
+                    pName.IndexOf("Run", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            isPrep = !isRun && (st == KeyPoseStageType.WindUp.ToString() ||
+                                st == KeyPoseStageType.Preparation.ToString() ||
+                                pName.IndexOf("Prep", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                pName.IndexOf("Wind", System.StringComparison.OrdinalIgnoreCase) >= 0);
+            isKick = !isRun && !isPrep && (st == KeyPoseStageType.Impact.ToString() ||
+                                           st == KeyPoseStageType.BallContact.ToString() ||
+                                           pName.IndexOf("Kick", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                           pName.IndexOf("Impact", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                           pName.IndexOf("Contact", System.StringComparison.OrdinalIgnoreCase) >= 0);
+            isFollow = !isRun && !isPrep && !isKick && (st == KeyPoseStageType.FollowThrough.ToString() ||
+                                                        pName.IndexOf("Follow", System.StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+
+        private static Color GetPoseMarkerColor(KeyPoseData pose, bool isActive)
+        {
+            ClassifyStagePose(pose, out bool isRun, out bool isPrep, out bool isKick, out bool isFollow);
+            if (isRun) return MotionStagesPrompt.ColorRun;
+            if (isPrep) return MotionStagesPrompt.ColorPreparation;
+            if (isKick) return MotionStagesPrompt.ColorKick;
+            if (isFollow) return MotionStagesPrompt.ColorFollow;
+            return isActive ? ModernUITheme.MarkerPoseActive : ModernUITheme.MarkerPose;
+        }
+
         public List<KeyPoseData> GetCurrentKeyPoses()
         {
             List<KeyPoseData> list = new List<KeyPoseData>();
-            var fileMgr = MotionFileManager.Instance;
+            var fileMgr = MotionFileManager.Instance ?? FindFirstObjectByType<MotionFileManager>(FindObjectsInactive.Include);
             LeSoCoClip activeClip = fileMgr != null ? fileMgr.GetActiveModeClip(ensureExists: false) : null;
             if (activeClip != null && activeClip.keyPoses != null)
             {
@@ -1066,6 +1141,11 @@ namespace LeSoCo.UI
                         list.Add(p);
                     }
                 }
+            }
+
+            if (!IsAutoDetectActiveForCurrentMode(out _))
+            {
+                list.RemoveAll(IsAutoDetectedStagePose);
             }
 
             list.Sort((a, b) => a.frameIndex.CompareTo(b.frameIndex));
@@ -1176,7 +1256,9 @@ namespace LeSoCo.UI
                     bool isActive = (k < poses.Count && Mathf.Abs(poses[k].frameIndex - currentFrame) <= 1);
                     var badgeImg = activePoseMarkers[k].transform.Find("Badge")?.GetComponent<Image>();
                     var tipImg = activePoseMarkers[k].transform.Find("PointerTip")?.GetComponent<Image>();
-                    Color c = isActive ? ModernUITheme.MarkerPoseActive : ModernUITheme.MarkerPose;
+                    Color c = k < poses.Count
+                        ? GetPoseMarkerColor(poses[k], isActive)
+                        : (isActive ? ModernUITheme.MarkerPoseActive : ModernUITheme.MarkerPose);
                     if (badgeImg != null) badgeImg.color = c;
                     if (tipImg != null) tipImg.color = c;
                     activePoseMarkers[k].transform.localScale = isActive ? Vector3.one * 1.15f : Vector3.one;
@@ -1237,7 +1319,8 @@ namespace LeSoCo.UI
                 if (m != null)
                 {
                     m.SetActive(false);
-                    Destroy(m);
+                    if (Application.isPlaying) Destroy(m);
+                    else DestroyImmediate(m);
                 }
             }
             activeAnnoMarkers.Clear();
@@ -1247,7 +1330,8 @@ namespace LeSoCo.UI
                 if (m != null)
                 {
                     m.SetActive(false);
-                    Destroy(m);
+                    if (Application.isPlaying) Destroy(m);
+                    else DestroyImmediate(m);
                 }
             }
             activePoseMarkers.Clear();
@@ -1257,6 +1341,8 @@ namespace LeSoCo.UI
             int maxF = isReview ? replayManager.maxFrame : 1;
             int range = maxF - minF;
             if (range <= 0) range = 1;
+
+            UpdateStageHighlightsOnTimeline(isReview, minF, maxF, range);
 
             // 1. REBUILD ANNOTATION MARKERS (ABOVE SLIDER, DOWNWARD POINTER)
             var annotations = GetCurrentAnnotations();
@@ -1356,6 +1442,10 @@ namespace LeSoCo.UI
                     ? Mathf.Clamp01((float)(pose.frameIndex - minF) / range)
                     : (range > 0 ? Mathf.Clamp01((float)pose.frameIndex / 600f) : 0.5f);
 
+                ClassifyStagePose(pose, out bool isRunPose, out bool isPrepPose, out bool isKickPose, out bool isFollowPose);
+                Color markerColor = GetPoseMarkerColor(pose, isActive: false);
+                float badgeWidth = isRunPose ? 34f : (isPrepPose ? 38f : (isKickPose ? 36f : (isFollowPose ? 44f : 20f)));
+
                 GameObject poseGO = new GameObject($"Marker_Pose_{pose.poseID}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Button), typeof(TooltipTrigger));
                 poseGO.transform.SetParent(poseMarkersContainer.transform, false);
 
@@ -1364,7 +1454,7 @@ namespace LeSoCo.UI
                 pRect.anchorMax = new Vector2(percent, 0.5f);
                 pRect.pivot = new Vector2(0.5f, 1f); // Pivot at top tip
                 pRect.anchoredPosition = new Vector2(0, -10f); // Sits below slider line
-                pRect.sizeDelta = new Vector2(20, 26);
+                pRect.sizeDelta = new Vector2(badgeWidth, 26f);
 
                 // Upward pointer tip (45 deg rotated diamond positioned at y=0)
                 GameObject tipGO = new GameObject("PointerTip", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -1377,7 +1467,7 @@ namespace LeSoCo.UI
                 tipRect.sizeDelta = new Vector2(8, 8);
                 tipRect.localRotation = Quaternion.Euler(0, 0, 45f);
                 Image tipImg = tipGO.GetComponent<Image>();
-                tipImg.color = new Color(1.0f, 0.72f, 0.1f, 0.95f); // Vibrant Gold
+                tipImg.color = markerColor;
 
                 // Lower Badge
                 GameObject badgeGO = new GameObject("Badge", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -1387,12 +1477,17 @@ namespace LeSoCo.UI
                 bRect.anchorMax = new Vector2(0.5f, 0f);
                 bRect.pivot = new Vector2(0.5f, 0f);
                 bRect.anchoredPosition = Vector2.zero;
-                bRect.sizeDelta = new Vector2(20, 18);
+                bRect.sizeDelta = new Vector2(badgeWidth, 18);
                 Image bImg = badgeGO.GetComponent<Image>();
-                bImg.color = new Color(1.0f, 0.72f, 0.1f, 0.95f);
+                bImg.color = markerColor;
 
-                // Pose label text (Stage abbreviation: R, W, I, F, C or poseID)
+                // Pose label text
                 string badgeLabel = pose.name.Length > 0 ? pose.name.Substring(0, 1).ToUpper() : pose.poseID.ToString();
+                if (isRunPose) badgeLabel = "RUN";
+                else if (isPrepPose) badgeLabel = "PREP";
+                else if (isKickPose) badgeLabel = "KICK";
+                else if (isFollowPose) badgeLabel = "FOLLOW";
+
                 GameObject textGO = new GameObject("Text", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
                 textGO.transform.SetParent(badgeGO.transform, false);
                 RectTransform tRect = textGO.GetComponent<RectTransform>();
@@ -1400,9 +1495,9 @@ namespace LeSoCo.UI
                 tRect.offsetMin = Vector2.zero; tRect.offsetMax = Vector2.zero;
                 TextMeshProUGUI tmp = textGO.GetComponent<TextMeshProUGUI>();
                 tmp.text = badgeLabel;
-                tmp.fontSize = 10;
+                tmp.fontSize = (isRunPose || isPrepPose || isKickPose || isFollowPose) ? 9.5f : 10f;
                 tmp.fontStyle = FontStyles.Bold;
-                tmp.color = new Color(0.15f, 0.1f, 0f, 1f); // Dark contrast text on gold
+                tmp.color = (isRunPose || isKickPose || isFollowPose) ? Color.white : new Color(0.15f, 0.1f, 0f, 1f);
                 tmp.alignment = TextAlignmentOptions.Center;
 
                 // Tooltip on hover
@@ -1430,6 +1525,92 @@ namespace LeSoCo.UI
             HighlightActiveTimelineMarker();
         }
 
+        private void ClearStageHighlightsOnTimeline()
+        {
+            if (timelineSlider == null) return;
+            Transform bg = timelineSlider.transform.Find("Background");
+            if (bg == null) return;
+
+            Transform trackContainer = bg.Find("Stage_Highlights_Track");
+            if (trackContainer == null) return;
+
+            for (int i = trackContainer.childCount - 1; i >= 0; i--)
+            {
+                GameObject child = trackContainer.GetChild(i).gameObject;
+                child.SetActive(false);
+                child.transform.SetParent(null, false);
+                if (Application.isPlaying) Destroy(child);
+                else DestroyImmediate(child);
+            }
+        }
+
+        private void UpdateStageHighlightsOnTimeline(bool isReview, int minF, int maxF, int range)
+        {
+            ClearStageHighlightsOnTimeline();
+
+            if (!isReview || range <= 0 || timelineSlider == null) return;
+            if (!IsAutoDetectActiveForCurrentMode(out var detection) || detection == null || !detection.success) return;
+
+            Transform bg = timelineSlider.transform.Find("Background");
+            if (bg == null) return;
+
+            Transform trackContainer = bg.Find("Stage_Highlights_Track");
+            if (trackContainer == null)
+            {
+                GameObject tcGO = new GameObject("Stage_Highlights_Track", typeof(RectTransform));
+                tcGO.transform.SetParent(bg, false);
+                RectTransform tcRect = tcGO.GetComponent<RectTransform>();
+                tcRect.anchorMin = Vector2.zero;
+                tcRect.anchorMax = Vector2.one;
+                tcRect.offsetMin = tcRect.offsetMax = Vector2.zero;
+                trackContainer = tcGO.transform;
+            }
+
+            if (detection.isRunDetected)
+            {
+                AddReplayStageBlock(trackContainer, "Run-Up", detection.runStartFrame, detection.runEndFrame, minF, maxF, range, MotionStagesPrompt.ColorRun);
+            }
+            if (detection.isPreparationDetected)
+            {
+                AddReplayStageBlock(trackContainer, "Preparation", detection.prepStartFrame, detection.prepEndFrame, minF, maxF, range, MotionStagesPrompt.ColorPreparation);
+            }
+            if (detection.isKickDetected)
+            {
+                AddReplayStageBlock(trackContainer, "Kick", detection.kickStartFrame, detection.kickEndFrame, minF, maxF, range, MotionStagesPrompt.ColorKick);
+            }
+            if (detection.isFollowThroughDetected)
+            {
+                AddReplayStageBlock(trackContainer, "Follow-Through", detection.followStartFrame, detection.followEndFrame, minF, maxF, range, MotionStagesPrompt.ColorFollow);
+            }
+        }
+
+        private static void AddReplayStageBlock(
+            Transform trackContainer,
+            string stageName,
+            int startFrame,
+            int endFrame,
+            int minF,
+            int maxF,
+            int range,
+            Color stageColor)
+        {
+            float startNorm = Mathf.Clamp01((float)(Mathf.Clamp(startFrame, minF, maxF) - minF) / range);
+            float endNorm = Mathf.Clamp01((float)(Mathf.Clamp(endFrame, minF, maxF) - minF) / range);
+            if (endNorm <= startNorm) endNorm = Mathf.Clamp01(startNorm + 0.015f);
+
+            GameObject blockGO = new GameObject($"StageBlock_{stageName}", typeof(RectTransform), typeof(Image));
+            blockGO.transform.SetParent(trackContainer, false);
+            RectTransform bRect = blockGO.GetComponent<RectTransform>();
+            bRect.anchorMin = new Vector2(startNorm, 0f);
+            bRect.anchorMax = new Vector2(endNorm, 1f);
+            bRect.offsetMin = bRect.offsetMax = Vector2.zero;
+
+            Image bImg = blockGO.GetComponent<Image>();
+            stageColor.a = 0.65f;
+            bImg.color = stageColor;
+            bImg.raycastTarget = false;
+        }
+
         /// <summary>
         /// Resets the timeline slider, annotation/pose markers, raw toggle, and status readouts for a brand-new coaching session.
         /// </summary>
@@ -1439,6 +1620,8 @@ namespace LeSoCo.UI
             currentAnnotationIndex = -1;
             lastKnownAnnotationCount = 0;
             lastKnownPoseCount = 0;
+            lastKnownAutoDetectState = false;
+            ClearStageHighlightsOnTimeline();
 
             foreach (var m in activeAnnoMarkers)
             {
