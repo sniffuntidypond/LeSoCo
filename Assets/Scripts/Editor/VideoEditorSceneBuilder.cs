@@ -436,7 +436,7 @@ namespace LeSoCo.EditorScripts
             prRect.anchorMin = new Vector2(0.15f, 0.25f); prRect.anchorMax = new Vector2(0.85f, 0.75f);
             prRect.offsetMin = prRect.offsetMax = Vector2.zero;
 
-            GameObject pTextGO = CreateText("Prompt_Text", "📂 No .LSC Motion Clip Loaded\n\nClick 'OPEN .LSC' or '＋ IMPORT .LSC MOTION FILE' to load recorded kinematics.\n\n(Exclusively supports LeSoCo .lsc format)", promptGO.transform, 16, ModernUITheme.TextSecondary);
+            GameObject pTextGO = CreateText("Prompt_Text", "No .LSC Motion Clip Loaded\n\nClick 'OPEN .LSC' or '+ IMPORT .LSC MOTION FILE' to load recorded kinematics.\n\n(Exclusively supports LeSoCo .lsc format)", promptGO.transform, 16, ModernUITheme.TextSecondary);
             RectTransform ptRect = pTextGO.GetComponent<RectTransform>();
             ptRect.anchorMin = Vector2.zero; ptRect.anchorMax = Vector2.one;
             ptRect.offsetMin = ptRect.offsetMax = Vector2.zero;
