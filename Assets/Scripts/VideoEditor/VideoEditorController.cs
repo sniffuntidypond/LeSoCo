@@ -1218,10 +1218,8 @@ namespace LeSoCo.VideoEditor
             if (cutButton != null)
             {
                 cutButton.gameObject.name = "Btn_Cut";
-                var txt = cutButton.GetComponentInChildren<TextMeshProUGUI>();
-                if (txt != null) txt.text = "✂ CUT";
                 RectTransform rtr = cutButton.GetComponent<RectTransform>();
-                if (rtr != null) rtr.sizeDelta = new Vector2(70, 24);
+                if (rtr != null) rtr.sizeDelta = new Vector2(74, 24);
                 var img = cutButton.GetComponent<Image>();
                 if (img != null) img.color = ModernUITheme.ResolveBlueTrack;
 
@@ -1418,14 +1416,13 @@ namespace LeSoCo.VideoEditor
             Transform oldNavSaveTrim = FindDeepChild(ct, "Btn_SaveTrim");
             if (oldNavSaveTrim != null) Destroy(oldNavSaveTrim.gameObject);
 
-            Transform headerMediaPool = FindDeepChild(ct, "Header_MediaPool");
-            if (headerMediaPool != null) ConfigureMediaPoolHeader(headerMediaPool);
+            ApplyEditorIcons(ct);
 
             Transform navRight = FindDeepChild(ct, "Right_Actions");
             if (navRight != null)
             {
                 RectTransform rRect = navRight.GetComponent<RectTransform>();
-                if (rRect != null) rRect.sizeDelta = new Vector2(85, 36);
+                if (rRect != null) rRect.sizeDelta = new Vector2(96, 36);
             }
 
             // DaVinci Resolve elements
@@ -5535,14 +5532,19 @@ namespace LeSoCo.VideoEditor
 
         private void UpdatePlayPauseButtonVisuals(bool playing)
         {
-            if (playPauseButtonText != null)
-            {
-                playPauseButtonText.text = playing ? "❚❚ PAUSE" : "▶ PLAY";
-            }
             if (playPauseButton != null)
             {
+                Sprite icon = playing ? ModernUITheme.GetVectorPauseSprite() : ModernUITheme.GetVectorPlaySprite();
+                string label = playing ? "PAUSE" : "PLAY";
+                AttachOrUpdateButtonIcon(playPauseButton.gameObject, icon, Color.white, label, Color.white, 13f, 6f, 12);
+                playPauseButtonText = playPauseButton.GetComponentInChildren<TextMeshProUGUI>();
+
                 var img = playPauseButton.GetComponent<Image>();
                 if (img != null) img.color = playing ? ModernUITheme.BtnPause : ModernUITheme.BtnPlay;
+            }
+            else if (playPauseButtonText != null)
+            {
+                playPauseButtonText.text = playing ? "PAUSE" : "PLAY";
             }
         }
 
@@ -5654,7 +5656,7 @@ namespace LeSoCo.VideoEditor
                 hHLG.childControlWidth = true; hHLG.childControlHeight = true;
                 hHLG.childForceExpandWidth = false; hHLG.childForceExpandHeight = false;
 
-                GameObject titleGO = CreateRuntimeText("Title", "🎬 MOTION VIDEO EDITOR GUIDE & SHORTCUTS", headerGO.transform, 16, ModernUITheme.TextAccentCyan, font);
+                GameObject titleGO = CreateRuntimeText("Title", "MOTION VIDEO EDITOR GUIDE & SHORTCUTS", headerGO.transform, 16, ModernUITheme.TextAccentCyan, font);
                 titleGO.GetComponent<TextMeshProUGUI>().fontStyle = FontStyles.Bold;
                 titleGO.GetComponent<LayoutElement>().flexibleWidth = 1f;
 
@@ -6232,6 +6234,9 @@ namespace LeSoCo.VideoEditor
 
             // --- 4. Return / Transition Loading Screen ---
             BuildRuntimeLoadingScreen(canvasT, defaultFont);
+
+            // --- 5. Apply Crisp Vector / PNG Icons Across All Editor Controls ---
+            ApplyEditorIcons(canvasT);
         }
 
         private void BuildRuntimeTopNavbar(Transform canvasT, TMP_FontAsset font)
@@ -6589,9 +6594,10 @@ namespace LeSoCo.VideoEditor
             headerGO.GetComponent<Image>().color = ModernUITheme.ResolveHeaderBg;
             ModernUITheme.ApplyCardOutline(headerGO, ModernUITheme.ResolveBorder);
 
-            GameObject titleText = CreateRuntimeText("Title", "⚙ INSPECTOR", headerGO.transform, 12, ModernUITheme.TextPrimary, font);
+            GameObject titleText = CreateRuntimeText("Title", "INSPECTOR", headerGO.transform, 12, ModernUITheme.TextPrimary, font);
             titleText.GetComponent<RectTransform>().anchoredPosition = new Vector2(10, 0);
             titleText.GetComponent<TextMeshProUGUI>().fontStyle = FontStyles.Bold;
+            ConfigureInspectorHeader(headerGO.transform, font);
 
             // Content Vertical Stack
             GameObject contentGO = new GameObject("Inspector_Content", typeof(RectTransform), typeof(VerticalLayoutGroup));
@@ -7152,6 +7158,19 @@ namespace LeSoCo.VideoEditor
         /// </summary>
         public static void ConfigureMediaPoolHeader(Transform headerTransform, TMP_FontAsset font = null)
         {
+            ConfigureColumnHeader(headerTransform, "Icon_MediaPool", LoadHeaderIconSprite("icon_folder"), "MEDIA POOL", font);
+        }
+
+        /// <summary>
+        /// Configures the Inspector header strip with a centered sliders icon and bold "INSPECTOR" label.
+        /// </summary>
+        public static void ConfigureInspectorHeader(Transform headerTransform, TMP_FontAsset font = null)
+        {
+            ConfigureColumnHeader(headerTransform, "Icon_Inspector", ModernUITheme.GetVectorSlidersSprite(), "INSPECTOR", font);
+        }
+
+        private static void ConfigureColumnHeader(Transform headerTransform, string iconObjName, Sprite iconSprite, string labelText, TMP_FontAsset font = null)
+        {
             if (headerTransform == null) return;
 
             Transform existingDirectTitle = headerTransform.Find("Title");
@@ -7206,11 +7225,12 @@ namespace LeSoCo.VideoEditor
             csf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            Transform iconT = groupT.Find("Icon_MediaPool");
+            Transform iconT = groupT.Find(iconObjName);
             GameObject iconGO = iconT != null
                 ? iconT.gameObject
-                : new GameObject("Icon_MediaPool", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+                : new GameObject(iconObjName, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
             if (iconT == null) iconGO.transform.SetParent(groupT, false);
+            iconGO.transform.SetSiblingIndex(0);
 
             var iconLayout = GetOrAddLayoutElement(iconGO);
             iconLayout.preferredWidth = 15f;
@@ -7219,7 +7239,7 @@ namespace LeSoCo.VideoEditor
             iconLayout.minHeight = 15f;
 
             var iconImg = iconGO.GetComponent<Image>() ?? iconGO.AddComponent<Image>();
-            iconImg.sprite = LoadHeaderIconSprite("icon_folder");
+            iconImg.sprite = iconSprite;
             iconImg.preserveAspect = true;
             iconImg.color = ModernUITheme.TextAccentCyan;
             iconImg.raycastTarget = false;
@@ -7227,17 +7247,413 @@ namespace LeSoCo.VideoEditor
             Transform titleT = groupT.Find("Title");
             GameObject titleGO = titleT != null
                 ? titleT.gameObject
-                : CreateRuntimeText("Title", "MEDIA POOL", groupT, 12, ModernUITheme.TextPrimary, font);
+                : CreateRuntimeText("Title", labelText, groupT, 12, ModernUITheme.TextPrimary, font);
+            titleGO.transform.SetSiblingIndex(1);
             var titleTMP = titleGO.GetComponent<TextMeshProUGUI>();
             if (titleTMP != null)
             {
                 if (font != null) titleTMP.font = font;
-                titleTMP.text = "MEDIA POOL";
+                titleTMP.text = labelText;
                 titleTMP.fontSize = 12;
                 titleTMP.fontStyle = FontStyles.Bold;
                 titleTMP.color = ModernUITheme.TextPrimary;
                 titleTMP.alignment = TextAlignmentOptions.Center;
                 titleTMP.enableWordWrapping = false;
+            }
+        }
+
+        public static string CleanEditorGlyphText(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            return text
+                .Replace("🎬", "")
+                .Replace("📂", "")
+                .Replace("📁", "")
+                .Replace("⚙", "")
+                .Replace("🔁", "")
+                .Replace("↺", "")
+                .Replace("⟳", "")
+                .Replace("✂", "")
+                .Replace("❚", "")
+                .Replace("▶", "")
+                .Replace("◀", "")
+                .Replace("＋", "")
+                .Replace("🔒", "")
+                .Replace("👁", "")
+                .Replace("📈", "")
+                .Replace("\u25A1", "")
+                .Replace("\uFFFD", "")
+                .Trim();
+        }
+
+        public static void AttachOrUpdateButtonIcon(
+            GameObject btnGO,
+            Sprite iconSprite,
+            Color iconColor,
+            string cleanText = null,
+            Color? textColor = null,
+            float iconSize = 14f,
+            float spacing = 6f,
+            int? fontSizeOverride = null)
+        {
+            if (btnGO == null) return;
+
+            TextMeshProUGUI existingTmp = btnGO.GetComponentInChildren<TextMeshProUGUI>();
+            if (cleanText == null && existingTmp != null)
+            {
+                cleanText = CleanEditorGlyphText(existingTmp.text);
+            }
+            else if (cleanText != null)
+            {
+                cleanText = CleanEditorGlyphText(cleanText);
+            }
+
+            Color effectiveTextColor = textColor ?? (existingTmp != null ? existingTmp.color : ModernUITheme.TextPrimary);
+            float effectiveFontSize = fontSizeOverride ?? ((existingTmp != null && existingTmp.fontSize > 0) ? existingTmp.fontSize : 12f);
+            FontStyles effectiveStyle = existingTmp != null ? existingTmp.fontStyle : FontStyles.Bold;
+
+            Transform rowT = btnGO.transform.Find("Content_Row");
+            GameObject rowGO;
+            if (rowT != null)
+            {
+                rowGO = rowT.gameObject;
+            }
+            else
+            {
+                rowGO = new GameObject("Content_Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+                rowGO.transform.SetParent(btnGO.transform, false);
+            }
+
+            RectTransform rowRect = rowGO.GetComponent<RectTransform>();
+            rowRect.anchorMin = Vector2.zero;
+            rowRect.anchorMax = Vector2.one;
+            rowRect.offsetMin = new Vector2(6f, 0f);
+            rowRect.offsetMax = new Vector2(-6f, 0f);
+
+            HorizontalLayoutGroup hlg = rowGO.GetComponent<HorizontalLayoutGroup>() ?? rowGO.AddComponent<HorizontalLayoutGroup>();
+            hlg.childControlWidth = false;
+            hlg.childControlHeight = false;
+            hlg.childForceExpandWidth = false;
+            hlg.childForceExpandHeight = false;
+            hlg.childAlignment = TextAnchor.MiddleCenter;
+            hlg.spacing = spacing;
+
+            Transform iconT = rowGO.transform.Find("Icon");
+            GameObject iconGO;
+            if (iconT != null)
+            {
+                iconGO = iconT.gameObject;
+            }
+            else
+            {
+                iconGO = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+                iconGO.transform.SetParent(rowGO.transform, false);
+            }
+            iconGO.transform.SetSiblingIndex(0);
+
+            RectTransform iconRect = iconGO.GetComponent<RectTransform>();
+            iconRect.sizeDelta = new Vector2(iconSize, iconSize);
+
+            Image iconImg = iconGO.GetComponent<Image>() ?? iconGO.AddComponent<Image>();
+            iconImg.sprite = iconSprite;
+            iconImg.preserveAspect = true;
+            iconImg.color = iconColor;
+            iconImg.raycastTarget = false;
+            iconGO.SetActive(iconSprite != null);
+
+            Transform textT = rowGO.transform.Find("Text") ?? btnGO.transform.Find("Text");
+            GameObject textGO;
+            if (textT != null)
+            {
+                textGO = textT.gameObject;
+                if (textGO.transform.parent != rowGO.transform)
+                {
+                    textGO.transform.SetParent(rowGO.transform, false);
+                }
+            }
+            else
+            {
+                textGO = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
+                textGO.transform.SetParent(rowGO.transform, false);
+            }
+            textGO.transform.SetSiblingIndex(1);
+
+            TextMeshProUGUI tmp = textGO.GetComponent<TextMeshProUGUI>();
+            TMP_FontAsset font = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+            if (font != null) tmp.font = font;
+            tmp.text = cleanText ?? "";
+            tmp.color = effectiveTextColor;
+            tmp.fontSize = effectiveFontSize;
+            tmp.fontStyle = effectiveStyle;
+            tmp.alignment = TextAlignmentOptions.MidlineLeft;
+            tmp.enableWordWrapping = false;
+            tmp.overflowMode = TextOverflowModes.Ellipsis;
+            tmp.raycastTarget = false;
+
+            Vector2 pref = tmp.GetPreferredValues(tmp.text);
+            RectTransform tr = textGO.GetComponent<RectTransform>();
+            float btnW = btnGO.GetComponent<RectTransform>() != null ? btnGO.GetComponent<RectTransform>().rect.width : 0f;
+            float maxTextW = btnW > (iconSize + spacing + 18f) ? (btnW - iconSize - spacing - 14f) : (pref.x + 4f);
+            tr.sizeDelta = new Vector2(Mathf.Min(pref.x + 4f, maxTextW), iconSize + 6f);
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rowRect);
+        }
+
+        public static void ConfigureClipThumbIcon(Transform cardTransform)
+        {
+            if (cardTransform == null) return;
+            Transform thumbT = cardTransform.Find("Icon_Thumb");
+            if (thumbT == null) return;
+
+            Transform oldLabel = thumbT.Find("Icon_Label");
+            if (oldLabel != null)
+            {
+                if (Application.isPlaying) Destroy(oldLabel.gameObject);
+                else DestroyImmediate(oldLabel.gameObject);
+            }
+
+            Transform iconT = thumbT.Find("Icon_Clip");
+            GameObject iconGO;
+            if (iconT != null)
+            {
+                iconGO = iconT.gameObject;
+            }
+            else
+            {
+                iconGO = new GameObject("Icon_Clip", typeof(RectTransform), typeof(Image));
+                iconGO.transform.SetParent(thumbT, false);
+            }
+
+            RectTransform rt = iconGO.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(28f, 28f);
+
+            Image img = iconGO.GetComponent<Image>() ?? iconGO.AddComponent<Image>();
+            img.sprite = ModernUITheme.GetVectorFilmClipSprite();
+            img.preserveAspect = true;
+            img.color = Color.white;
+            img.raycastTarget = false;
+        }
+
+        public static void ConfigureLoopToggleVisuals(Transform toggleTransform)
+        {
+            if (toggleTransform == null) return;
+
+            RectTransform togRT = toggleTransform.GetComponent<RectTransform>();
+            if (togRT != null && togRT.sizeDelta.x < 98f)
+            {
+                togRT.sizeDelta = new Vector2(98f, togRT.sizeDelta.y > 0 ? togRT.sizeDelta.y : 34f);
+            }
+
+            Transform checkmarkT = toggleTransform.Find("Background/Checkmark");
+            if (checkmarkT != null)
+            {
+                var cmImg = checkmarkT.GetComponent<Image>();
+                if (cmImg != null)
+                {
+                    cmImg.sprite = ModernUITheme.GetVectorCheckmarkSprite();
+                    cmImg.preserveAspect = true;
+                    cmImg.color = ModernUITheme.TextAccentMint;
+                }
+            }
+
+            Transform iconT = toggleTransform.Find("Icon_Loop");
+            GameObject iconGO;
+            if (iconT != null)
+            {
+                iconGO = iconT.gameObject;
+            }
+            else
+            {
+                iconGO = new GameObject("Icon_Loop", typeof(RectTransform), typeof(Image));
+                iconGO.transform.SetParent(toggleTransform, false);
+            }
+            iconGO.transform.SetSiblingIndex(1);
+
+            RectTransform ir = iconGO.GetComponent<RectTransform>();
+            ir.sizeDelta = new Vector2(14f, 14f);
+            Image loopImg = iconGO.GetComponent<Image>() ?? iconGO.AddComponent<Image>();
+            loopImg.sprite = ModernUITheme.GetVectorLoopSprite();
+            loopImg.preserveAspect = true;
+            loopImg.color = ModernUITheme.TextAccentMint;
+            loopImg.raycastTarget = false;
+
+            Transform labelT = toggleTransform.Find("Label");
+            if (labelT != null)
+            {
+                labelT.SetSiblingIndex(2);
+                var tmp = labelT.GetComponent<TextMeshProUGUI>();
+                if (tmp != null)
+                {
+                    tmp.text = "Loop";
+                    tmp.alignment = TextAlignmentOptions.MidlineLeft;
+                }
+                RectTransform lr = labelT.GetComponent<RectTransform>();
+                if (lr != null) lr.sizeDelta = new Vector2(36f, 20f);
+            }
+        }
+
+        public static void ConfigureEmptyPromptVisuals(Transform promptTransform)
+        {
+            if (promptTransform == null) return;
+
+            Transform promptTextT = promptTransform.Find("Prompt_Text");
+            if (promptTextT != null)
+            {
+                var tmp = promptTextT.GetComponent<TextMeshProUGUI>();
+                if (tmp != null && !string.IsNullOrEmpty(tmp.text))
+                {
+                    tmp.text = tmp.text.Replace("📂 ", "").Replace("📂", "").Replace("＋ ", "+ ");
+                }
+                RectTransform ptRect = promptTextT.GetComponent<RectTransform>();
+                if (ptRect != null)
+                {
+                    ptRect.offsetMax = new Vector2(ptRect.offsetMax.x, -44f);
+                }
+            }
+
+            Transform iconT = promptTransform.Find("Icon_EmptyFolder");
+            GameObject iconGO;
+            if (iconT != null)
+            {
+                iconGO = iconT.gameObject;
+            }
+            else
+            {
+                iconGO = new GameObject("Icon_EmptyFolder", typeof(RectTransform), typeof(Image));
+                iconGO.transform.SetParent(promptTransform, false);
+            }
+
+            RectTransform rt = iconGO.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 1f);
+            rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -4f);
+            rt.sizeDelta = new Vector2(38f, 38f);
+
+            Image img = iconGO.GetComponent<Image>() ?? iconGO.AddComponent<Image>();
+            img.sprite = LoadHeaderIconSprite("icon_folder");
+            img.preserveAspect = true;
+            Color c = ModernUITheme.TextAccentCyan;
+            c.a = 0.85f;
+            img.color = c;
+            img.raycastTarget = false;
+        }
+
+        public void ApplyEditorIcons(Transform canvasRoot)
+        {
+            if (canvasRoot == null) return;
+
+            ApplyEditorIconsToCanvas(canvasRoot);
+            UpdatePlayPauseButtonVisuals(isPlaying);
+        }
+
+        public static void ApplyEditorIconsToCanvas(Transform canvasRoot)
+        {
+            if (canvasRoot == null) return;
+
+            Transform FindChildRecursive(Transform p, string target)
+            {
+                if (p.name == target) return p;
+                for (int i = 0; i < p.childCount; i++)
+                {
+                    var res = FindChildRecursive(p.GetChild(i), target);
+                    if (res != null) return res;
+                }
+                return null;
+            }
+
+            ConfigureMediaPoolHeader(FindChildRecursive(canvasRoot, "Header_MediaPool"));
+            ConfigureInspectorHeader(FindChildRecursive(canvasRoot, "Header_Inspector"));
+            ConfigureClipThumbIcon(FindChildRecursive(canvasRoot, "Card_ActiveClip"));
+            ConfigureEmptyPromptVisuals(FindChildRecursive(canvasRoot, "Placeholder_Prompt"));
+            ConfigureLoopToggleVisuals(FindChildRecursive(canvasRoot, "Toggle_LoopTrim"));
+
+            Transform backBtnT = FindChildRecursive(canvasRoot, "Btn_BackToMain");
+            if (backBtnT != null)
+            {
+                AttachOrUpdateButtonIcon(backBtnT.gameObject, ModernUITheme.GetVectorBackArrowSprite(), ModernUITheme.TextPrimary, "COACH", ModernUITheme.TextPrimary, 12f, 5f, 12);
+            }
+
+            Transform guideBtnT = FindChildRecursive(canvasRoot, "Btn_Guide");
+            if (guideBtnT != null)
+            {
+                RectTransform gRT = guideBtnT.GetComponent<RectTransform>();
+                if (gRT != null && gRT.sizeDelta.x < 84f) gRT.sizeDelta = new Vector2(84f, gRT.sizeDelta.y > 0 ? gRT.sizeDelta.y : 30f);
+                AttachOrUpdateButtonIcon(guideBtnT.gameObject, ModernUITheme.GetVectorHelpSprite(), ModernUITheme.TextAccentCyan, "GUIDE", ModernUITheme.TextPrimary, 13f, 5f, 12);
+            }
+
+            Transform importBtnT = FindChildRecursive(canvasRoot, "Btn_ImportSessionMotion");
+            if (importBtnT != null)
+            {
+                AttachOrUpdateButtonIcon(importBtnT.gameObject, ModernUITheme.GetVectorImportSprite(), Color.white, null, Color.white, 14f, 6f, 12);
+            }
+
+            Transform resetSessBtnT = FindChildRecursive(canvasRoot, "Btn_ResetSession_Pool");
+            if (resetSessBtnT != null)
+            {
+                AttachOrUpdateButtonIcon(resetSessBtnT.gameObject, LoadHeaderIconSprite("icon_reset"), ModernUITheme.TextPrimary, "START NEW SESSION", ModernUITheme.TextPrimary, 14f, 6f, 12);
+            }
+
+            Transform browseBtnT = FindChildRecursive(canvasRoot, "Btn_OpenClip_Pool");
+            if (browseBtnT != null)
+            {
+                AttachOrUpdateButtonIcon(browseBtnT.gameObject, LoadHeaderIconSprite("icon_folder"), ModernUITheme.TextAccentCyan, "BROWSE .LSC FILE...", ModernUITheme.TextPrimary, 14f, 6f, 12);
+            }
+
+            Transform resetCamBtnT = FindChildRecursive(canvasRoot, "Btn_ResetCamera");
+            if (resetCamBtnT != null)
+            {
+                RectTransform rcRT = resetCamBtnT.GetComponent<RectTransform>();
+                if (rcRT != null && rcRT.sizeDelta.x < 112f) rcRT.sizeDelta = new Vector2(112f, rcRT.sizeDelta.y > 0 ? rcRT.sizeDelta.y : 24f);
+                Transform vpBarT = resetCamBtnT.parent;
+                if (vpBarT != null)
+                {
+                    RectTransform vbRT = vpBarT.GetComponent<RectTransform>();
+                    if (vbRT != null && vbRT.sizeDelta.x < 126f) vbRT.sizeDelta = new Vector2(126f, vbRT.sizeDelta.y > 0 ? vbRT.sizeDelta.y : 26f);
+                }
+                AttachOrUpdateButtonIcon(resetCamBtnT.gameObject, LoadHeaderIconSprite("icon_reset"), ModernUITheme.TextPrimary, "RESET VIEW", ModernUITheme.TextPrimary, 12f, 5f, 11);
+            }
+
+            Transform playBtnT = FindChildRecursive(canvasRoot, "Btn_PlayPause");
+            if (playBtnT != null)
+            {
+                AttachOrUpdateButtonIcon(playBtnT.gameObject, ModernUITheme.GetVectorPlaySprite(), Color.white, "PLAY", Color.white, 13f, 6f, 12);
+            }
+
+            Transform cutBtnT = FindChildRecursive(canvasRoot, "Btn_Cut");
+            if (cutBtnT != null)
+            {
+                RectTransform cRT = cutBtnT.GetComponent<RectTransform>();
+                if (cRT != null && cRT.sizeDelta.x < 74f) cRT.sizeDelta = new Vector2(74f, cRT.sizeDelta.y > 0 ? cRT.sizeDelta.y : 24f);
+                AttachOrUpdateButtonIcon(cutBtnT.gameObject, ModernUITheme.GetVectorScissorsSprite(), Color.white, "CUT", ModernUITheme.TextPrimary, 13f, 5f, 12);
+            }
+
+            Transform resetTrimToolbarT = FindChildRecursive(canvasRoot, "Btn_ResetTrim") ?? FindChildRecursive(canvasRoot, "Btn_ResetTrim_Toolbar");
+            if (resetTrimToolbarT != null)
+            {
+                RectTransform rtRT = resetTrimToolbarT.GetComponent<RectTransform>();
+                if (rtRT != null && rtRT.sizeDelta.x < 108f) rtRT.sizeDelta = new Vector2(108f, rtRT.sizeDelta.y > 0 ? rtRT.sizeDelta.y : 24f);
+                AttachOrUpdateButtonIcon(resetTrimToolbarT.gameObject, LoadHeaderIconSprite("icon_reset"), ModernUITheme.TextPrimary, "RESET TRIM", ModernUITheme.TextPrimary, 12f, 5f, 11);
+            }
+
+            Transform resetTrimInspT = FindChildRecursive(canvasRoot, "Btn_ResetTrim_Inspector");
+            if (resetTrimInspT != null)
+            {
+                AttachOrUpdateButtonIcon(resetTrimInspT.gameObject, LoadHeaderIconSprite("icon_reset"), ModernUITheme.TextSecondary, "RESET TRIM BOUNDARIES", ModernUITheme.TextSecondary, 12f, 5f, 11);
+            }
+
+            Transform saveTrimBtnT = FindChildRecursive(canvasRoot, "Btn_SaveTrim_Inspector");
+            if (saveTrimBtnT != null)
+            {
+                AttachOrUpdateButtonIcon(saveTrimBtnT.gameObject, ModernUITheme.GetVectorSaveSprite(), Color.white, "SAVE TRIMMED .LSC", Color.white, 14f, 6f, 12);
+            }
+
+            Transform saveCompBtnT = FindChildRecursive(canvasRoot, "Btn_SaveTrimToComputer_Inspector");
+            if (saveCompBtnT != null)
+            {
+                AttachOrUpdateButtonIcon(saveCompBtnT.gameObject, LoadHeaderIconSprite("icon_folder"), Color.white, "SAVE TRIMMED .LSC TO COMPUTER", Color.white, 14f, 6f, 11);
             }
         }
 

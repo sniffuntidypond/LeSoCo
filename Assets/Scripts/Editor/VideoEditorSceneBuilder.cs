@@ -142,8 +142,9 @@ namespace LeSoCo.EditorScripts
             // 9. Return / Transition Loading Screen
             BuildLoadingScreen(canvasGO.transform, controller);
 
-            // 11. Auto-bind all controller references
+            // 11. Auto-bind all controller references and apply icons
             controller.AutoBindReferencesIfMissing();
+            VideoEditorController.ApplyEditorIconsToCanvas(canvasGO.transform);
 
             // Save Scene
             string sceneDir = Path.GetDirectoryName(ScenePath);
@@ -526,9 +527,7 @@ namespace LeSoCo.EditorScripts
             headerGO.GetComponent<Image>().color = ModernUITheme.ResolveHeaderBg;
             ModernUITheme.ApplyCardOutline(headerGO, ModernUITheme.ResolveBorder);
 
-            GameObject titleText = CreateText("Title", "⚙ INSPECTOR", headerGO.transform, 12, ModernUITheme.TextPrimary);
-            titleText.GetComponent<RectTransform>().anchoredPosition = new Vector2(10, 0);
-            titleText.GetComponent<TextMeshProUGUI>().fontStyle = FontStyles.Bold;
+            VideoEditorController.ConfigureInspectorHeader(headerGO.transform);
 
             // Content Vertical Stack
             GameObject contentGO = new GameObject("Inspector_Content", typeof(RectTransform), typeof(VerticalLayoutGroup));

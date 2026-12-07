@@ -1,3 +1,991 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:bdd40161cf3643df00cf0f17d7501f8571a626b1a12081c41e762bdd70e52244
-size 36791
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+namespace LeSoCo.UI
+{
+    /// <summary>
+    /// Modern sports-tech design tokens, 4K Ultra-HD vector surface generators, and SDF typography utilities.
+    /// Modernizes visual styling (colors, micro-borders, ambient shadows, 4K procedural 9-slice geometry,
+    /// and crisp SDF text rendering) while strictly preserving layout coordinates, dimensions, and hierarchies.
+    /// </summary>
+    public static class ModernUITheme
+    {
+        // --- 4K Ultra-HD Canvas Scaler Constants ---
+        public static readonly Vector2 ReferenceResolution4K = new Vector2(3840f, 2160f);
+        public static readonly Vector2 BaselineDesignResolution = new Vector2(1920f, 1080f);
+        public const float DefaultMatchWidthOrHeight = 0.5f;
+        public const float DefaultDynamicPixelsPerUnit = 4f;
+        public const float DefaultReferencePixelsPerUnit = 100f;
+        public const float HiDpi4KDensityFactor = 2.0f; // Maps 1920x1080 logical layout coordinates to 3840x2160 4K reference space
+
+        // --- Surface Colors ---
+        public static readonly Color PanelBg = new Color(0.07f, 0.09f, 0.13f, 0.96f);        // Deep Obsidian Slate #121721
+        public static readonly Color PanelHeader = new Color(0.11f, 0.14f, 0.20f, 0.98f);    // Sleek Slate Header #1C2433
+        public static readonly Color PanelBorder = new Color(0.24f, 0.31f, 0.42f, 0.40f);    // Precision Micro Border
+        public static readonly Color DropShadow = new Color(0f, 0f, 0f, 0.35f);               // Soft Ambient Drop Shadow
+
+        public static readonly Color CardBg = new Color(0.09f, 0.12f, 0.17f, 0.88f);         // Inset Card Surface #171E2B
+        public static readonly Color CardBorder = new Color(0.20f, 0.28f, 0.38f, 0.35f);     // Subtle Card Border
+
+        // --- Typography ---
+        public static readonly Color TextPrimary = new Color(0.96f, 0.97f, 0.99f, 1f);        // High-Contrast Pure White #F5F7FA
+        public static readonly Color TextSecondary = new Color(0.58f, 0.64f, 0.72f, 1f);      // Cool Slate Secondary #94A3B8
+        public static readonly Color TextMuted = new Color(0.40f, 0.46f, 0.54f, 1f);          // Slate Muted / Placeholder #64748B
+        public static readonly Color TextAccentCyan = new Color(0.22f, 0.74f, 0.97f, 1f);     // Electric Sky Cyan #38BDF8
+        public static readonly Color TextAccentGold = new Color(0.98f, 0.75f, 0.14f, 1f);     // Master Coach Gold #FBBF24
+        public static readonly Color TextAccentMint = new Color(0.20f, 0.83f, 0.60f, 1f);     // Emerald Mint #34D399
+        public static readonly Color TextAccentRuby = new Color(0.97f, 0.44f, 0.44f, 1f);     // Crimson Rose #F87171
+
+        // --- Action Buttons ---
+        public static readonly Color BtnRecord = new Color(0.94f, 0.27f, 0.27f, 1f);          // Modern Ruby Red #EF4444
+        public static readonly Color BtnPlay = new Color(0.06f, 0.72f, 0.51f, 1f);            // Energetic Mint Emerald #10B981
+        public static readonly Color BtnPause = new Color(0.96f, 0.62f, 0.07f, 1f);           // Vibrant Warm Amber #F59E0B
+        public static readonly Color BtnStop = new Color(0.20f, 0.25f, 0.34f, 1f);            // Slate Dark #334155
+        public static readonly Color BtnSlateDark = new Color(0.12f, 0.16f, 0.23f, 1f);       // Modern Dark Card #1E293B
+        public static readonly Color BtnBackgroundDark = BtnSlateDark;                         // Dark Button Background (Alias for BtnSlateDark)
+        public static readonly Color BtnSlateBorder = new Color(0.25f, 0.33f, 0.45f, 0.40f);   // 1px Border Outline
+        public static readonly Color BtnSave = new Color(0.15f, 0.38f, 0.85f, 1f);            // Sapphire Cobalt #2563EB
+        public static readonly Color BtnLoad = new Color(0.85f, 0.50f, 0.05f, 1f);            // Amber Gold #D97706
+        public static readonly Color BtnFolder = new Color(0.20f, 0.25f, 0.34f, 1f);          // Neutral Cool Slate #334155
+        public static readonly Color BtnSnapshot = new Color(0.39f, 0.28f, 0.75f, 1f);        // Modern Indigo #6366F1
+        public static readonly Color BtnTraineeActive = new Color(0.01f, 0.52f, 0.78f, 1f);   // Athlete Electric Cyan #0284C7
+        public static readonly Color BtnCoachActive = new Color(0.85f, 0.47f, 0.02f, 1f);     // Coach Amber Gold #D97706
+        public static readonly Color BtnInactiveMode = new Color(0.12f, 0.16f, 0.22f, 1f);    // Inactive Mode Card #1E293B
+        public static readonly Color BtnPolishedActive = new Color(0.02f, 0.71f, 0.83f, 0.95f);// Dynamic Cyan #06B6D4
+        public static readonly Color BtnRawActive = new Color(0.85f, 0.50f, 0.05f, 0.95f);    // Dynamic Amber #D97706
+        public static readonly Color BtnDisabled = new Color(0.15f, 0.18f, 0.24f, 0.50f);     // Disabled Button Face
+
+        // --- Inputs & Controls ---
+        public static readonly Color InputBg = new Color(0.05f, 0.07f, 0.10f, 0.95f);         // Recessed Dark Slot #0D111A
+        public static readonly Color InputBorder = new Color(0.22f, 0.29f, 0.39f, 0.50f);     // Inset Micro Border
+
+        // --- Timeline ---
+        public static readonly Color TimelineTrackBg = new Color(0.06f, 0.08f, 0.12f, 1f);    // Recessed Dark Track
+        public static readonly Color TimelineFill = new Color(0.06f, 0.65f, 0.91f, 1f);       // Electric Sky Blue Fill #0EA5E9
+        public static readonly Color TimelineHandle = new Color(0.98f, 0.99f, 1f, 1f);        // Crisp White Knob
+        public static readonly Color MarkerAnno = new Color(0.02f, 0.71f, 0.83f, 0.95f);      // Cyan Pin #06B6D4
+        public static readonly Color MarkerAnnoActive = new Color(0.13f, 0.83f, 0.93f, 1f);  // Cyan Pin Active #22D3EE
+        public static readonly Color MarkerPose = new Color(0.96f, 0.62f, 0.07f, 0.95f);      // Gold Pin #F59E0B
+        public static readonly Color MarkerPoseActive = new Color(0.99f, 0.88f, 0.28f, 1f);  // Gold Pin Active #FDE047
+
+        // --- DaVinci Resolve Minimalist Design Tokens ---
+        public static readonly Color ResolveDarkest = new Color(0.067f, 0.071f, 0.082f, 1f);     // #111215 Deepest matte background
+        public static readonly Color ResolvePanelBg = new Color(0.094f, 0.098f, 0.118f, 1f);     // #18191E Sleek DaVinci panel slate
+        public static readonly Color ResolveCardBg = new Color(0.125f, 0.129f, 0.153f, 1f);      // #202127 Inset bin & property card
+        public static readonly Color ResolveHeaderBg = new Color(0.141f, 0.149f, 0.180f, 1f);    // #24262E Header bar & track strip
+        public static readonly Color ResolveBorder = new Color(0.180f, 0.188f, 0.224f, 0.85f);   // #2E3039 Crisp 1px DaVinci boundary
+        public static readonly Color ResolveBorderSubtle = new Color(0.137f, 0.145f, 0.169f, 0.6f); // Subtle divider
+
+        // DaVinci Resolve Signature Accents
+        public static readonly Color ResolveRedPlayhead = new Color(0.92f, 0.22f, 0.21f, 1f);    // #EB3835 Iconic Resolve Red
+        public static readonly Color ResolveBlueTrack = new Color(0.15f, 0.38f, 0.58f, 1f);      // #266194 Video Track V1
+        public static readonly Color ResolveAmberTrack = new Color(0.83f, 0.43f, 0.12f, 1f);     // #D46E1E Kinematic/Audio Track K1
+        public static readonly Color ResolveTealTrack = new Color(0.11f, 0.51f, 0.47f, 1f);      // #1B8377 Telemetry Track A1
+        public static readonly Color ResolveTrimHighlight = new Color(0.14f, 0.59f, 0.95f, 0.25f); // Soft Cyan In/Out range
+        public static readonly Color ResolveTrimDimmed = new Color(0.04f, 0.05f, 0.08f, 0.78f);    // Dimmed head/tail masks
+        public static readonly Color ResolveLevelGreen = new Color(0.10f, 0.76f, 0.39f, 1f);     // Fairlight VU Meter Green
+        public static readonly Color ResolveLevelYellow = new Color(0.96f, 0.72f, 0.15f, 1f);    // Fairlight VU Meter Yellow
+        public static readonly Color ResolveLevelRed = new Color(0.93f, 0.25f, 0.22f, 1f);       // Fairlight VU Meter Peak Red
+        public static readonly Color ResolveDockActive = new Color(0.88f, 0.45f, 0.15f, 1f);     // Resolve Edit dock active indicator
+
+        // --- Cached High-DPI Procedural Vector Sprites ---
+        private static Sprite s_VectorCardSprite;
+        private static Sprite s_VectorCircleSprite;
+        private static Sprite s_VectorCheckmarkSprite;
+        private static Sprite s_VectorDropdownArrowSprite;
+        private static Sprite s_VectorMotionStagePrevSprite;
+        private static Sprite s_VectorMotionStageNextSprite;
+        private static Sprite s_VectorPlaySprite;
+        private static Sprite s_VectorPauseSprite;
+        private static Sprite s_VectorLoopSprite;
+        private static Sprite s_VectorSlidersSprite;
+        private static Sprite s_VectorFilmClipSprite;
+        private static Sprite s_VectorSaveSprite;
+        private static Sprite s_VectorScissorsSprite;
+        private static Sprite s_VectorImportSprite;
+        private static Sprite s_VectorBackArrowSprite;
+        private static Sprite s_VectorHelpSprite;
+        private static readonly HashSet<int> s_TunedFontMaterialIds = new HashSet<int>();
+
+        /// <summary>
+        /// Generates a 4K-crisp procedural 9-slice rounded rectangle Sprite (256x256, 400 PPU)
+        /// using analytical Signed Distance Field (SDF) evaluation so edges stay razor-sharp at any zoom.
+        /// Replaces Unity's legacy 16x16 UISprite.psd and Background.psd.
+        /// </summary>
+        public static Sprite GetVectorCardSprite()
+        {
+            if (s_VectorCardSprite != null) return s_VectorCardSprite;
+
+            const int size = 256;
+            const float radius = 16f;
+            const float slice = 32f;
+
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "LeSoCo_4K_Vector9Slice_Card",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                anisoLevel = 8,
+                hideFlags = HideFlags.DontSaveInBuild | HideFlags.DontSaveInEditor
+            };
+
+            Color32[] pixels = new Color32[size * size];
+            float half = size * 0.5f;
+            Vector2 halfSize = new Vector2(half - radius - 1f, half - radius - 1f);
+
+            for (int y = 0; y < size; y++)
+            {
+                float py = Mathf.Abs((y + 0.5f) - half);
+                for (int x = 0; x < size; x++)
+                {
+                    float px = Mathf.Abs((x + 0.5f) - half);
+                    float qx = px - halfSize.x;
+                    float qy = py - halfSize.y;
+                    float ox = Mathf.Max(qx, 0f);
+                    float oy = Mathf.Max(qy, 0f);
+                    float outsideDist = Mathf.Sqrt(ox * ox + oy * oy);
+                    float insideDist = Mathf.Min(Mathf.Max(qx, qy), 0f);
+                    float sdf = outsideDist + insideDist - radius;
+
+                    float alpha = Mathf.Clamp01(0.5f - sdf);
+                    byte a = (byte)Mathf.RoundToInt(alpha * 255f);
+                    pixels[y * size + x] = new Color32(255, 255, 255, a);
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply(false, false);
+
+            s_VectorCardSprite = Sprite.Create(
+                tex,
+                new Rect(0, 0, size, size),
+                new Vector2(0.5f, 0.5f),
+                400f,
+                0,
+                SpriteMeshType.FullRect,
+                new Vector4(slice, slice, slice, slice));
+            s_VectorCardSprite.name = "LeSoCo_4K_Vector9Slice_Card";
+            return s_VectorCardSprite;
+        }
+
+        /// <summary>
+        /// Generates a 4K-crisp procedural SDF Circle / Disc Sprite (256x256, 400 PPU)
+        /// with analytical sub-pixel anti-aliasing. Replaces Unity's blurry 16x16 Knob.psd.
+        /// </summary>
+        public static Sprite GetVectorCircleSprite()
+        {
+            if (s_VectorCircleSprite != null) return s_VectorCircleSprite;
+
+            const int size = 256;
+            float center = size * 0.5f;
+            float radius = center - 2f;
+
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "LeSoCo_4K_Vector_Circle",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                anisoLevel = 8,
+                hideFlags = HideFlags.DontSaveInBuild | HideFlags.DontSaveInEditor
+            };
+
+            Color32[] pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                float dy = (y + 0.5f) - center;
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x + 0.5f) - center;
+                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                    float alpha = Mathf.Clamp01(radius - dist + 0.5f);
+                    byte a = (byte)Mathf.RoundToInt(alpha * 255f);
+                    pixels[y * size + x] = new Color32(255, 255, 255, a);
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply(false, false);
+
+            s_VectorCircleSprite = Sprite.Create(
+                tex,
+                new Rect(0, 0, size, size),
+                new Vector2(0.5f, 0.5f),
+                400f,
+                0,
+                SpriteMeshType.FullRect);
+            s_VectorCircleSprite.name = "LeSoCo_4K_Vector_Circle";
+            return s_VectorCircleSprite;
+        }
+
+        /// <summary>
+        /// Generates a 4K-crisp procedural SDF Checkmark Sprite (128x128, 400 PPU).
+        /// Replaces Unity's legacy 16x16 Checkmark.psd.
+        /// </summary>
+        public static Sprite GetVectorCheckmarkSprite()
+        {
+            if (s_VectorCheckmarkSprite != null) return s_VectorCheckmarkSprite;
+
+            const int size = 128;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "LeSoCo_4K_Vector_Checkmark",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                anisoLevel = 8,
+                hideFlags = HideFlags.DontSaveInBuild | HideFlags.DontSaveInEditor
+            };
+
+            Color32[] pixels = new Color32[size * size];
+            Vector2 p1 = new Vector2(size * 0.22f, size * 0.50f);
+            Vector2 p2 = new Vector2(size * 0.43f, size * 0.28f);
+            Vector2 p3 = new Vector2(size * 0.80f, size * 0.72f);
+            float thickness = size * 0.065f;
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    Vector2 pt = new Vector2(x + 0.5f, y + 0.5f);
+                    float d1 = DistanceToSegment(pt, p1, p2);
+                    float d2 = DistanceToSegment(pt, p2, p3);
+                    float d = Mathf.Min(d1, d2);
+                    float alpha = Mathf.Clamp01(thickness - d + 0.5f);
+                    byte a = (byte)Mathf.RoundToInt(alpha * 255f);
+                    pixels[y * size + x] = new Color32(255, 255, 255, a);
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply(false, false);
+
+            s_VectorCheckmarkSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 400f);
+            s_VectorCheckmarkSprite.name = "LeSoCo_4K_Vector_Checkmark";
+            return s_VectorCheckmarkSprite;
+        }
+
+        /// <summary>
+        /// Generates a 4K-crisp procedural SDF Dropdown Chevron Arrow Sprite (128x128, 400 PPU).
+        /// Replaces Unity's legacy 16x16 DropdownArrow.psd.
+        /// </summary>
+        public static Sprite GetVectorDropdownArrowSprite()
+        {
+            if (s_VectorDropdownArrowSprite != null) return s_VectorDropdownArrowSprite;
+
+            const int size = 128;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "LeSoCo_4K_Vector_DropdownArrow",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                anisoLevel = 8,
+                hideFlags = HideFlags.DontSaveInBuild | HideFlags.DontSaveInEditor
+            };
+
+            Color32[] pixels = new Color32[size * size];
+            Vector2 p1 = new Vector2(size * 0.24f, size * 0.62f);
+            Vector2 p2 = new Vector2(size * 0.50f, size * 0.36f);
+            Vector2 p3 = new Vector2(size * 0.76f, size * 0.62f);
+            float thickness = size * 0.06f;
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    Vector2 pt = new Vector2(x + 0.5f, y + 0.5f);
+                    float d1 = DistanceToSegment(pt, p1, p2);
+                    float d2 = DistanceToSegment(pt, p2, p3);
+                    float d = Mathf.Min(d1, d2);
+                    float alpha = Mathf.Clamp01(thickness - d + 0.5f);
+                    byte a = (byte)Mathf.RoundToInt(alpha * 255f);
+                    pixels[y * size + x] = new Color32(255, 255, 255, a);
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply(false, false);
+
+            s_VectorDropdownArrowSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 400f);
+            s_VectorDropdownArrowSprite.name = "LeSoCo_4K_Vector_DropdownArrow";
+            return s_VectorDropdownArrowSprite;
+        }
+
+        /// <summary>
+        /// Generates or loads the Stage Motion Backward button Sprite (Picture 2: Orange vertical cylinder keyframe marker with left-pointing triangle).
+        /// </summary>
+        public static Sprite GetVectorMotionStagePrevSprite()
+        {
+            if (s_VectorMotionStagePrevSprite != null) return s_VectorMotionStagePrevSprite;
+
+            Sprite s = Resources.Load<Sprite>("Icons/icon_stage_prev");
+            if (s != null) { s_VectorMotionStagePrevSprite = s; return s; }
+
+#if UNITY_EDITOR
+            s = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/Icons/icon_stage_prev.png");
+            if (s != null) { s_VectorMotionStagePrevSprite = s; return s; }
+            s = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI Images/icon_stage_prev.png");
+            if (s != null) { s_VectorMotionStagePrevSprite = s; return s; }
+#endif
+
+            s_VectorMotionStagePrevSprite = GenerateProceduralStageSprite(isForward: false);
+            return s_VectorMotionStagePrevSprite;
+        }
+
+        /// <summary>
+        /// Generates or loads the Stage Motion Forward button Sprite (Symmetric counterpart: Right-pointing triangle with orange vertical cylinder keyframe marker).
+        /// </summary>
+        public static Sprite GetVectorMotionStageNextSprite()
+        {
+            if (s_VectorMotionStageNextSprite != null) return s_VectorMotionStageNextSprite;
+
+            Sprite s = Resources.Load<Sprite>("Icons/icon_stage_next");
+            if (s != null) { s_VectorMotionStageNextSprite = s; return s; }
+
+#if UNITY_EDITOR
+            s = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/Icons/icon_stage_next.png");
+            if (s != null) { s_VectorMotionStageNextSprite = s; return s; }
+            s = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI Images/icon_stage_next.png");
+            if (s != null) { s_VectorMotionStageNextSprite = s; return s; }
+#endif
+
+            s_VectorMotionStageNextSprite = GenerateProceduralStageSprite(isForward: true);
+            return s_VectorMotionStageNextSprite;
+        }
+
+        private static Sprite GenerateProceduralStageSprite(bool isForward)
+        {
+            const int size = 128;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = isForward ? "LeSoCo_Vector_MotionStage_Next" : "LeSoCo_Vector_MotionStage_Prev",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.DontSaveInBuild | HideFlags.DontSaveInEditor
+            };
+
+            Color32[] pixels = new Color32[size * size];
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(0, 0, 0, 0);
+
+            float centerMarkerX = isForward ? size * 0.74f : size * 0.26f;
+            float halfMarkerW = size * 0.07f;
+            float bodyYMin = size * 0.22f;
+            float bodyYMax = size * 0.78f;
+            float pinHalfW = size * 0.032f;
+            float pinYMin = size * 0.10f;
+            float pinYMax = size * 0.90f;
+
+            Vector2 apex = isForward ? new Vector2(size * 0.59f, size * 0.50f) : new Vector2(size * 0.41f, size * 0.50f);
+            Vector2 baseTop = isForward ? new Vector2(size * 0.20f, size * 0.75f) : new Vector2(size * 0.80f, size * 0.75f);
+            Vector2 baseBtm = isForward ? new Vector2(size * 0.20f, size * 0.25f) : new Vector2(size * 0.80f, size * 0.25f);
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    Vector2 pt = new Vector2(x + 0.5f, y + 0.5f);
+                    Color32 pixelColor = new Color32(0, 0, 0, 0);
+
+                    // 1. Metallic silver pins
+                    bool inPinX = Mathf.Abs(pt.x - centerMarkerX) <= pinHalfW;
+                    bool inTopPinY = (pt.y >= bodyYMax && pt.y <= pinYMax);
+                    bool inBtmPinY = (pt.y >= pinYMin && pt.y <= bodyYMin);
+                    if (inPinX && (inTopPinY || inBtmPinY))
+                    {
+                        pixelColor = new Color32(210, 210, 210, 255);
+                    }
+
+                    // 2. Orange cylindrical marker body
+                    if (Mathf.Abs(pt.x - centerMarkerX) <= halfMarkerW && pt.y >= bodyYMin && pt.y <= bodyYMax)
+                    {
+                        float normX = (pt.x - (centerMarkerX - halfMarkerW)) / (2f * halfMarkerW);
+                        float highlight = 1f - Mathf.Abs(normX - 0.45f) * 1.5f;
+                        highlight = Mathf.Clamp01(highlight);
+                        byte r = (byte)Mathf.Clamp(Mathf.RoundToInt(220 + highlight * 35), 0, 255);
+                        byte g = (byte)Mathf.Clamp(Mathf.RoundToInt(120 + highlight * 45), 0, 255);
+                        byte b = (byte)Mathf.Clamp(Mathf.RoundToInt(40 + highlight * 40), 0, 255);
+                        pixelColor = new Color32(r, g, b, 255);
+                    }
+
+                    // 3. Triangle
+                    if (PointInTriangle(pt, apex, baseTop, baseBtm))
+                    {
+                        pixelColor = new Color32(195, 195, 195, 255);
+                    }
+
+                    pixels[y * size + x] = pixelColor;
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply(false, false);
+
+            Sprite sp = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+            sp.name = isForward ? "LeSoCo_Vector_MotionStage_Next" : "LeSoCo_Vector_MotionStage_Prev";
+            return sp;
+        }
+
+        private static bool PointInTriangle(Vector2 pt, Vector2 v1, Vector2 v2, Vector2 v3)
+        {
+            float d1 = Sign(pt, v1, v2);
+            float d2 = Sign(pt, v2, v3);
+            float d3 = Sign(pt, v3, v1);
+
+            bool hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+            bool hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+
+            return !(hasNeg && hasPos);
+        }
+
+        private static float Sign(Vector2 p1, Vector2 p2, Vector2 p3)
+        {
+            return (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
+        }
+
+        private static float DistanceToSegment(Vector2 p, Vector2 a, Vector2 b)
+        {
+            Vector2 pa = p - a;
+            Vector2 ba = b - a;
+            float h = Mathf.Clamp01(Vector2.Dot(pa, ba) / Mathf.Max(0.0001f, Vector2.Dot(ba, ba)));
+            return (pa - ba * h).magnitude;
+        }
+
+        private static float SdfRoundedBox(Vector2 p, Vector2 center, Vector2 halfSize, float radius)
+        {
+            Vector2 q = new Vector2(Mathf.Abs(p.x - center.x), Mathf.Abs(p.y - center.y)) - (halfSize - new Vector2(radius, radius));
+            Vector2 qMax = new Vector2(Mathf.Max(q.x, 0f), Mathf.Max(q.y, 0f));
+            return qMax.magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0f) - radius;
+        }
+
+        private static Sprite CreateProceduralIconSprite(string spriteName, System.Func<Vector2, float> signedDistanceNormalized)
+        {
+            const int size = 128;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = spriteName,
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                anisoLevel = 8,
+                hideFlags = HideFlags.DontSaveInBuild | HideFlags.DontSaveInEditor
+            };
+
+            Color32[] pixels = new Color32[size * size];
+            float aa = 1.5f / size;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    Vector2 uv = new Vector2((x + 0.5f) / size, (y + 0.5f) / size);
+                    float sd = signedDistanceNormalized(uv);
+                    float alpha = Mathf.Clamp01(0.5f - sd / aa);
+                    byte a = (byte)Mathf.RoundToInt(alpha * 255f);
+                    pixels[y * size + x] = new Color32(255, 255, 255, a);
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply(false, false);
+
+            Sprite sp = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 400f);
+            sp.name = spriteName;
+            return sp;
+        }
+
+        private static float SdfTriangle(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
+        {
+            float d = Mathf.Min(
+                Mathf.Min(DistanceToSegment(p, a, b), DistanceToSegment(p, b, c)),
+                DistanceToSegment(p, c, a));
+            return PointInTriangle(p, a, b, c) ? -d : d;
+        }
+
+        public static Sprite GetVectorPlaySprite()
+        {
+            if (s_VectorPlaySprite != null) return s_VectorPlaySprite;
+            Vector2 a = new Vector2(0.28f, 0.18f);
+            Vector2 b = new Vector2(0.28f, 0.82f);
+            Vector2 c = new Vector2(0.84f, 0.50f);
+            s_VectorPlaySprite = CreateProceduralIconSprite("LeSoCo_Vector_Play", uv => SdfTriangle(uv, a, b, c) - 0.025f);
+            return s_VectorPlaySprite;
+        }
+
+        public static Sprite GetVectorPauseSprite()
+        {
+            if (s_VectorPauseSprite != null) return s_VectorPauseSprite;
+            s_VectorPauseSprite = CreateProceduralIconSprite("LeSoCo_Vector_Pause", uv =>
+            {
+                float left = SdfRoundedBox(uv, new Vector2(0.35f, 0.50f), new Vector2(0.10f, 0.30f), 0.03f);
+                float right = SdfRoundedBox(uv, new Vector2(0.65f, 0.50f), new Vector2(0.10f, 0.30f), 0.03f);
+                return Mathf.Min(left, right);
+            });
+            return s_VectorPauseSprite;
+        }
+
+        public static Sprite GetVectorLoopSprite()
+        {
+            if (s_VectorLoopSprite != null) return s_VectorLoopSprite;
+            s_VectorLoopSprite = CreateProceduralIconSprite("LeSoCo_Vector_Loop", uv =>
+            {
+                Vector2 c = new Vector2(0.50f, 0.50f);
+                Vector2 d = uv - c;
+                float r = d.magnitude;
+                float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg; // -180..180
+                float ring = Mathf.Abs(r - 0.30f) - 0.055f;
+
+                // Two open gaps (around -10..30 deg and 170..-150 deg)
+                bool inTopArc = ang >= 25f && ang <= 170f;
+                bool inBotArc = ang <= -15f && ang >= -155f;
+                float arcDist = (inTopArc || inBotArc) ? ring : 0.2f;
+
+                // Arrowheads at right-top (pointing down-right) and left-bottom (pointing up-left)
+                float arrow1 = SdfTriangle(uv, new Vector2(0.83f, 0.54f), new Vector2(0.70f, 0.68f), new Vector2(0.89f, 0.68f)) - 0.01f;
+                float arrow2 = SdfTriangle(uv, new Vector2(0.17f, 0.46f), new Vector2(0.30f, 0.32f), new Vector2(0.11f, 0.32f)) - 0.01f;
+                return Mathf.Min(arcDist, Mathf.Min(arrow1, arrow2));
+            });
+            return s_VectorLoopSprite;
+        }
+
+        public static Sprite GetVectorSlidersSprite()
+        {
+            if (s_VectorSlidersSprite != null) return s_VectorSlidersSprite;
+            s_VectorSlidersSprite = CreateProceduralIconSprite("LeSoCo_Vector_Sliders", uv =>
+            {
+                float l1 = DistanceToSegment(uv, new Vector2(0.16f, 0.74f), new Vector2(0.84f, 0.74f)) - 0.035f;
+                float l2 = DistanceToSegment(uv, new Vector2(0.16f, 0.50f), new Vector2(0.84f, 0.50f)) - 0.035f;
+                float l3 = DistanceToSegment(uv, new Vector2(0.16f, 0.26f), new Vector2(0.84f, 0.26f)) - 0.035f;
+                float k1 = (uv - new Vector2(0.34f, 0.74f)).magnitude - 0.09f;
+                float k2 = (uv - new Vector2(0.66f, 0.50f)).magnitude - 0.09f;
+                float k3 = (uv - new Vector2(0.42f, 0.26f)).magnitude - 0.09f;
+                return Mathf.Min(Mathf.Min(l1, Mathf.Min(l2, l3)), Mathf.Min(k1, Mathf.Min(k2, k3)));
+            });
+            return s_VectorSlidersSprite;
+        }
+
+        public static Sprite GetVectorFilmClipSprite()
+        {
+            if (s_VectorFilmClipSprite != null) return s_VectorFilmClipSprite;
+            s_VectorFilmClipSprite = CreateProceduralIconSprite("LeSoCo_Vector_FilmClip", uv =>
+            {
+                float outer = SdfRoundedBox(uv, new Vector2(0.50f, 0.50f), new Vector2(0.38f, 0.32f), 0.06f);
+                float inner = SdfRoundedBox(uv, new Vector2(0.50f, 0.50f), new Vector2(0.31f, 0.25f), 0.03f);
+                float frame = Mathf.Max(outer, -inner);
+                float barTop = DistanceToSegment(uv, new Vector2(0.18f, 0.67f), new Vector2(0.82f, 0.67f)) - 0.025f;
+                float play = SdfTriangle(uv, new Vector2(0.42f, 0.34f), new Vector2(0.42f, 0.58f), new Vector2(0.64f, 0.46f)) - 0.01f;
+                return Mathf.Min(frame, Mathf.Min(barTop, play));
+            });
+            return s_VectorFilmClipSprite;
+        }
+
+        public static Sprite GetVectorSaveSprite()
+        {
+            if (s_VectorSaveSprite != null) return s_VectorSaveSprite;
+            s_VectorSaveSprite = CreateProceduralIconSprite("LeSoCo_Vector_Save", uv =>
+            {
+                float body = SdfRoundedBox(uv, new Vector2(0.50f, 0.50f), new Vector2(0.34f, 0.34f), 0.05f);
+                float topSlot = SdfRoundedBox(uv, new Vector2(0.46f, 0.72f), new Vector2(0.16f, 0.09f), 0.015f);
+                float label = SdfRoundedBox(uv, new Vector2(0.50f, 0.32f), new Vector2(0.20f, 0.12f), 0.02f);
+                return Mathf.Max(body, -Mathf.Min(topSlot, label));
+            });
+            return s_VectorSaveSprite;
+        }
+
+        public static Sprite GetVectorScissorsSprite()
+        {
+            if (s_VectorScissorsSprite != null) return s_VectorScissorsSprite;
+            s_VectorScissorsSprite = CreateProceduralIconSprite("LeSoCo_Vector_Scissors", uv =>
+            {
+                float b1 = DistanceToSegment(uv, new Vector2(0.34f, 0.34f), new Vector2(0.82f, 0.72f)) - 0.038f;
+                float b2 = DistanceToSegment(uv, new Vector2(0.34f, 0.66f), new Vector2(0.82f, 0.28f)) - 0.038f;
+                float r1 = Mathf.Abs((uv - new Vector2(0.26f, 0.28f)).magnitude - 0.11f) - 0.035f;
+                float r2 = Mathf.Abs((uv - new Vector2(0.26f, 0.72f)).magnitude - 0.11f) - 0.035f;
+                return Mathf.Min(Mathf.Min(b1, b2), Mathf.Min(r1, r2));
+            });
+            return s_VectorScissorsSprite;
+        }
+
+        public static Sprite GetVectorImportSprite()
+        {
+            if (s_VectorImportSprite != null) return s_VectorImportSprite;
+            s_VectorImportSprite = CreateProceduralIconSprite("LeSoCo_Vector_Import", uv =>
+            {
+                float stem = DistanceToSegment(uv, new Vector2(0.50f, 0.82f), new Vector2(0.50f, 0.42f)) - 0.048f;
+                float head = SdfTriangle(uv, new Vector2(0.32f, 0.46f), new Vector2(0.68f, 0.46f), new Vector2(0.50f, 0.26f)) - 0.01f;
+                float trayBot = DistanceToSegment(uv, new Vector2(0.18f, 0.20f), new Vector2(0.82f, 0.20f)) - 0.042f;
+                float trayL = DistanceToSegment(uv, new Vector2(0.18f, 0.20f), new Vector2(0.18f, 0.38f)) - 0.042f;
+                float trayR = DistanceToSegment(uv, new Vector2(0.82f, 0.20f), new Vector2(0.82f, 0.38f)) - 0.042f;
+                return Mathf.Min(Mathf.Min(stem, head), Mathf.Min(trayBot, Mathf.Min(trayL, trayR)));
+            });
+            return s_VectorImportSprite;
+        }
+
+        public static Sprite GetVectorBackArrowSprite()
+        {
+            if (s_VectorBackArrowSprite != null) return s_VectorBackArrowSprite;
+            s_VectorBackArrowSprite = CreateProceduralIconSprite("LeSoCo_Vector_BackArrow", uv =>
+            {
+                float top = DistanceToSegment(uv, new Vector2(0.66f, 0.78f), new Vector2(0.34f, 0.50f)) - 0.06f;
+                float bot = DistanceToSegment(uv, new Vector2(0.34f, 0.50f), new Vector2(0.66f, 0.22f)) - 0.06f;
+                return Mathf.Min(top, bot);
+            });
+            return s_VectorBackArrowSprite;
+        }
+
+        public static Sprite GetVectorHelpSprite()
+        {
+            if (s_VectorHelpSprite != null) return s_VectorHelpSprite;
+            s_VectorHelpSprite = CreateProceduralIconSprite("LeSoCo_Vector_Help", uv =>
+            {
+                float ring = Mathf.Abs((uv - new Vector2(0.50f, 0.50f)).magnitude - 0.36f) - 0.04f;
+                float qArc = Mathf.Abs((uv - new Vector2(0.50f, 0.62f)).magnitude - 0.11f) - 0.038f;
+                bool inArc = uv.y >= 0.58f || uv.x >= 0.50f;
+                float qTop = inArc ? qArc : 0.2f;
+                float qStem = DistanceToSegment(uv, new Vector2(0.50f, 0.52f), new Vector2(0.50f, 0.42f)) - 0.038f;
+                float qDot = (uv - new Vector2(0.50f, 0.30f)).magnitude - 0.045f;
+                return Mathf.Min(ring, Mathf.Min(qTop, Mathf.Min(qStem, qDot)));
+            });
+            return s_VectorHelpSprite;
+        }
+
+        /// <summary>
+        /// Upgrades an Image component to use procedural 4K 9-slice or SDF vector geometry
+        /// if it currently uses Unity's legacy low-resolution 16x16 built-in sprites.
+        /// </summary>
+        public static void UpgradeImageToVectorSurface(Image img)
+        {
+            if (img == null) return;
+
+            Sprite sp = img.sprite;
+            if (sp != null)
+            {
+                string spName = sp.name;
+                if (spName == "UISprite" || spName == "Background" || spName == "InputFieldBackground")
+                {
+                    img.sprite = GetVectorCardSprite();
+                    img.type = Image.Type.Sliced;
+                    img.pixelsPerUnitMultiplier = 1f;
+                }
+                else if (spName == "Knob")
+                {
+                    img.sprite = GetVectorCircleSprite();
+                    img.type = Image.Type.Simple;
+                }
+                else if (spName == "Checkmark")
+                {
+                    img.sprite = GetVectorCheckmarkSprite();
+                    img.type = Image.Type.Simple;
+                }
+                else if (spName == "DropdownArrow")
+                {
+                    img.sprite = GetVectorDropdownArrowSprite();
+                    img.type = Image.Type.Simple;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Tunes a TextMeshPro component and its SDF font material for ultra-crisp 4K vector edges
+        /// (extraPadding = true, Softness = 0, PerspectiveFilter = 0, Sharpness = 0.25, FaceDilate = 0.03).
+        /// </summary>
+        public static void ApplyCrispSDFText(TMP_Text tmp)
+        {
+            if (tmp == null) return;
+
+            tmp.extraPadding = true;
+
+            TMP_FontAsset font = tmp.font != null ? tmp.font : TMP_Settings.defaultFontAsset;
+            if (font != null)
+            {
+                TuneFontAssetFor4K(font);
+            }
+
+            Material mat = tmp.fontSharedMaterial;
+            if (mat != null)
+            {
+                TuneSDFMaterial(mat);
+            }
+        }
+
+        public static void TuneFontAssetFor4K(TMP_FontAsset font)
+        {
+            if (font == null) return;
+
+            if (font.atlasTextures != null)
+            {
+                for (int i = 0; i < font.atlasTextures.Length; i++)
+                {
+                    Texture2D atlas = font.atlasTextures[i];
+                    if (atlas != null)
+                    {
+                        atlas.filterMode = FilterMode.Bilinear;
+                        atlas.anisoLevel = 8;
+                        atlas.mipMapBias = -0.5f;
+                    }
+                }
+            }
+
+            if (font.material != null)
+            {
+                TuneSDFMaterial(font.material);
+            }
+        }
+
+        public static void TuneSDFMaterial(Material mat)
+        {
+            if (mat == null) return;
+            int id = mat.GetInstanceID();
+            if (s_TunedFontMaterialIds.Contains(id)) return;
+            s_TunedFontMaterialIds.Add(id);
+
+            // Remove unwanted default outline keyword that chokes small UI glyphs
+            if (mat.IsKeywordEnabled("OUTLINE_ON") && mat.name.Contains("LiberationSans SDF Material"))
+            {
+                mat.DisableKeyword("OUTLINE_ON");
+            }
+
+            if (mat.HasProperty(ShaderUtilities.ID_OutlineWidth) && mat.name.Contains("LiberationSans SDF Material"))
+            {
+                mat.SetFloat(ShaderUtilities.ID_OutlineWidth, 0f);
+            }
+
+            if (mat.HasProperty(ShaderUtilities.ID_OutlineSoftness))
+            {
+                mat.SetFloat(ShaderUtilities.ID_OutlineSoftness, 0f);
+            }
+
+            if (mat.HasProperty(ShaderUtilities.ID_FaceDilate))
+            {
+                float currentDilate = mat.GetFloat(ShaderUtilities.ID_FaceDilate);
+                if (Mathf.Abs(currentDilate) < 0.001f)
+                {
+                    mat.SetFloat(ShaderUtilities.ID_FaceDilate, 0.03f);
+                }
+            }
+
+            if (mat.HasProperty("_PerspectiveFilter"))
+            {
+                mat.SetFloat("_PerspectiveFilter", 0f);
+            }
+
+            if (mat.HasProperty(ShaderUtilities.ID_Sharpness))
+            {
+                mat.SetFloat(ShaderUtilities.ID_Sharpness, 0.25f);
+            }
+
+            if (mat.HasProperty(ShaderUtilities.ID_UnderlaySoftness))
+            {
+                float uSoft = mat.GetFloat(ShaderUtilities.ID_UnderlaySoftness);
+                if (uSoft > 0.1f) mat.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.05f);
+            }
+
+            if (mat.mainTexture != null)
+            {
+                mat.mainTexture.filterMode = FilterMode.Bilinear;
+                mat.mainTexture.anisoLevel = 8;
+                mat.mainTexture.mipMapBias = -0.5f;
+            }
+        }
+
+        /// <summary>
+        /// Upgrades an entire UI transform hierarchy to 4K vector surfaces and crisp SDF typography.
+        /// </summary>
+        public static void UpgradeHierarchyToVectorFidelity(Transform root)
+        {
+            if (root == null) return;
+
+            var images = root.GetComponentsInChildren<Image>(true);
+            for (int i = 0; i < images.Length; i++)
+            {
+                UpgradeImageToVectorSurface(images[i]);
+            }
+
+            var texts = root.GetComponentsInChildren<TMP_Text>(true);
+            for (int i = 0; i < texts.Length; i++)
+            {
+                ApplyCrispSDFText(texts[i]);
+            }
+        }
+
+        /// <summary>
+        /// Configures a Canvas and its CanvasScaler for 4K Ultra-HD (3840x2160) with Match = 0.5
+        /// and Dynamic Pixels Per Unit = 4, while attaching DynamicScreenAdapter to preserve visual proportions.
+        /// </summary>
+        public static void ConfigureCanvasFor4K(Canvas canvas, float uiScale = 1.0f)
+        {
+            if (canvas == null) return;
+
+            canvas.pixelPerfect = false; // Sub-pixel SDF rendering for smooth zoom & scaling
+
+            CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+            if (scaler == null) scaler = canvas.gameObject.AddComponent<CanvasScaler>();
+
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = ReferenceResolution4K;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = DefaultMatchWidthOrHeight;
+            scaler.dynamicPixelsPerUnit = DefaultDynamicPixelsPerUnit;
+            scaler.referencePixelsPerUnit = DefaultReferencePixelsPerUnit;
+
+            DynamicScreenAdapter adapter = canvas.GetComponent<DynamicScreenAdapter>();
+            if (adapter == null)
+            {
+                adapter = canvas.gameObject.AddComponent<DynamicScreenAdapter>();
+                adapter.uiScale = uiScale;
+            }
+            adapter.referenceResolution = ReferenceResolution4K;
+            adapter.dynamicPixelsPerUnit = DefaultDynamicPixelsPerUnit;
+            adapter.defaultMatch = DefaultMatchWidthOrHeight;
+            adapter.ConfigureCanvasScaler();
+
+            UpgradeHierarchyToVectorFidelity(canvas.transform);
+        }
+
+        // --- Helpers ---
+        public static void ApplyPanelStyling(GameObject panelGO, Image bgImage, GameObject headerGO)
+        {
+            if (bgImage != null)
+            {
+                bgImage.color = PanelBg;
+                UpgradeImageToVectorSurface(bgImage);
+            }
+            if (panelGO != null)
+            {
+                var outline = panelGO.GetComponent<Outline>();
+                if (outline == null) outline = panelGO.AddComponent<Outline>();
+                outline.effectColor = PanelBorder;
+                outline.effectDistance = new Vector2(1, -1);
+                outline.enabled = true;
+
+                var shadow = panelGO.GetComponent<Shadow>();
+                if (shadow == null) shadow = panelGO.AddComponent<Shadow>();
+                shadow.effectColor = DropShadow;
+                shadow.effectDistance = new Vector2(0, -4);
+                shadow.enabled = true;
+
+                UpgradeHierarchyToVectorFidelity(panelGO.transform);
+            }
+            if (headerGO != null)
+            {
+                Image hImg = headerGO.GetComponent<Image>();
+                if (hImg != null)
+                {
+                    hImg.color = PanelHeader;
+                    UpgradeImageToVectorSurface(hImg);
+                }
+
+                var titleTMP = headerGO.transform.Find("Header_Title")?.GetComponent<TextMeshProUGUI>();
+                if (titleTMP != null)
+                {
+                    titleTMP.color = TextPrimary;
+                    titleTMP.fontStyle = FontStyles.Bold;
+                    ApplyCrispSDFText(titleTMP);
+                }
+
+                var colBtn = headerGO.transform.Find("Collapse_Arrow_Btn")?.GetComponent<Image>();
+                if (colBtn != null)
+                {
+                    colBtn.color = BtnSlateDark;
+                    UpgradeImageToVectorSurface(colBtn);
+                }
+
+                var pinBtn = headerGO.transform.Find("Pin_Btn")?.GetComponent<Image>();
+                if (pinBtn != null)
+                {
+                    pinBtn.color = BtnSlateDark;
+                    UpgradeImageToVectorSurface(pinBtn);
+                }
+            }
+        }
+
+        public static void ApplyButtonOutline(GameObject btnGO, Color? customBorder = null)
+        {
+            if (btnGO == null) return;
+            var img = btnGO.GetComponent<Image>();
+            if (img != null) UpgradeImageToVectorSurface(img);
+
+            var tmp = btnGO.GetComponentInChildren<TMP_Text>(true);
+            if (tmp != null) ApplyCrispSDFText(tmp);
+
+            var outline = btnGO.GetComponent<Outline>();
+            if (outline == null) outline = btnGO.AddComponent<Outline>();
+            outline.effectColor = customBorder ?? BtnSlateBorder;
+            outline.effectDistance = new Vector2(1, -1);
+            outline.enabled = true;
+        }
+
+        public static void ApplyCardOutline(GameObject cardGO, Color? customBorder = null)
+        {
+            if (cardGO == null) return;
+            var img = cardGO.GetComponent<Image>();
+            if (img != null) UpgradeImageToVectorSurface(img);
+
+            var outline = cardGO.GetComponent<Outline>();
+            if (outline == null) outline = cardGO.AddComponent<Outline>();
+            outline.effectColor = customBorder ?? CardBorder;
+            outline.effectDistance = new Vector2(1, -1);
+            outline.enabled = true;
+        }
+
+        public static void ApplyInputStyling(TMP_InputField input)
+        {
+            if (input == null) return;
+            Image img = input.GetComponent<Image>();
+            if (img != null)
+            {
+                img.color = InputBg;
+                UpgradeImageToVectorSurface(img);
+            }
+            ApplyCardOutline(input.gameObject, InputBorder);
+
+            if (input.textComponent != null)
+            {
+                input.textComponent.color = TextPrimary;
+                ApplyCrispSDFText(input.textComponent);
+            }
+            if (input.placeholder != null)
+            {
+                var pTmp = input.placeholder.GetComponent<TextMeshProUGUI>();
+                if (pTmp != null)
+                {
+                    pTmp.color = TextMuted;
+                    ApplyCrispSDFText(pTmp);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Returns true if any input field (TMP_InputField or legacy InputField) currently has focus
+        /// or is the selected UI element, meaning keyboard strokes should be directed to text input
+        /// rather than triggering application hotkeys.
+        /// </summary>
+        public static bool IsAnyInputFieldFocused()
+        {
+            if (UnityEngine.EventSystems.EventSystem.current != null)
+            {
+                GameObject selected = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject;
+                if (selected != null)
+                {
+                    var tmp = selected.GetComponentInParent<TMP_InputField>();
+                    if (tmp != null && tmp.isFocused) return true;
+
+                    var legacy = selected.GetComponentInParent<UnityEngine.UI.InputField>();
+                    if (legacy != null && legacy.isFocused) return true;
+                }
+            }
+
+            if (AnnotationToolboxPanel.Instance != null)
+            {
+                if (AnnotationToolboxPanel.Instance.commentInput != null && AnnotationToolboxPanel.Instance.commentInput.isFocused) return true;
+                if (AnnotationToolboxPanel.Instance.titleInput != null && AnnotationToolboxPanel.Instance.titleInput.isFocused) return true;
+            }
+
+            if (Annotation3DMarker.ActiveMarker != null &&
+                Annotation3DMarker.ActiveMarker.noteCard != null &&
+                Annotation3DMarker.ActiveMarker.noteCard.IsAnyInputFocused())
+            {
+                return true;
+            }
+
+            return false;
+        }
+    }
+}
