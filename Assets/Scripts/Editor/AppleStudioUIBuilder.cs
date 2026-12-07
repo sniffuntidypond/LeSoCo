@@ -421,31 +421,33 @@ namespace LeSoCo.EditorScripts
             dashboard.traineeModeButton = traineeBtn;
             dashboard.coachModeButton = coachBtn;
 
-            // 2. Transport Hero Card (Record | Stop | Play)
-            GameObject transportCard = CreateInnerCard("Transport_Card", tabGO.transform, 12, 10);
+            // 2. Transport Hero Card (Full-capsule Apple pills: Record | Stop | Play)
+            GameObject transportCard = CreateInnerCard("Transport_Card", tabGO.transform, 14, 10);
             CreateSectionCaption("Transport_Caption", "SESSION CONTROLS", transportCard.transform);
 
-            GameObject recRow = CreateFlexRow("Record_Row", transportCard.transform, 52f, 8f);
-            Button recordBtn = CreateFlexRoundedButton("Record_Button", "\u25CF  Record", recRow.transform, 52f, ModernUITheme.AppleRed, ModernUITheme.AppleTextPrimary, 14f);
-            Button stopBtn = CreateFlexRoundedButton("Stop_Button", "\u25A0  Stop", recRow.transform, 52f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 14f, ModernUITheme.AppleGlassBorder);
-            Button playBtn = CreateFlexRoundedButton("Play_Button", "\u25B6  Play", recRow.transform, 52f, ModernUITheme.AppleGreen, ModernUITheme.AppleTextPrimary, 14f);
+            GameObject recRow = CreateFlexRow("Record_Row", transportCard.transform, 44f, 8f);
+            Button recordBtn = CreateFlexPillButton("Record_Button", "\u25CF  Record", recRow.transform, 44f, ModernUITheme.AppleRed, ModernUITheme.AppleTextPrimary, 13.5f);
+            Button stopBtn = CreateFlexPillButton("Stop_Button", "\u25A0  Stop", recRow.transform, 44f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 13.5f);
+            Button playBtn = CreateFlexPillButton("Play_Button", "\u25B6  Play", recRow.transform, 44f, ModernUITheme.AppleGreen, ModernUITheme.AppleTextPrimary, 13.5f);
 
             dashboard.recordButton = recordBtn;
             dashboard.stopButton = stopBtn;
             dashboard.playButton = playBtn;
 
-            // 3. Plain-English Motion Actions Row (Smooth | Compare | New Session)
+            CreateHairlineDivider("Session_Divider", transportCard.transform);
+
+            // 3. Plain-English Motion Actions Row (Full-capsule pills: Smooth | Compare | New Session)
             GameObject actionRow = CreateFlexRow("Action_Row", transportCard.transform, 38f, 8f);
-            Button polishBtn = CreateFlexRoundedButton("Polish_Button", "Smooth", actionRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 12.5f, ModernUITheme.AppleDivider);
-            Button compareBtn = CreateFlexRoundedButton("Compare_Button", "Compare", actionRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleCyan, 12.5f, ModernUITheme.AppleDivider);
-            Button resetBtn = CreateFlexRoundedButton("Reset_Button", "New Session", actionRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 12.5f, ModernUITheme.AppleDivider);
+            Button polishBtn = CreateFlexPillButton("Polish_Button", "Smooth", actionRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 12.5f);
+            Button compareBtn = CreateFlexPillButton("Compare_Button", "Compare", actionRow.transform, 38f, new Color(ModernUITheme.AppleCyan.r, ModernUITheme.AppleCyan.g, ModernUITheme.AppleCyan.b, 0.20f), ModernUITheme.AppleCyan, 12.5f);
+            Button resetBtn = CreateFlexPillButton("Reset_Button", "New Session", actionRow.transform, 38f, ModernUITheme.AppleRedTint, ModernUITheme.AppleRed, 12.5f);
 
             dashboard.polishButton = polishBtn;
             dashboard.compareButton = compareBtn;
             dashboard.resetButton = resetBtn;
             dashboard.alignButton = resetBtn;
 
-            // 4. Clip Metadata & Library Card
+            // 4. Clip Metadata & Library Card (Grouped Dark Box with hairline dividers)
             GameObject clipCard = CreateInnerCard("Clip_Library_Card", tabGO.transform, 14, 10);
             CreateSectionCaption("Clip_Caption", "CLIP DETAILS & FILES", clipCard.transform);
 
@@ -457,16 +459,16 @@ namespace LeSoCo.EditorScripts
             loadedLE.preferredHeight = 20f;
             dashboard.currentlyLoadedText = loadedText;
 
-            TMP_InputField titleInput = CreateAppleInputField("Title_Input", "Clip title...", clipCard.transform, 38f);
+            TMP_InputField titleInput = CreateAppleInputField("Title_Input", "Clip title...", clipCard.transform, 40f);
             dashboard.titleInput = titleInput;
 
-            TMP_InputField athleteInput = CreateAppleInputField("Athlete_Input", "Athlete name...", clipCard.transform, 38f);
+            TMP_InputField athleteInput = CreateAppleInputField("Athlete_Input", "Athlete name...", clipCard.transform, 40f);
             dashboard.athleteInput = athleteInput;
 
-            GameObject saveLoadRow = CreateFlexRow("SaveLoad_Row", clipCard.transform, 38f, 8f);
-            Button saveBtn = CreateFlexRoundedButton("Save_Button", "Save Clip", saveLoadRow.transform, 38f, ModernUITheme.AppleBlue, ModernUITheme.AppleTextPrimary, 13f);
-            Button loadBtn = CreateFlexRoundedButton("Load_Button", "Open...", saveLoadRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 13f, ModernUITheme.AppleGlassBorder);
-            Button folderBtn = CreateFlexRoundedButton("Folder_Button", "Folder", saveLoadRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextSecondary, 12.5f, ModernUITheme.AppleDivider);
+            GameObject saveLoadRow = CreateFlexRow("SaveLoad_Row", clipCard.transform, 40f, 8f);
+            Button saveBtn = CreateFlexPillButton("Save_Button", "Save Clip", saveLoadRow.transform, 40f, ModernUITheme.AppleBlue, ModernUITheme.AppleTextPrimary, 13f);
+            Button loadBtn = CreateFlexPillButton("Load_Button", "Open...", saveLoadRow.transform, 40f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 13f);
+            Button folderBtn = CreateFlexPillButton("Folder_Button", "Folder", saveLoadRow.transform, 40f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextSecondary, 12.5f);
             folderBtn.GetComponent<LayoutElement>().flexibleWidth = 0.72f;
 
             dashboard.saveButton = saveBtn;
@@ -475,8 +477,10 @@ namespace LeSoCo.EditorScripts
             dashboard.saveTraineeButton = saveBtn;
             dashboard.loadTraineeButton = loadBtn;
 
+            CreateHairlineDivider("Library_Divider", clipCard.transform);
+
             CreateSectionCaption("Recent_Caption", "SAVED CLIPS", clipCard.transform);
-            Dropdown loadDropdown = CreateAppleDropdown("Load_Dropdown", clipCard.transform, 38f);
+            Dropdown loadDropdown = CreateAppleDropdown("Load_Dropdown", clipCard.transform, 40f);
             dashboard.loadDropdown = loadDropdown;
 
             // 5. Status Banner
@@ -671,16 +675,18 @@ namespace LeSoCo.EditorScripts
 
             // Raw IMU Apple Switch Row
             GameObject rawRow = CreateFlexRow("RawIMU_Row", sensorCard.transform, 34f, 8f);
-            TextMeshProUGUI rawLabel = CreateText("RawIMU_Label", "Raw IMU Sensor Stream", rawRow.transform, 13f, ModernUITheme.AppleTextPrimary, FontStyles.Normal, TextAlignmentOptions.Left);
+            TextMeshProUGUI rawLabel = CreateText("RawIMU_Label", "Raw IMU Sensor Stream", rawRow.transform, 13.5f, ModernUITheme.AppleTextPrimary, FontStyles.Normal, TextAlignmentOptions.Left);
             rawLabel.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
             rawImuToggle = CreateAppleSwitch("RawData_Toggle", rawRow.transform, initialOn: false);
 
-            GameObject viewRow = CreateFlexRow("View_Row", sensorCard.transform, 36f, 8f);
-            controller.foldAllBtn = CreateFlexPillButton("FoldAll_Btn", "Hide Sheet", viewRow.transform, 36f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 12.5f, ModernUITheme.AppleDivider);
-            controller.unfoldAllBtn = CreateFlexPillButton("UnfoldAll_Btn", "Show Sheet", viewRow.transform, 36f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 12.5f, ModernUITheme.AppleDivider);
+            CreateHairlineDivider("Sensor_Divider", sensorCard.transform);
 
-            controller.zenModeBtn = CreateFlexPillButton("HideAll_Btn", "Focus Mode  (Hide All UI)", sensorCard.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 13f, ModernUITheme.AppleGlassBorder);
-            controller.tutorialBtn = CreateFlexPillButton("Tutorial_Btn", "Replay Walkthrough Tour  (F1)", sensorCard.transform, 38f, ModernUITheme.AppleBlue, ModernUITheme.AppleTextPrimary, 13f);
+            GameObject viewRow = CreateFlexRow("View_Row", sensorCard.transform, 38f, 8f);
+            controller.foldAllBtn = CreateFlexPillButton("FoldAll_Btn", "Hide Sheet", viewRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 12.5f);
+            controller.unfoldAllBtn = CreateFlexPillButton("UnfoldAll_Btn", "Show Sheet", viewRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 12.5f);
+
+            controller.zenModeBtn = CreateFlexPillButton("HideAll_Btn", "Focus Mode  (Hide All UI)", sensorCard.transform, 40f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 13f);
+            controller.tutorialBtn = CreateFlexPillButton("Tutorial_Btn", "Replay Walkthrough Tour  (F1)", sensorCard.transform, 40f, ModernUITheme.AppleBlue, ModernUITheme.AppleTextPrimary, 13f);
 
             // 2. Workspaces & Scene Shortcuts Card
             GameObject scenesCard = CreateInnerCard("Scenes_Card", tabGO.transform, 14, 10);
@@ -753,7 +759,7 @@ namespace LeSoCo.EditorScripts
             frameLE.flexibleWidth = 0f;
             controller.frameText = frameTxt;
 
-            // Apple-styled Slider
+            // Apple Control Center thick knobless capsule slider (Image 3 style)
             GameObject sliderGO = DefaultControls.CreateSlider(new DefaultControls.Resources());
             sliderGO.name = "Timeline_Slider";
             sliderGO.transform.SetParent(scrubRow.transform, false);
@@ -766,37 +772,48 @@ namespace LeSoCo.EditorScripts
             slider.wholeNumbers = true;
             controller.timelineSlider = slider;
 
-            // Slim pill track styling
+            // Thick 18px translucent glass capsule track with crisp specular rim
             Transform bgT = sliderGO.transform.Find("Background");
             if (bgT != null)
             {
                 RectTransform bgR = bgT.GetComponent<RectTransform>();
-                bgR.anchorMin = new Vector2(0f, 0.36f);
-                bgR.anchorMax = new Vector2(1f, 0.64f);
+                bgR.anchorMin = new Vector2(0f, 0.125f);
+                bgR.anchorMax = new Vector2(1f, 0.875f);
                 bgR.offsetMin = Vector2.zero;
                 bgR.offsetMax = Vector2.zero;
-                ModernUITheme.ApplyApplePill(bgT.gameObject, ModernUITheme.TimelineTrackBg);
+                ModernUITheme.ApplyApplePill(bgT.gameObject, ModernUITheme.TimelineTrackBg, new Color(1f, 1f, 1f, 0.22f));
             }
             Transform fillAreaT = sliderGO.transform.Find("Fill Area");
             if (fillAreaT != null)
             {
                 RectTransform faR = fillAreaT.GetComponent<RectTransform>();
-                faR.anchorMin = new Vector2(0f, 0.36f);
-                faR.anchorMax = new Vector2(1f, 0.64f);
-                faR.offsetMin = new Vector2(5f, 0f);
-                faR.offsetMax = new Vector2(-5f, 0f);
+                faR.anchorMin = new Vector2(0f, 0.125f);
+                faR.anchorMax = new Vector2(1f, 0.875f);
+                faR.offsetMin = new Vector2(1f, 1f);
+                faR.offsetMax = new Vector2(-1f, -1f);
             }
             Transform fillT = sliderGO.transform.Find("Fill Area/Fill");
             if (fillT != null)
             {
+                RectTransform fR = fillT.GetComponent<RectTransform>();
+                fR.offsetMin = Vector2.zero;
+                fR.offsetMax = Vector2.zero;
                 ModernUITheme.ApplyApplePill(fillT.gameObject, ModernUITheme.TimelineFill);
+            }
+            Transform handleAreaT = sliderGO.transform.Find("Handle Slide Area");
+            if (handleAreaT != null)
+            {
+                RectTransform haR = handleAreaT.GetComponent<RectTransform>();
+                haR.offsetMin = Vector2.zero;
+                haR.offsetMax = Vector2.zero;
             }
             Transform handleT = sliderGO.transform.Find("Handle Slide Area/Handle");
             if (handleT != null)
             {
                 RectTransform hR = handleT.GetComponent<RectTransform>();
-                hR.sizeDelta = new Vector2(18f, 18f);
-                ModernUITheme.ApplyAppleCircle(handleT.gameObject, ModernUITheme.TimelineHandle);
+                hR.sizeDelta = new Vector2(28f, 28f);
+                var hImg = handleT.GetComponent<Image>();
+                if (hImg != null) hImg.color = new Color(1f, 1f, 1f, 0f); // Knobless: fill capsule is the visual thumb
             }
 
             Button tagPoseBtn = CreateApplePillButton(
@@ -1183,15 +1200,22 @@ namespace LeSoCo.EditorScripts
             var le = inputGO.GetComponent<LayoutElement>();
             le.minHeight = height;
             le.preferredHeight = height;
-            ModernUITheme.ApplyAppleInnerCard(inputGO, ModernUITheme.AppleInputBg, ModernUITheme.AppleGlassBorder);
+            if (multiline)
+            {
+                ModernUITheme.ApplyAppleInnerCard(inputGO, ModernUITheme.AppleInputBg, new Color(1f, 1f, 1f, 0.12f));
+            }
+            else
+            {
+                ModernUITheme.ApplyApplePill(inputGO, ModernUITheme.AppleInputBg, new Color(1f, 1f, 1f, 0.12f));
+            }
 
             GameObject textAreaGO = new GameObject("Text Area", typeof(RectTransform), typeof(RectMask2D));
             textAreaGO.transform.SetParent(inputGO.transform, false);
             RectTransform taRect = textAreaGO.GetComponent<RectTransform>();
             taRect.anchorMin = Vector2.zero;
             taRect.anchorMax = Vector2.one;
-            taRect.offsetMin = new Vector2(12f, multiline ? 8f : 4f);
-            taRect.offsetMax = new Vector2(-12f, multiline ? -8f : -4f);
+            taRect.offsetMin = new Vector2(16f, multiline ? 10f : 4f);
+            taRect.offsetMax = new Vector2(-16f, multiline ? -10f : -4f);
 
             TextMeshProUGUI textTMP = CreateText("TMP_Text", "", textAreaGO.transform, 13.5f, ModernUITheme.AppleTextPrimary, FontStyles.Normal, multiline ? TextAlignmentOptions.TopLeft : TextAlignmentOptions.MidlineLeft);
             StretchFill(textTMP.rectTransform);
@@ -1224,7 +1248,7 @@ namespace LeSoCo.EditorScripts
             le.minHeight = height;
             le.preferredHeight = height;
 
-            ModernUITheme.ApplyAppleInnerCard(ddGO, ModernUITheme.AppleInputBg, ModernUITheme.AppleGlassBorder);
+            ModernUITheme.ApplyApplePill(ddGO, ModernUITheme.AppleInputBg, new Color(1f, 1f, 1f, 0.12f));
 
             Dropdown dd = ddGO.GetComponent<Dropdown>();
             if (dd.captionText != null)
@@ -1247,18 +1271,19 @@ namespace LeSoCo.EditorScripts
         {
             GameObject swGO = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Toggle), typeof(LayoutElement), typeof(AppleSwitchToggle));
             swGO.transform.SetParent(parent, false);
-            SetLayoutSize(swGO, 46f, 26f);
+            SetLayoutSize(swGO, 54f, 28f);
 
-            ModernUITheme.ApplyApplePill(swGO, initialOn ? ModernUITheme.AppleGreen : new Color(0.24f, 0.24f, 0.27f, 1f));
+            ModernUITheme.ApplyApplePill(swGO, initialOn ? ModernUITheme.AppleGreen : new Color(0.220f, 0.220f, 0.239f, 1f));
 
+            // iOS 26 elongated white capsule thumb (Image 2 style)
             GameObject thumbGO = new GameObject("Thumb", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             thumbGO.transform.SetParent(swGO.transform, false);
             RectTransform thumbRect = thumbGO.GetComponent<RectTransform>();
             thumbRect.anchorMin = new Vector2(0.5f, 0.5f);
             thumbRect.anchorMax = new Vector2(0.5f, 0.5f);
-            thumbRect.sizeDelta = new Vector2(20f, 20f);
-            thumbRect.anchoredPosition = new Vector2(initialOn ? 10f : -10f, 0f);
-            ModernUITheme.ApplyAppleCircle(thumbGO, Color.white);
+            thumbRect.sizeDelta = new Vector2(30f, 22f);
+            thumbRect.anchoredPosition = new Vector2(initialOn ? 9f : -9f, 0f);
+            ModernUITheme.ApplyApplePill(thumbGO, Color.white);
 
             Toggle toggle = swGO.GetComponent<Toggle>();
             toggle.isOn = initialOn;
@@ -1269,11 +1294,23 @@ namespace LeSoCo.EditorScripts
             sw.targetToggle = toggle;
             sw.trackImage = swGO.GetComponent<Image>();
             sw.thumbRect = thumbRect;
-            sw.offThumbX = -10f;
-            sw.onThumbX = 10f;
+            sw.offThumbX = -9f;
+            sw.onThumbX = 9f;
             sw.ApplyVisualsImmediate();
 
             return toggle;
+        }
+
+        private static void CreateHairlineDivider(string name, Transform parent)
+        {
+            GameObject divGO = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement));
+            divGO.transform.SetParent(parent, false);
+            var le = divGO.GetComponent<LayoutElement>();
+            le.minHeight = 1f;
+            le.preferredHeight = 1f;
+            var img = divGO.GetComponent<Image>();
+            img.color = ModernUITheme.AppleDivider;
+            img.raycastTarget = false;
         }
 
         private static TextMeshProUGUI CreateText(string name, string text, Transform parent, float fontSize, Color color, FontStyles style, TextAlignmentOptions alignment)

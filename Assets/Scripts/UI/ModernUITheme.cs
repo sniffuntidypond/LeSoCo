@@ -20,28 +20,29 @@ namespace LeSoCo.UI
         public const float DefaultReferencePixelsPerUnit = 100f;
         public const float HiDpi4KDensityFactor = 2.0f; // Maps 1920x1080 logical layout coordinates to 3840x2160 4K reference space
 
-        // --- Apple Dark Pro Surface & Accent Design Tokens (Matches style.css) ---
-        public static readonly Color AppleGlassBg = new Color(0.086f, 0.086f, 0.094f, 0.88f);       // #161618 Frosted Dark Glass
-        public static readonly Color AppleGlassElevated = new Color(0.125f, 0.125f, 0.141f, 0.94f); // #202024 Elevated Popover Glass
-        public static readonly Color AppleCardSurface = new Color(0.157f, 0.157f, 0.173f, 0.78f);   // #28282C Inset Card Surface
-        public static readonly Color AppleControlBg = new Color(0.196f, 0.196f, 0.216f, 0.85f);     // #323237 Neutral Control Fill
-        public static readonly Color AppleInputBg = new Color(0.063f, 0.063f, 0.071f, 0.92f);       // #101012 Recessed Input Field
-        public static readonly Color AppleGlassBorder = new Color(1f, 1f, 1f, 0.12f);               // Subtle 1px Glass Rim
-        public static readonly Color AppleDivider = new Color(1f, 1f, 1f, 0.08f);                   // Hairline Divider
-        public static readonly Color ApplePillTrack = new Color(0.070f, 0.070f, 0.082f, 0.88f);     // Segmented Control Track
+        // --- Apple Liquid Glass / iOS 26 Dark Pro Surface & Accent Design Tokens ---
+        public static readonly Color AppleGlassBg = new Color(0.082f, 0.082f, 0.090f, 0.88f);       // #151517 Liquid Glass Dark Sheet
+        public static readonly Color AppleGlassElevated = new Color(0.118f, 0.118f, 0.130f, 0.94f); // #1E1E21 Elevated Popover Glass
+        public static readonly Color AppleCardSurface = new Color(0.110f, 0.110f, 0.122f, 0.86f);   // #1C1C1F Grouped Dark List Box
+        public static readonly Color AppleControlBg = new Color(1f, 1f, 1f, 0.12f);                 // Soft Translucent Neutral Pill
+        public static readonly Color AppleInputBg = new Color(1f, 1f, 1f, 0.07f);                   // Soft Recessed Pill Input
+        public static readonly Color AppleGlassBorder = new Color(1f, 1f, 1f, 0.22f);               // Liquid Glass Specular Rim
+        public static readonly Color AppleDivider = new Color(1f, 1f, 1f, 0.10f);                   // Hairline Grouped Divider
+        public static readonly Color ApplePillTrack = new Color(1f, 1f, 1f, 0.08f);                 // Segmented / Status Pill Track
         public static readonly Color ApplePillInactive = new Color(0f, 0f, 0f, 0f);                 // Transparent Inactive Pill
 
-        public static readonly Color AppleBlue = new Color(0.000f, 0.443f, 0.890f, 1f);             // #0071E3 Apple Primary Blue
+        public static readonly Color AppleBlue = new Color(0.000f, 0.478f, 1.000f, 1f);             // #007AFF Apple System Blue (Primary Pill)
         public static readonly Color AppleBlueSoft = new Color(0.161f, 0.592f, 1.000f, 1f);         // #2997FF Apple Link Blue
-        public static readonly Color AppleGreen = new Color(0.188f, 0.820f, 0.345f, 1f);            // #30D158 Apple System Green
+        public static readonly Color AppleGreen = new Color(0.204f, 0.780f, 0.349f, 1f);            // #34C759 Apple System Green
         public static readonly Color AppleRed = new Color(1.000f, 0.271f, 0.227f, 1f);              // #FF453A Apple System Red
+        public static readonly Color AppleRedTint = new Color(1.000f, 0.271f, 0.227f, 0.22f);       // Soft Tinted Destructive Pill ("Don't Save")
         public static readonly Color AppleAmber = new Color(1.000f, 0.624f, 0.039f, 1f);            // #FF9F0A Apple System Orange/Amber
         public static readonly Color AppleCyan = new Color(0.196f, 0.678f, 0.902f, 1f);             // #32ADE6 Apple System Cyan
         public static readonly Color AppleIndigo = new Color(0.369f, 0.361f, 0.902f, 1f);           // #5E5CE6 Apple System Indigo
 
         public static readonly Color AppleTextPrimary = new Color(0.961f, 0.961f, 0.969f, 1f);      // #F5F5F7 Apple Primary Text
         public static readonly Color AppleTextSecondary = new Color(0.596f, 0.596f, 0.616f, 1f);    // #98989D Apple Secondary Text
-        public static readonly Color AppleTextMuted = new Color(0.431f, 0.431f, 0.451f, 1f);        // #6E6E73 Apple Tertiary/Muted
+        public static readonly Color AppleTextMuted = new Color(0.450f, 0.450f, 0.475f, 1f);        // #737379 Apple Tertiary/Muted
 
         // --- Surface Colors (Semantic Aliases aligned with Apple Dark Pro) ---
         public static readonly Color PanelBg = AppleGlassBg;
@@ -84,10 +85,10 @@ namespace LeSoCo.UI
         public static readonly Color InputBg = AppleInputBg;
         public static readonly Color InputBorder = AppleGlassBorder;
 
-        // --- Timeline ---
-        public static readonly Color TimelineTrackBg = new Color(1f, 1f, 1f, 0.14f);
-        public static readonly Color TimelineFill = AppleBlue;
-        public static readonly Color TimelineHandle = new Color(1f, 1f, 1f, 1f);
+        // --- Timeline (Apple Control Center Thick Pill Slider) ---
+        public static readonly Color TimelineTrackBg = new Color(1f, 1f, 1f, 0.16f);
+        public static readonly Color TimelineFill = new Color(0.95f, 0.96f, 0.98f, 0.94f);
+        public static readonly Color TimelineHandle = new Color(1f, 1f, 1f, 0f);
         public static readonly Color MarkerAnno = AppleCyan;
         public static readonly Color MarkerAnnoActive = new Color(0.39f, 0.82f, 1f, 1f);
         public static readonly Color MarkerPose = AppleAmber;
@@ -118,6 +119,9 @@ namespace LeSoCo.UI
         private static Sprite s_VectorRoundedCardSprite;
         private static Sprite s_VectorInnerCardSprite;
         private static Sprite s_VectorCapsuleSprite;
+        private static Sprite s_VectorGlassCardRimSprite;
+        private static Sprite s_VectorGroupedCardRimSprite;
+        private static Sprite s_VectorCapsuleRimSprite;
         private static Sprite s_VectorCircleSprite;
         private static Sprite s_VectorCheckmarkSprite;
         private static Sprite s_VectorDropdownArrowSprite;
@@ -187,6 +191,62 @@ namespace LeSoCo.UI
             return sp;
         }
 
+        private static Sprite CreateProceduralGlassRimSprite(string spriteName, float radiusPx, float slicePx, float strokePx)
+        {
+            const int size = 256;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = spriteName,
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                anisoLevel = 8,
+                hideFlags = HideFlags.DontSaveInBuild | HideFlags.DontSaveInEditor
+            };
+
+            Color32[] pixels = new Color32[size * size];
+            float half = size * 0.5f;
+            float clampedRadius = Mathf.Clamp(radiusPx, 2f, half - 2f);
+            Vector2 halfSize = new Vector2(half - clampedRadius - 1f, half - clampedRadius - 1f);
+
+            for (int y = 0; y < size; y++)
+            {
+                float py = Mathf.Abs((y + 0.5f) - half);
+                // Top-lit Liquid Glass specular falloff: bright top edge, soft sides, subtle bottom
+                float verticalSheen = Mathf.Lerp(0.45f, 1.0f, (y + 0.5f) / size);
+                for (int x = 0; x < size; x++)
+                {
+                    float px = Mathf.Abs((x + 0.5f) - half);
+                    float qx = px - halfSize.x;
+                    float qy = py - halfSize.y;
+                    float ox = Mathf.Max(qx, 0f);
+                    float oy = Mathf.Max(qy, 0f);
+                    float outsideDist = Mathf.Sqrt(ox * ox + oy * oy);
+                    float insideDist = Mathf.Min(Mathf.Max(qx, qy), 0f);
+                    float sdf = outsideDist + insideDist - clampedRadius;
+
+                    float outerMask = Mathf.Clamp01(0.5f - sdf);
+                    float innerMask = Mathf.Clamp01(0.5f - (-sdf - strokePx));
+                    float ringAlpha = outerMask * innerMask * verticalSheen;
+                    byte a = (byte)Mathf.RoundToInt(Mathf.Clamp01(ringAlpha) * 255f);
+                    pixels[y * size + x] = new Color32(255, 255, 255, a);
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply(false, false);
+
+            Sprite sp = Sprite.Create(
+                tex,
+                new Rect(0, 0, size, size),
+                new Vector2(0.5f, 0.5f),
+                400f,
+                0,
+                SpriteMeshType.FullRect,
+                new Vector4(slicePx, slicePx, slicePx, slicePx));
+            sp.name = spriteName;
+            return sp;
+        }
+
         /// <summary>
         /// Generates a 4K-crisp procedural 9-slice rounded rectangle Sprite (256x256, 400 PPU)
         /// using analytical Signed Distance Field (SDF) evaluation so edges stay razor-sharp at any zoom.
@@ -200,33 +260,54 @@ namespace LeSoCo.UI
         }
 
         /// <summary>
-        /// Generates a soft Apple-style rounded card 9-slice Sprite (~18pt visual corner radius at 100 RPU).
+        /// Generates a generous Apple Liquid Glass card 9-slice Sprite (~26pt visual corner radius at 100 RPU).
         /// </summary>
         public static Sprite GetVectorRoundedCardSprite()
         {
             if (s_VectorRoundedCardSprite != null && s_VectorRoundedCardSprite.texture != null) return s_VectorRoundedCardSprite;
-            s_VectorRoundedCardSprite = CreateProceduralRoundedRectSprite("LeSoCo_4K_Apple_RoundedCard", 72f, 80f);
+            s_VectorRoundedCardSprite = CreateProceduralRoundedRectSprite("LeSoCo_4K_Apple_RoundedCard", 104f, 112f);
             return s_VectorRoundedCardSprite;
         }
 
         /// <summary>
-        /// Generates a medium Apple-style inset card / input field 9-slice Sprite (~12pt visual corner radius).
+        /// Generates an Apple grouped dark card 9-slice Sprite (~20pt visual corner radius).
         /// </summary>
         public static Sprite GetVectorInnerCardSprite()
         {
             if (s_VectorInnerCardSprite != null && s_VectorInnerCardSprite.texture != null) return s_VectorInnerCardSprite;
-            s_VectorInnerCardSprite = CreateProceduralRoundedRectSprite("LeSoCo_4K_Apple_InnerCard", 48f, 56f);
+            s_VectorInnerCardSprite = CreateProceduralRoundedRectSprite("LeSoCo_4K_Apple_InnerCard", 80f, 88f);
             return s_VectorInnerCardSprite;
         }
 
         /// <summary>
-        /// Generates a pill/capsule 9-slice Sprite with full semicircle end caps for Apple-style pills and segmented controls.
+        /// Generates a full stadium pill/capsule 9-slice Sprite with full semicircle end caps.
         /// </summary>
         public static Sprite GetVectorCapsuleSprite()
         {
             if (s_VectorCapsuleSprite != null && s_VectorCapsuleSprite.texture != null) return s_VectorCapsuleSprite;
-            s_VectorCapsuleSprite = CreateProceduralRoundedRectSprite("LeSoCo_4K_Apple_Capsule", 120f, 124f);
+            s_VectorCapsuleSprite = CreateProceduralRoundedRectSprite("LeSoCo_4K_Apple_Capsule", 124f, 126f);
             return s_VectorCapsuleSprite;
+        }
+
+        public static Sprite GetVectorGlassCardRimSprite()
+        {
+            if (s_VectorGlassCardRimSprite != null && s_VectorGlassCardRimSprite.texture != null) return s_VectorGlassCardRimSprite;
+            s_VectorGlassCardRimSprite = CreateProceduralGlassRimSprite("LeSoCo_4K_Apple_GlassCardRim", 104f, 112f, 4.5f);
+            return s_VectorGlassCardRimSprite;
+        }
+
+        public static Sprite GetVectorGroupedCardRimSprite()
+        {
+            if (s_VectorGroupedCardRimSprite != null && s_VectorGroupedCardRimSprite.texture != null) return s_VectorGroupedCardRimSprite;
+            s_VectorGroupedCardRimSprite = CreateProceduralGlassRimSprite("LeSoCo_4K_Apple_GroupedCardRim", 80f, 88f, 3.5f);
+            return s_VectorGroupedCardRimSprite;
+        }
+
+        public static Sprite GetVectorCapsuleRimSprite()
+        {
+            if (s_VectorCapsuleRimSprite != null && s_VectorCapsuleRimSprite.texture != null) return s_VectorCapsuleRimSprite;
+            s_VectorCapsuleRimSprite = CreateProceduralGlassRimSprite("LeSoCo_4K_Apple_CapsuleRim", 124f, 126f, 4.0f);
+            return s_VectorCapsuleRimSprite;
         }
 
         /// <summary>
@@ -1037,7 +1118,51 @@ namespace LeSoCo.UI
             }
         }
 
-        // --- Apple Dark Pro Surface Helpers ---
+        // --- Apple Liquid Glass Surface Helpers ---
+
+        private static void RemoveLegacyOutline(GameObject go)
+        {
+            var outline = go.GetComponent<Outline>();
+            if (outline != null)
+            {
+                if (Application.isPlaying) Object.Destroy(outline);
+                else Object.DestroyImmediate(outline);
+            }
+        }
+
+        private static void EnsureGlassRimOverlay(GameObject parent, AppleSurfaceShape rimShape, Color rimColor)
+        {
+            if (parent == null) return;
+            Transform existing = parent.transform.Find("Glass_Rim");
+            GameObject rimGO;
+            if (existing != null)
+            {
+                rimGO = existing.gameObject;
+            }
+            else
+            {
+                rimGO = new GameObject("Glass_Rim", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement));
+                rimGO.transform.SetParent(parent.transform, false);
+            }
+
+            RectTransform rt = rimGO.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            var le = rimGO.GetComponent<LayoutElement>() ?? rimGO.AddComponent<LayoutElement>();
+            le.ignoreLayout = true;
+
+            var img = rimGO.GetComponent<Image>();
+            img.color = rimColor;
+            img.raycastTarget = false;
+
+            var surf = rimGO.GetComponent<AppleRoundedSurface>() ?? rimGO.AddComponent<AppleRoundedSurface>();
+            surf.shape = rimShape;
+            surf.ApplySprite();
+            rimGO.transform.SetAsLastSibling();
+        }
 
         public static void ApplyAppleGlassCard(GameObject go, Color? bgColor = null, Color? borderColor = null, bool addShadow = true)
         {
@@ -1054,16 +1179,14 @@ namespace LeSoCo.UI
             var surf = go.GetComponent<AppleRoundedSurface>() ?? go.AddComponent<AppleRoundedSurface>();
             surf.shape = AppleSurfaceShape.RoundedCard;
 
-            var outline = go.GetComponent<Outline>() ?? go.AddComponent<Outline>();
-            outline.effectColor = borderColor ?? AppleGlassBorder;
-            outline.effectDistance = new Vector2(1f, -1f);
-            outline.enabled = true;
+            RemoveLegacyOutline(go);
+            EnsureGlassRimOverlay(go, AppleSurfaceShape.GlassCardRim, borderColor ?? AppleGlassBorder);
 
             if (addShadow)
             {
                 var shadow = go.GetComponent<Shadow>() ?? go.AddComponent<Shadow>();
                 shadow.effectColor = DropShadow;
-                shadow.effectDistance = new Vector2(0f, -6f);
+                shadow.effectDistance = new Vector2(0f, -8f);
                 shadow.enabled = true;
             }
         }
@@ -1083,10 +1206,8 @@ namespace LeSoCo.UI
             var surf = go.GetComponent<AppleRoundedSurface>() ?? go.AddComponent<AppleRoundedSurface>();
             surf.shape = AppleSurfaceShape.InnerCard;
 
-            var outline = go.GetComponent<Outline>() ?? go.AddComponent<Outline>();
-            outline.effectColor = borderColor ?? AppleDivider;
-            outline.effectDistance = new Vector2(1f, -1f);
-            outline.enabled = true;
+            RemoveLegacyOutline(go);
+            EnsureGlassRimOverlay(go, AppleSurfaceShape.GroupedCardRim, borderColor ?? new Color(1f, 1f, 1f, 0.12f));
         }
 
         public static void ApplyApplePill(GameObject go, Color bgColor, Color? borderColor = null)
@@ -1104,12 +1225,10 @@ namespace LeSoCo.UI
             var surf = go.GetComponent<AppleRoundedSurface>() ?? go.AddComponent<AppleRoundedSurface>();
             surf.shape = AppleSurfaceShape.Capsule;
 
+            RemoveLegacyOutline(go);
             if (borderColor.HasValue)
             {
-                var outline = go.GetComponent<Outline>() ?? go.AddComponent<Outline>();
-                outline.effectColor = borderColor.Value;
-                outline.effectDistance = new Vector2(1f, -1f);
-                outline.enabled = true;
+                EnsureGlassRimOverlay(go, AppleSurfaceShape.CapsuleRim, borderColor.Value);
             }
 
             var tmp = go.GetComponentInChildren<TMP_Text>(true);
@@ -1130,19 +1249,20 @@ namespace LeSoCo.UI
             var surf = go.GetComponent<AppleRoundedSurface>() ?? go.AddComponent<AppleRoundedSurface>();
             surf.shape = AppleSurfaceShape.Circle;
 
-            if (borderColor.HasValue)
-            {
-                var outline = go.GetComponent<Outline>() ?? go.AddComponent<Outline>();
-                outline.effectColor = borderColor.Value;
-                outline.effectDistance = new Vector2(1f, -1f);
-                outline.enabled = true;
-            }
+            RemoveLegacyOutline(go);
         }
 
         public static void ApplyAppleInputStyling(TMP_InputField input)
         {
             if (input == null) return;
-            ApplyAppleInnerCard(input.gameObject, AppleInputBg, AppleGlassBorder);
+            if (input.lineType == TMP_InputField.LineType.MultiLineNewline)
+            {
+                ApplyAppleInnerCard(input.gameObject, AppleInputBg, new Color(1f, 1f, 1f, 0.12f));
+            }
+            else
+            {
+                ApplyApplePill(input.gameObject, AppleInputBg, new Color(1f, 1f, 1f, 0.12f));
+            }
 
             if (input.textComponent != null)
             {

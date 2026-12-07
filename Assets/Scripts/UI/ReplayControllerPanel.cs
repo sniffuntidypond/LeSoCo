@@ -156,7 +156,7 @@ namespace LeSoCo.UI
                 if (bg != null)
                 {
                     bg.color = ModernUITheme.TimelineTrackBg;
-                    if (isApple) ModernUITheme.ApplyApplePill(bg.gameObject, ModernUITheme.TimelineTrackBg);
+                    if (isApple) ModernUITheme.ApplyApplePill(bg.gameObject, ModernUITheme.TimelineTrackBg, new Color(1f, 1f, 1f, 0.22f));
                     else ModernUITheme.ApplyCardOutline(bg.gameObject, new Color(0.20f, 0.26f, 0.36f, 0.45f));
                 }
 
@@ -170,12 +170,21 @@ namespace LeSoCo.UI
                 var handle = timelineSlider.transform.Find("Handle Slide Area/Handle")?.GetComponent<Image>();
                 if (handle != null)
                 {
-                    if (isApple) ModernUITheme.ApplyAppleCircle(handle.gameObject, ModernUITheme.TimelineHandle);
-                    else handle.color = ModernUITheme.TimelineHandle;
-                    var shadow = handle.gameObject.GetComponent<Shadow>();
-                    if (shadow == null) shadow = handle.gameObject.AddComponent<Shadow>();
-                    shadow.effectColor = new Color(0f, 0f, 0f, 0.4f);
-                    shadow.effectDistance = new Vector2(0f, -2f);
+                    if (isApple)
+                    {
+                        // Apple Control Center thick pill slider: knobless (invisible drag target, fill capsule is the indicator)
+                        handle.color = new Color(1f, 1f, 1f, 0f);
+                        var oldShadow = handle.gameObject.GetComponent<Shadow>();
+                        if (oldShadow != null) oldShadow.enabled = false;
+                    }
+                    else
+                    {
+                        handle.color = ModernUITheme.TimelineHandle;
+                        var shadow = handle.gameObject.GetComponent<Shadow>();
+                        if (shadow == null) shadow = handle.gameObject.AddComponent<Shadow>();
+                        shadow.effectColor = new Color(0f, 0f, 0f, 0.4f);
+                        shadow.effectDistance = new Vector2(0f, -2f);
+                    }
                 }
             }
 

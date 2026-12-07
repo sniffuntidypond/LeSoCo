@@ -576,7 +576,7 @@ namespace LeSoCo.UI
                 if (athleteInput != null) ModernUITheme.ApplyAppleInputStyling(athleteInput);
                 if (loadDropdown != null)
                 {
-                    ModernUITheme.ApplyAppleInnerCard(loadDropdown.gameObject, ModernUITheme.AppleInputBg, ModernUITheme.AppleGlassBorder);
+                    ModernUITheme.ApplyApplePill(loadDropdown.gameObject, ModernUITheme.AppleInputBg, new Color(1f, 1f, 1f, 0.12f));
                     if (loadDropdown.captionText != null) loadDropdown.captionText.color = ModernUITheme.AppleTextPrimary;
                 }
                 UpdateModeButtonVisuals();

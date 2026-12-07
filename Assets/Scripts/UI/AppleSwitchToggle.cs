@@ -4,8 +4,9 @@ using UnityEngine.UI;
 namespace LeSoCo.UI
 {
     /// <summary>
-    /// iOS / macOS-style animated pill switch wrapping a standard Unity UI Toggle.
-    /// Smoothly animates track fill color and circular white thumb offset when toggled.
+    /// iOS 26-style animated pill switch wrapping a standard Unity UI Toggle.
+    /// Features a sleek capsule track (#34C759 Apple Green ON / #38383D OFF) and
+    /// an elongated white pill thumb that glides smoothly on toggle.
     /// </summary>
     [RequireComponent(typeof(Toggle))]
     public class AppleSwitchToggle : MonoBehaviour
@@ -14,11 +15,11 @@ namespace LeSoCo.UI
         public Image trackImage;
         public RectTransform thumbRect;
 
-        public Color onTrackColor = new Color(0.188f, 0.820f, 0.345f, 1f);
-        public Color offTrackColor = new Color(0.24f, 0.24f, 0.27f, 1f);
+        public Color onTrackColor = new Color(0.204f, 0.780f, 0.349f, 1f);  // #34C759 Apple System Green
+        public Color offTrackColor = new Color(0.220f, 0.220f, 0.239f, 1f); // #38383D Dark Switch Track
 
-        public float offThumbX = -10f;
-        public float onThumbX = 10f;
+        public float offThumbX = -9f;
+        public float onThumbX = 9f;
         public float animationSpeed = 14f;
 
         private float currentProgress;

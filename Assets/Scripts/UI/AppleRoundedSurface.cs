@@ -9,12 +9,15 @@ namespace LeSoCo.UI
         InnerCard,
         Capsule,
         Circle,
-        StandardCard
+        StandardCard,
+        GlassCardRim,
+        GroupedCardRim,
+        CapsuleRim
     }
 
     /// <summary>
-    /// Ensures procedural 4K SDF vector sprites are automatically bound on scene load,
-    /// in Edit Mode, and in standalone builds (since procedural Texture2D assets are not serialized into .unity scenes).
+    /// Ensures procedural 4K SDF vector sprites and Liquid Glass specular rims are automatically bound
+    /// on scene load, in Edit Mode, and in standalone builds.
     /// </summary>
     [ExecuteAlways]
     [RequireComponent(typeof(Image))]
@@ -62,6 +65,21 @@ namespace LeSoCo.UI
                     break;
                 case AppleSurfaceShape.StandardCard:
                     cachedImage.sprite = ModernUITheme.GetVectorCardSprite();
+                    cachedImage.type = Image.Type.Sliced;
+                    cachedImage.pixelsPerUnitMultiplier = 1f;
+                    break;
+                case AppleSurfaceShape.GlassCardRim:
+                    cachedImage.sprite = ModernUITheme.GetVectorGlassCardRimSprite();
+                    cachedImage.type = Image.Type.Sliced;
+                    cachedImage.pixelsPerUnitMultiplier = 1f;
+                    break;
+                case AppleSurfaceShape.GroupedCardRim:
+                    cachedImage.sprite = ModernUITheme.GetVectorGroupedCardRimSprite();
+                    cachedImage.type = Image.Type.Sliced;
+                    cachedImage.pixelsPerUnitMultiplier = 1f;
+                    break;
+                case AppleSurfaceShape.CapsuleRim:
+                    cachedImage.sprite = ModernUITheme.GetVectorCapsuleRimSprite();
                     cachedImage.type = Image.Type.Sliced;
                     cachedImage.pixelsPerUnitMultiplier = 1f;
                     break;
