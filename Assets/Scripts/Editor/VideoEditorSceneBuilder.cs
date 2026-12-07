@@ -290,12 +290,6 @@ namespace LeSoCo.EditorScripts
             titleText.GetComponent<RectTransform>().anchoredPosition = new Vector2(10, 0);
             titleText.GetComponent<TextMeshProUGUI>().fontStyle = FontStyles.Bold;
 
-            GameObject subText = CreateText("Sub", "Master / .lsc Clips", headerGO.transform, 11, ModernUITheme.TextMuted);
-            subText.GetComponent<RectTransform>().anchorMin = new Vector2(1, 0.5f);
-            subText.GetComponent<RectTransform>().anchorMax = new Vector2(1, 0.5f);
-            subText.GetComponent<RectTransform>().pivot = new Vector2(1, 0.5f);
-            subText.GetComponent<RectTransform>().anchoredPosition = new Vector2(-10, 0);
-
             // Content Stack
             GameObject contentGO = new GameObject("Pool_Content", typeof(RectTransform), typeof(VerticalLayoutGroup));
             contentGO.transform.SetParent(poolGO.transform, false);
