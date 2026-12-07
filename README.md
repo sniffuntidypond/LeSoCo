@@ -184,11 +184,7 @@ LeSoCo/
 
 Track live feature development and active sprint tickets on our official [Living Monograph Roadmap](https://monogr.ph/s/4Dr8yxLzxa).
 
-- **v1.4 (December 10, 2026)**:
-  - Multi-IMU automated wireless zero-drift auto-calibration (12+ sensor streams).
-  - AI-driven posture diagnostics for high-velocity motions.
-  - Lossless export pipeline to standard BVH, FBX, and CSV telemetry.
-  - 3D Kinematic ribbon trajectory tracing with acceleration heatmaps.
+- **Version 1.4 coming December 10, 2026**:
 
 ---
 
