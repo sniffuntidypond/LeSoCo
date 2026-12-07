@@ -72,6 +72,8 @@ namespace LeSoCo.VideoEditor
         public bool hasDetectedFollowSegment = false;
         public int detectedFollowStartFrame = 0;
         public int detectedFollowEndFrame = 0;
+        public bool hasUserTriggeredAutoDetect = false;
+        private bool isImportingSessionHandoff = false;
         private GameObject poseMarkersContainer;
         private List<GameObject> activePoseMarkers = new List<GameObject>();
 
@@ -1658,7 +1660,15 @@ namespace LeSoCo.VideoEditor
                     : "";
                 hasTrimmedClipInEditor = false;
                 
-                InitializeWithClip(ActiveSessionClip);
+                isImportingSessionHandoff = true;
+                try
+                {
+                    InitializeWithClip(ActiveSessionClip);
+                }
+                finally
+                {
+                    isImportingSessionHandoff = false;
+                }
                 ShowNotification($"✓ Imported Motion from Previous Screen: '{ActiveSessionClip.metadata?.title}' ({TotalFrames} frames @ {NativeFPS:F0} FPS)", 4.5f);
                 return true;
             }
@@ -1667,14 +1677,22 @@ namespace LeSoCo.VideoEditor
             string handoffPath = PlayerPrefs.GetString(PREF_KEY_SESSION_CLIP_PATH, "");
             if (!string.IsNullOrEmpty(handoffPath) && File.Exists(handoffPath))
             {
-                if (LoadLscClip(handoffPath))
+                isImportingSessionHandoff = true;
+                try
                 {
-                    if (handoffPath.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase))
+                    if (LoadLscClip(handoffPath))
                     {
-                        loadedFilePath = "";
+                        if (handoffPath.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase))
+                        {
+                            loadedFilePath = "";
+                        }
+                        ShowNotification($"✓ Imported Previous Screen Motion: '{currentClip?.metadata?.title}' ({TotalFrames} frames)", 4.5f);
+                        return true;
                     }
-                    ShowNotification($"✓ Imported Previous Screen Motion: '{currentClip?.metadata?.title}' ({TotalFrames} frames)", 4.5f);
-                    return true;
+                }
+                finally
+                {
+                    isImportingSessionHandoff = false;
                 }
             }
 
@@ -1863,6 +1881,8 @@ namespace LeSoCo.VideoEditor
             hasDetectedFollowSegment = false;
             detectedFollowStartFrame = 0;
             detectedFollowEndFrame = 0;
+            hasUserTriggeredAutoDetect = false;
+            TryRestoreSplitScreenAutoDetectForClip(clip);
             currentFrame = 0;
             floatFrameIndex = 0f;
             isPlaying = false;
@@ -1938,6 +1958,7 @@ namespace LeSoCo.VideoEditor
             hasDetectedFollowSegment = false;
             detectedFollowStartFrame = 0;
             detectedFollowEndFrame = 0;
+            hasUserTriggeredAutoDetect = false;
             ClearTimelineThumbnails();
             RebuildTimelinePoseMarkers();
 
@@ -2514,6 +2535,185 @@ namespace LeSoCo.VideoEditor
             hasDetectedFollowSegment = false;
             detectedFollowStartFrame = 0;
             detectedFollowEndFrame = 0;
+            hasUserTriggeredAutoDetect = false;
+        }
+
+        private void TryRestoreSplitScreenAutoDetectForClip(LeSoCoClip clip)
+        {
+            if (clip == null || runtimeFrames == null || runtimeFrames.Count <= 1) return;
+
+            LeSoCo.PoseAssess.KickStageDetectionResult matched = null;
+
+            if (LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffCoachAutoDetected &&
+                LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffCoachDetectionResult != null &&
+                LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffCoachDetectionResult.success &&
+                MatchesSplitScreenHandoffClip(
+                    clip,
+                    LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffCoachClip,
+                    LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffCoachPath,
+                    expectCoachSide: true))
+            {
+                matched = LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffCoachDetectionResult;
+            }
+            else if (LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffTraineeAutoDetected &&
+                     LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffTraineeDetectionResult != null &&
+                     LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffTraineeDetectionResult.success &&
+                     MatchesSplitScreenHandoffClip(
+                         clip,
+                         LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffTraineeClip,
+                         LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffTraineePath,
+                         expectCoachSide: false))
+            {
+                matched = LeSoCo.SplitScreen.CoachTraineeSplitScreenController.HandoffTraineeDetectionResult;
+            }
+
+            if (matched != null)
+            {
+                ApplyDetectionResultToTimelineSegments(matched, 0, Mathf.Max(0, TotalFrames - 1));
+                hasUserTriggeredAutoDetect = true;
+            }
+        }
+
+        private bool MatchesSplitScreenHandoffClip(LeSoCoClip clip, LeSoCoClip handoffClip, string handoffPath, bool expectCoachSide)
+        {
+            if (clip == null) return false;
+            if (handoffClip != null && ReferenceEquals(clip, handoffClip)) return true;
+
+            if (!string.IsNullOrEmpty(loadedFilePath) && !string.IsNullOrEmpty(handoffPath) &&
+                !loadedFilePath.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    string fullLoaded = Path.GetFullPath(loadedFilePath);
+                    string fullHandoff = Path.GetFullPath(handoffPath);
+                    if (string.Equals(fullLoaded, fullHandoff, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+                catch { }
+            }
+
+            bool isSessionContext = isImportingSessionHandoff ||
+                                    ReferenceEquals(clip, ActiveSessionClip) ||
+                                    (expectCoachSide && ReferenceEquals(clip, SessionCoachClip)) ||
+                                    (!expectCoachSide && ReferenceEquals(clip, SessionTraineeClip));
+
+            if (!isSessionContext || handoffClip == null) return false;
+
+            bool clipIsCoach = ActiveSessionClipSource == "Coach Standard" ||
+                               (clip.metadata != null && clip.metadata.isCoachStandard) ||
+                               SessionActiveMode == "Coach";
+            if (clipIsCoach != expectCoachSide) return false;
+
+            int countA = runtimeFrames != null ? runtimeFrames.Count : clip.frameCount;
+            int countB = (handoffClip.metadata != null && handoffClip.metadata.frameCount > 0) ? handoffClip.metadata.frameCount : handoffClip.frameCount;
+            string titleA = clip.metadata?.title ?? "";
+            string titleB = handoffClip.metadata?.title ?? "";
+            return countA > 0 && countA == countB && string.Equals(titleA, titleB, StringComparison.Ordinal);
+        }
+
+        private void ApplyDetectionResultToTimelineSegments(LeSoCo.PoseAssess.KickStageDetectionResult result, int startFrame, int stopFrame)
+        {
+            if (result == null || !result.success || currentClip == null) return;
+
+            var detectedPoses = new List<KeyPoseData>();
+
+            if (result.isRunDetected)
+            {
+                hasDetectedRunSegment = true;
+                detectedRunStartFrame = Mathf.Clamp(startFrame + result.runStartFrame, startFrame, stopFrame);
+                detectedRunEndFrame = Mathf.Clamp(startFrame + result.runEndFrame, detectedRunStartFrame, stopFrame);
+
+                KeyPoseData runPose = result.runUp.ToKeyPoseData(1);
+                runPose.name = "Run";
+                runPose.stageType = KeyPoseStageType.RunUp.ToString();
+                runPose.frameIndex = Mathf.Clamp(startFrame + result.runPeakFrame, detectedRunStartFrame, detectedRunEndFrame);
+                runPose.coachReferenceFrame = runPose.frameIndex;
+                runPose.timeStamp = (float)runPose.frameIndex / NativeFPS;
+                detectedPoses.Add(runPose);
+            }
+            else
+            {
+                hasDetectedRunSegment = false;
+                detectedRunStartFrame = 0;
+                detectedRunEndFrame = 0;
+            }
+
+            if (result.isPreparationDetected)
+            {
+                hasDetectedPrepSegment = true;
+                detectedPrepStartFrame = hasDetectedRunSegment
+                    ? detectedRunEndFrame
+                    : Mathf.Clamp(startFrame + result.prepStartFrame, startFrame, stopFrame);
+                detectedPrepEndFrame = Mathf.Clamp(startFrame + result.prepEndFrame, detectedPrepStartFrame, stopFrame);
+
+                KeyPoseData prepPose = result.preparation.ToKeyPoseData(detectedPoses.Count + 1);
+                prepPose.name = "Preparation";
+                prepPose.stageType = KeyPoseStageType.WindUp.ToString();
+                prepPose.frameIndex = Mathf.Clamp(startFrame + result.prepPeakFrame, detectedPrepStartFrame, detectedPrepEndFrame);
+                prepPose.coachReferenceFrame = prepPose.frameIndex;
+                prepPose.timeStamp = (float)prepPose.frameIndex / NativeFPS;
+                detectedPoses.Add(prepPose);
+            }
+            else
+            {
+                hasDetectedPrepSegment = false;
+                detectedPrepStartFrame = 0;
+                detectedPrepEndFrame = 0;
+            }
+
+            if (result.isKickDetected)
+            {
+                hasDetectedKickSegment = true;
+                detectedKickStartFrame = hasDetectedPrepSegment
+                    ? detectedPrepEndFrame
+                    : (hasDetectedRunSegment ? detectedRunEndFrame : Mathf.Clamp(startFrame + result.kickStartFrame, startFrame, stopFrame));
+                detectedKickEndFrame = Mathf.Clamp(startFrame + result.kickEndFrame, detectedKickStartFrame, stopFrame);
+
+                KeyPoseData kickPose = result.ballContact.ToKeyPoseData(detectedPoses.Count + 1);
+                kickPose.name = "Kick";
+                kickPose.stageType = KeyPoseStageType.Impact.ToString();
+                kickPose.frameIndex = Mathf.Clamp(startFrame + result.kickImpactFrame, detectedKickStartFrame, detectedKickEndFrame);
+                kickPose.coachReferenceFrame = kickPose.frameIndex;
+                kickPose.timeStamp = (float)kickPose.frameIndex / NativeFPS;
+                detectedPoses.Add(kickPose);
+            }
+            else
+            {
+                hasDetectedKickSegment = false;
+                detectedKickStartFrame = 0;
+                detectedKickEndFrame = 0;
+            }
+
+            if (result.isFollowThroughDetected)
+            {
+                hasDetectedFollowSegment = true;
+                detectedFollowStartFrame = hasDetectedKickSegment
+                    ? detectedKickEndFrame
+                    : (hasDetectedPrepSegment ? detectedPrepEndFrame : (hasDetectedRunSegment ? detectedRunEndFrame : Mathf.Clamp(startFrame + result.followStartFrame, startFrame, stopFrame)));
+                detectedFollowEndFrame = Mathf.Clamp(startFrame + result.followEndFrame, detectedFollowStartFrame, stopFrame);
+
+                KeyPoseData followPose = result.followThrough.ToKeyPoseData(detectedPoses.Count + 1);
+                followPose.name = "Follow-Through";
+                followPose.stageType = KeyPoseStageType.FollowThrough.ToString();
+                followPose.frameIndex = Mathf.Clamp(startFrame + result.followApexFrame, detectedFollowStartFrame, detectedFollowEndFrame);
+                followPose.coachReferenceFrame = followPose.frameIndex;
+                followPose.timeStamp = (float)followPose.frameIndex / NativeFPS;
+                detectedPoses.Add(followPose);
+            }
+            else
+            {
+                hasDetectedFollowSegment = false;
+                detectedFollowStartFrame = 0;
+                detectedFollowEndFrame = 0;
+            }
+
+            currentClip.keyPoses = detectedPoses;
+            if (currentClip.metadata != null)
+            {
+                currentClip.metadata.hasKeyPoses = detectedPoses.Count > 0;
+            }
         }
 
         private void InvalidateAutoDetectedStagesOnTrimChange()
@@ -2742,100 +2942,7 @@ namespace LeSoCo.VideoEditor
             var result = LeSoCo.PoseAssess.KickStageDetector.DetectStages(detectionFrames, NativeFPS, LeSoCo.PoseAssess.KickLegPreference.AutoDetect);
             if (result != null && result.success)
             {
-                var detectedPoses = new List<KeyPoseData>();
-
-                if (result.isRunDetected)
-                {
-                    hasDetectedRunSegment = true;
-                    detectedRunStartFrame = Mathf.Clamp(startFrame + result.runStartFrame, startFrame, stopFrame);
-                    detectedRunEndFrame = Mathf.Clamp(startFrame + result.runEndFrame, detectedRunStartFrame, stopFrame);
-
-                    KeyPoseData runPose = result.runUp.ToKeyPoseData(1);
-                    runPose.name = "Run";
-                    runPose.stageType = KeyPoseStageType.RunUp.ToString();
-                    runPose.frameIndex = Mathf.Clamp(startFrame + result.runPeakFrame, detectedRunStartFrame, detectedRunEndFrame);
-                    runPose.coachReferenceFrame = runPose.frameIndex;
-                    runPose.timeStamp = (float)runPose.frameIndex / NativeFPS;
-                    detectedPoses.Add(runPose);
-                }
-                else
-                {
-                    hasDetectedRunSegment = false;
-                    detectedRunStartFrame = 0;
-                    detectedRunEndFrame = 0;
-                }
-
-                if (result.isPreparationDetected)
-                {
-                    hasDetectedPrepSegment = true;
-                    detectedPrepStartFrame = hasDetectedRunSegment
-                        ? detectedRunEndFrame
-                        : Mathf.Clamp(startFrame + result.prepStartFrame, startFrame, stopFrame);
-                    detectedPrepEndFrame = Mathf.Clamp(startFrame + result.prepEndFrame, detectedPrepStartFrame, stopFrame);
-
-                    KeyPoseData prepPose = result.preparation.ToKeyPoseData(detectedPoses.Count + 1);
-                    prepPose.name = "Preparation";
-                    prepPose.stageType = KeyPoseStageType.WindUp.ToString();
-                    prepPose.frameIndex = Mathf.Clamp(startFrame + result.prepPeakFrame, detectedPrepStartFrame, detectedPrepEndFrame);
-                    prepPose.coachReferenceFrame = prepPose.frameIndex;
-                    prepPose.timeStamp = (float)prepPose.frameIndex / NativeFPS;
-                    detectedPoses.Add(prepPose);
-                }
-                else
-                {
-                    hasDetectedPrepSegment = false;
-                    detectedPrepStartFrame = 0;
-                    detectedPrepEndFrame = 0;
-                }
-
-                if (result.isKickDetected)
-                {
-                    hasDetectedKickSegment = true;
-                    detectedKickStartFrame = hasDetectedPrepSegment
-                        ? detectedPrepEndFrame
-                        : (hasDetectedRunSegment ? detectedRunEndFrame : Mathf.Clamp(startFrame + result.kickStartFrame, startFrame, stopFrame));
-                    detectedKickEndFrame = Mathf.Clamp(startFrame + result.kickEndFrame, detectedKickStartFrame, stopFrame);
-
-                    KeyPoseData kickPose = result.ballContact.ToKeyPoseData(detectedPoses.Count + 1);
-                    kickPose.name = "Kick";
-                    kickPose.stageType = KeyPoseStageType.Impact.ToString();
-                    kickPose.frameIndex = Mathf.Clamp(startFrame + result.kickImpactFrame, detectedKickStartFrame, detectedKickEndFrame);
-                    kickPose.coachReferenceFrame = kickPose.frameIndex;
-                    kickPose.timeStamp = (float)kickPose.frameIndex / NativeFPS;
-                    detectedPoses.Add(kickPose);
-                }
-                else
-                {
-                    hasDetectedKickSegment = false;
-                    detectedKickStartFrame = 0;
-                    detectedKickEndFrame = 0;
-                }
-
-                if (result.isFollowThroughDetected)
-                {
-                    hasDetectedFollowSegment = true;
-                    detectedFollowStartFrame = hasDetectedKickSegment
-                        ? detectedKickEndFrame
-                        : (hasDetectedPrepSegment ? detectedPrepEndFrame : (hasDetectedRunSegment ? detectedRunEndFrame : Mathf.Clamp(startFrame + result.followStartFrame, startFrame, stopFrame)));
-                    detectedFollowEndFrame = Mathf.Clamp(startFrame + result.followEndFrame, detectedFollowStartFrame, stopFrame);
-
-                    KeyPoseData followPose = result.followThrough.ToKeyPoseData(detectedPoses.Count + 1);
-                    followPose.name = "Follow-Through";
-                    followPose.stageType = KeyPoseStageType.FollowThrough.ToString();
-                    followPose.frameIndex = Mathf.Clamp(startFrame + result.followApexFrame, detectedFollowStartFrame, detectedFollowEndFrame);
-                    followPose.coachReferenceFrame = followPose.frameIndex;
-                    followPose.timeStamp = (float)followPose.frameIndex / NativeFPS;
-                    detectedPoses.Add(followPose);
-                }
-                else
-                {
-                    hasDetectedFollowSegment = false;
-                    detectedFollowStartFrame = 0;
-                    detectedFollowEndFrame = 0;
-                }
-
-                currentClip.keyPoses = detectedPoses;
-                currentClip.metadata.hasKeyPoses = detectedPoses.Count > 0;
+                ApplyDetectionResultToTimelineSegments(result, startFrame, stopFrame);
 
                 // Sync with MotionFileManager session attempt
                 var fileMgr = MotionFileManager.Instance ?? FindFirstObjectByType<MotionFileManager>();
@@ -2852,6 +2959,8 @@ namespace LeSoCo.VideoEditor
                     ringBuffer.autoKeyPoses.Clear();
                     ringBuffer.autoKeyPoses.AddRange(currentClip.keyPoses);
                 }
+
+                hasUserTriggeredAutoDetect = triggeredByUserButton;
 
                 // Rebuild timeline keypose markers, RED run, YELLOW preparation, GREEN kick & BLUE follow-through highlights in the Motion Editor
                 RebuildTimelinePoseMarkers();
@@ -2985,7 +3094,7 @@ namespace LeSoCo.VideoEditor
                 }
             }
 
-            if (!hasDetectedRunSegment || currentClip == null || TotalFrames <= 1)
+            if (!hasUserTriggeredAutoDetect || !hasDetectedRunSegment || currentClip == null || TotalFrames <= 1)
             {
                 runSegmentHighlight.gameObject.SetActive(false);
                 return;
@@ -3075,7 +3184,7 @@ namespace LeSoCo.VideoEditor
                 }
             }
 
-            if (!hasDetectedPrepSegment || currentClip == null || TotalFrames <= 1)
+            if (!hasUserTriggeredAutoDetect || !hasDetectedPrepSegment || currentClip == null || TotalFrames <= 1)
             {
                 prepSegmentHighlight.gameObject.SetActive(false);
                 return;
@@ -3165,7 +3274,7 @@ namespace LeSoCo.VideoEditor
                 }
             }
 
-            if (!hasDetectedKickSegment || currentClip == null || TotalFrames <= 1)
+            if (!hasUserTriggeredAutoDetect || !hasDetectedKickSegment || currentClip == null || TotalFrames <= 1)
             {
                 kickSegmentHighlight.gameObject.SetActive(false);
                 return;
@@ -3255,7 +3364,7 @@ namespace LeSoCo.VideoEditor
                 }
             }
 
-            if (!hasDetectedFollowSegment || currentClip == null || TotalFrames <= 1)
+            if (!hasUserTriggeredAutoDetect || !hasDetectedFollowSegment || currentClip == null || TotalFrames <= 1)
             {
                 followSegmentHighlight.gameObject.SetActive(false);
                 return;
@@ -3314,7 +3423,8 @@ namespace LeSoCo.VideoEditor
                 if (m != null)
                 {
                     m.SetActive(false);
-                    Destroy(m);
+                    if (Application.isPlaying) Destroy(m);
+                    else DestroyImmediate(m);
                 }
             }
             activePoseMarkers.Clear();
@@ -3348,6 +3458,9 @@ namespace LeSoCo.VideoEditor
                                                          pose.name.IndexOf("Contact", StringComparison.OrdinalIgnoreCase) >= 0)));
                 bool isFollowPose = !isRunPose && !isPrepPose && !isKickPose && (pose.stageType == KeyPoseStageType.FollowThrough.ToString() ||
                                     (pose.name != null && pose.name.IndexOf("Follow", StringComparison.OrdinalIgnoreCase) >= 0));
+
+                bool isAutoStagePose = pose.autoDetected || isRunPose || isPrepPose || isKickPose || isFollowPose;
+                if (isAutoStagePose && !hasUserTriggeredAutoDetect) continue;
 
                 float percent = Mathf.Clamp01((float)pose.frameIndex / maxF);
 
@@ -4283,6 +4396,7 @@ namespace LeSoCo.VideoEditor
 
                 bool prevPopupFlag = ShowStagesPopupOnReturn;
                 var prevDetectResult = LastAutoDetectResult;
+                bool prevUserAutoDetect = hasUserTriggeredAutoDetect;
 
                 LeSoCoClip trimmedClip = CreateTrimmedClipInstance(title, athlete, notes);
                 if (trimmedClip == null)
@@ -4310,6 +4424,7 @@ namespace LeSoCo.VideoEditor
                     hasDetectedFollowSegment = prevFollow;
                     detectedFollowStartFrame = followStart;
                     detectedFollowEndFrame = followEnd;
+                    hasUserTriggeredAutoDetect = prevUserAutoDetect;
                     ShowStagesPopupOnReturn = prevPopupFlag;
                     LastAutoDetectResult = prevDetectResult;
                     RebuildTimelinePoseMarkers();
