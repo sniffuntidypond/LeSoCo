@@ -6502,7 +6502,7 @@ namespace LeSoCo.VideoEditor
             prRect.anchorMin = new Vector2(0.15f, 0.25f); prRect.anchorMax = new Vector2(0.85f, 0.75f);
             prRect.offsetMin = prRect.offsetMax = Vector2.zero;
 
-            GameObject pTextGO = CreateRuntimeText("Prompt_Text", "📂 No .LSC Motion Clip Loaded\n\nClick 'OPEN .LSC' or '＋ IMPORT .LSC MOTION FILE' to load recorded kinematics.\n\n(Exclusively supports LeSoCo .lsc format)", promptGO.transform, 16, ModernUITheme.TextSecondary, font);
+            GameObject pTextGO = CreateRuntimeText("Prompt_Text", "No .LSC Motion Clip Loaded\n\nClick 'OPEN .LSC' or '+ IMPORT .LSC MOTION FILE' to load recorded kinematics.\n\n(Exclusively supports LeSoCo .lsc format)", promptGO.transform, 16, ModernUITheme.TextSecondary, font);
             RectTransform ptRect = pTextGO.GetComponent<RectTransform>();
             ptRect.anchorMin = Vector2.zero; ptRect.anchorMax = Vector2.one;
             ptRect.offsetMin = ptRect.offsetMax = Vector2.zero;
@@ -7498,6 +7498,13 @@ namespace LeSoCo.VideoEditor
         {
             if (promptTransform == null) return;
 
+            Transform existingIcon = promptTransform.Find("Icon_EmptyFolder");
+            if (existingIcon != null)
+            {
+                if (Application.isPlaying) Destroy(existingIcon.gameObject);
+                else DestroyImmediate(existingIcon.gameObject);
+            }
+
             Transform promptTextT = promptTransform.Find("Prompt_Text");
             if (promptTextT != null)
             {
@@ -7509,36 +7516,10 @@ namespace LeSoCo.VideoEditor
                 RectTransform ptRect = promptTextT.GetComponent<RectTransform>();
                 if (ptRect != null)
                 {
-                    ptRect.offsetMax = new Vector2(ptRect.offsetMax.x, -44f);
+                    ptRect.offsetMin = Vector2.zero;
+                    ptRect.offsetMax = Vector2.zero;
                 }
             }
-
-            Transform iconT = promptTransform.Find("Icon_EmptyFolder");
-            GameObject iconGO;
-            if (iconT != null)
-            {
-                iconGO = iconT.gameObject;
-            }
-            else
-            {
-                iconGO = new GameObject("Icon_EmptyFolder", typeof(RectTransform), typeof(Image));
-                iconGO.transform.SetParent(promptTransform, false);
-            }
-
-            RectTransform rt = iconGO.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.5f, 1f);
-            rt.anchorMax = new Vector2(0.5f, 1f);
-            rt.pivot = new Vector2(0.5f, 1f);
-            rt.anchoredPosition = new Vector2(0f, -4f);
-            rt.sizeDelta = new Vector2(38f, 38f);
-
-            Image img = iconGO.GetComponent<Image>() ?? iconGO.AddComponent<Image>();
-            img.sprite = LoadHeaderIconSprite("icon_folder");
-            img.preserveAspect = true;
-            Color c = ModernUITheme.TextAccentCyan;
-            c.a = 0.85f;
-            img.color = c;
-            img.raycastTarget = false;
         }
 
         public void ApplyEditorIcons(Transform canvasRoot)
