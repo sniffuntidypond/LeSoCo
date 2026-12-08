@@ -798,7 +798,7 @@ namespace LeSoCo.UI
             backdropBtn.transition = Selectable.Transition.None;
             backdropBtn.onClick.AddListener(() => SetTutorialVisible(false));
 
-            // Centered Tutorial Card
+            // Centered Tutorial Card (matches main dialog's macOS-style rounded card)
             GameObject cardGO = new GameObject("Tutorial_Window", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             cardGO.transform.SetParent(tutorialOverlay.transform, false);
             RectTransform cardRect = cardGO.GetComponent<RectTransform>();
@@ -806,51 +806,44 @@ namespace LeSoCo.UI
             cardRect.anchorMax = new Vector2(0.5f, 0.5f);
             cardRect.pivot = new Vector2(0.5f, 0.5f);
             cardRect.anchoredPosition = Vector2.zero;
-            cardRect.sizeDelta = new Vector2(760f, 685f);
+            cardRect.sizeDelta = new Vector2(680f, 590f);
             Image cardImg = cardGO.GetComponent<Image>();
             cardImg.raycastTarget = true;
 
-            // Title Bar
-            GameObject headerGO = new GameObject("Title_Bar", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            headerGO.transform.SetParent(cardGO.transform, false);
-            RectTransform headerRect = headerGO.GetComponent<RectTransform>();
-            headerRect.anchorMin = new Vector2(0f, 1f);
-            headerRect.anchorMax = new Vector2(1f, 1f);
-            headerRect.pivot = new Vector2(0.5f, 1f);
-            headerRect.anchoredPosition = Vector2.zero;
-            headerRect.sizeDelta = new Vector2(0f, 54f);
+            ModernUITheme.ApplyAppleGlassCard(cardGO, ModernUITheme.PanelBg, ModernUITheme.PanelBorder, addShadow: true);
 
-            ModernUITheme.ApplyPanelStyling(cardGO, cardImg, headerGO);
-
+            // Clean Header Section (no heavy title bar, matches main dialog)
             var titleTmp = CreateTMP(
                 "Header_Title",
                 "Trial Name Format Guide",
-                headerGO.transform,
+                cardGO.transform,
                 font,
-                20f,
+                19f,
                 FontStyles.Bold,
                 ModernUITheme.TextPrimary,
                 TextAlignmentOptions.Left);
             RectTransform titleRect = titleTmp.GetComponent<RectTransform>();
-            titleRect.anchorMin = Vector2.zero;
-            titleRect.anchorMax = Vector2.one;
-            titleRect.offsetMin = new Vector2(22f, 0f);
-            titleRect.offsetMax = new Vector2(-64f, 0f);
+            titleRect.anchorMin = new Vector2(0f, 1f);
+            titleRect.anchorMax = new Vector2(1f, 1f);
+            titleRect.pivot = new Vector2(0.5f, 1f);
+            titleRect.offsetMin = new Vector2(28f, -52f);
+            titleRect.offsetMax = new Vector2(-28f, -22f);
 
-            GameObject tutCloseGO = new GameObject("Tutorial_Close_Btn", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
-            tutCloseGO.transform.SetParent(headerGO.transform, false);
-            RectTransform tutCloseRect = tutCloseGO.GetComponent<RectTransform>();
-            tutCloseRect.anchorMin = new Vector2(1f, 0.5f);
-            tutCloseRect.anchorMax = new Vector2(1f, 0.5f);
-            tutCloseRect.pivot = new Vector2(1f, 0.5f);
-            tutCloseRect.anchoredPosition = new Vector2(-12f, 0f);
-            tutCloseRect.sizeDelta = new Vector2(40f, 38f);
-            tutCloseGO.GetComponent<Image>().color = ModernUITheme.BtnSlateDark;
-            ModernUITheme.ApplyButtonOutline(tutCloseGO, ModernUITheme.BtnSlateBorder);
-            tutCloseGO.GetComponent<Button>().onClick.AddListener(() => SetTutorialVisible(false));
-
-            var tutCloseTmp = CreateTMP("Text", "\u00D7", tutCloseGO.transform, font, 26f, FontStyles.Bold, ModernUITheme.TextSecondary, TextAlignmentOptions.Center);
-            StretchFull(tutCloseTmp.GetComponent<RectTransform>());
+            var subTmp = CreateTMP(
+                "Subtitle_Label",
+                "Each segment of the Trial Name is built from these fields:",
+                cardGO.transform,
+                font,
+                14.5f,
+                FontStyles.Normal,
+                ModernUITheme.TextSecondary,
+                TextAlignmentOptions.Left);
+            RectTransform subRect = subTmp.GetComponent<RectTransform>();
+            subRect.anchorMin = new Vector2(0f, 1f);
+            subRect.anchorMax = new Vector2(1f, 1f);
+            subRect.pivot = new Vector2(0.5f, 1f);
+            subRect.offsetMin = new Vector2(28f, -76f);
+            subRect.offsetMax = new Vector2(-28f, -54f);
 
             // Content Body
             GameObject bodyGO = new GameObject("Tutorial_Body", typeof(RectTransform), typeof(VerticalLayoutGroup));
@@ -858,24 +851,27 @@ namespace LeSoCo.UI
             RectTransform bodyRect = bodyGO.GetComponent<RectTransform>();
             bodyRect.anchorMin = Vector2.zero;
             bodyRect.anchorMax = Vector2.one;
-            bodyRect.offsetMin = new Vector2(28f, 88f);
-            bodyRect.offsetMax = new Vector2(-28f, -68f);
+            bodyRect.offsetMin = new Vector2(28f, 76f);
+            bodyRect.offsetMax = new Vector2(-28f, -88f);
 
             VerticalLayoutGroup bodyVlg = bodyGO.GetComponent<VerticalLayoutGroup>();
-            bodyVlg.spacing = 10f;
+            bodyVlg.spacing = 8f;
             bodyVlg.childControlWidth = true;
             bodyVlg.childControlHeight = true;
             bodyVlg.childForceExpandWidth = true;
             bodyVlg.childForceExpandHeight = false;
 
-            // Format Summary Box
+            // Format Summary Box (rounded card)
             GameObject summaryGO = new GameObject("Format_Summary_Card", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement));
             summaryGO.transform.SetParent(bodyGO.transform, false);
             LayoutElement sumLE = summaryGO.GetComponent<LayoutElement>();
-            sumLE.minHeight = 76f;
-            sumLE.preferredHeight = 76f;
-            summaryGO.GetComponent<Image>().color = ModernUITheme.InputBg;
-            ModernUITheme.ApplyCardOutline(summaryGO, ModernUITheme.BtnSlateBorder);
+            sumLE.minHeight = 68f;
+            sumLE.preferredHeight = 68f;
+            Image sumImg = summaryGO.GetComponent<Image>();
+            sumImg.sprite = ModernUITheme.GetVectorCardSprite();
+            sumImg.type = Image.Type.Sliced;
+            sumImg.pixelsPerUnitMultiplier = 0.7f;
+            sumImg.color = ModernUITheme.InputBg;
 
             var sumTmp = CreateTMP(
                 "Summary_Text",
@@ -921,15 +917,15 @@ namespace LeSoCo.UI
             tipTmp.enableWordWrapping = true;
             StretchFull(tipTmp.GetComponent<RectTransform>());
 
-            // Bottom Got It button
+            // Bottom Got It button (right-aligned, matching main dialog's Save button)
             GameObject footerGO = new GameObject("Tutorial_Footer", typeof(RectTransform));
             footerGO.transform.SetParent(cardGO.transform, false);
             RectTransform footerRect = footerGO.GetComponent<RectTransform>();
-            footerRect.anchorMin = new Vector2(0.5f, 0f);
-            footerRect.anchorMax = new Vector2(0.5f, 0f);
-            footerRect.pivot = new Vector2(0.5f, 0f);
-            footerRect.anchoredPosition = new Vector2(0f, 24f);
-            footerRect.sizeDelta = new Vector2(220f, 46f);
+            footerRect.anchorMin = new Vector2(1f, 0f);
+            footerRect.anchorMax = new Vector2(1f, 0f);
+            footerRect.pivot = new Vector2(1f, 0f);
+            footerRect.anchoredPosition = new Vector2(-28f, 20f);
+            footerRect.sizeDelta = new Vector2(100f, 36f);
 
             Button gotItBtn = CreateDialogButton(
                 "GotIt_Button",
@@ -938,7 +934,8 @@ namespace LeSoCo.UI
                 font,
                 ModernUITheme.BtnSave,
                 new Color(0.25f, 0.55f, 0.98f, 0.85f),
-                () => SetTutorialVisible(false));
+                () => SetTutorialVisible(false),
+                preferredWidth: 100f);
             StretchFull(gotItBtn.GetComponent<RectTransform>());
 
             tutorialOverlay.SetActive(false);
