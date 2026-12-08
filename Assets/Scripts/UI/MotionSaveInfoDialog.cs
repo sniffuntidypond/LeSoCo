@@ -200,7 +200,7 @@ namespace LeSoCo.UI
             TrialSaveMetadata defaults = BuildDefaultMetadata(activeClip, isCoach, initialTitle, initialAthlete);
             PopulateInputsFromMetadata(defaults);
             SetTutorialVisible(false);
-            SetIdentityDropdownVisible(false);
+            SetIdentityDropdownVisible(false, immediate: true);
 
             transform.SetAsLastSibling();
             overlayRoot.SetActive(true);
@@ -369,7 +369,7 @@ namespace LeSoCo.UI
                 overlayRoot.SetActive(false);
             }
             SetTutorialVisible(false);
-            SetIdentityDropdownVisible(false);
+            SetIdentityDropdownVisible(false, immediate: true);
         }
 
         private void OnTutorialClicked()
@@ -918,22 +918,97 @@ namespace LeSoCo.UI
         private void ToggleIdentityDropdown()
         {
             if (identityDropdownPanel == null) return;
-            SetIdentityDropdownVisible(!identityDropdownPanel.activeSelf);
+            SetIdentityDropdownVisible(!isIdentityDropdownOpen);
         }
 
-        private void SetIdentityDropdownVisible(bool visible)
+        private void SetIdentityDropdownVisible(bool visible, bool immediate = false)
         {
             if (identityDropdownPanel == null) return;
+            isIdentityDropdownOpen = visible;
+
+            if (identityDropdownAnimCoroutine != null)
+            {
+                StopCoroutine(identityDropdownAnimCoroutine);
+                identityDropdownAnimCoroutine = null;
+            }
+
             if (visible)
             {
                 RebuildIdentityDropdownItems();
                 identityDropdownPanel.SetActive(true);
                 identityDropdownPanel.transform.SetAsLastSibling();
             }
-            else
+
+            if (immediate || !gameObject.activeInHierarchy)
+            {
+                if (identityDropdownArrowRect != null)
+                {
+                    identityDropdownArrowRect.localEulerAngles = new Vector3(0f, 0f, visible ? 180f : 0f);
+                }
+                if (identityDropdownCanvasGroup != null)
+                {
+                    identityDropdownCanvasGroup.alpha = visible ? 1f : 0f;
+                }
+                identityDropdownPanel.transform.localScale = new Vector3(1f, visible ? 1f : 0f, 1f);
+                if (!visible)
+                {
+                    identityDropdownPanel.SetActive(false);
+                }
+                return;
+            }
+
+            identityDropdownAnimCoroutine = StartCoroutine(AnimateIdentityDropdown(visible));
+        }
+
+        private IEnumerator AnimateIdentityDropdown(bool open)
+        {
+            float duration = 0.16f;
+            float elapsed = 0f;
+
+            float startAngle = identityDropdownArrowRect != null ? identityDropdownArrowRect.localEulerAngles.z : (open ? 0f : 180f);
+            if (startAngle > 180f) startAngle -= 360f;
+            float targetAngle = open ? 180f : 0f;
+
+            float startScaleY = identityDropdownPanel.transform.localScale.y;
+            float targetScaleY = open ? 1f : 0f;
+
+            float startAlpha = identityDropdownCanvasGroup != null ? identityDropdownCanvasGroup.alpha : (open ? 0f : 1f);
+            float targetAlpha = open ? 1f : 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                float eased = 1f - Mathf.Pow(1f - t, 3f); // cubic ease-out
+
+                if (identityDropdownArrowRect != null)
+                {
+                    float angle = Mathf.Lerp(startAngle, targetAngle, eased);
+                    identityDropdownArrowRect.localEulerAngles = new Vector3(0f, 0f, angle);
+                }
+                if (identityDropdownCanvasGroup != null)
+                {
+                    identityDropdownCanvasGroup.alpha = Mathf.Lerp(startAlpha, targetAlpha, eased);
+                }
+                identityDropdownPanel.transform.localScale = new Vector3(1f, Mathf.Lerp(startScaleY, targetScaleY, eased), 1f);
+                yield return null;
+            }
+
+            if (identityDropdownArrowRect != null)
+            {
+                identityDropdownArrowRect.localEulerAngles = new Vector3(0f, 0f, targetAngle);
+            }
+            if (identityDropdownCanvasGroup != null)
+            {
+                identityDropdownCanvasGroup.alpha = targetAlpha;
+            }
+            identityDropdownPanel.transform.localScale = new Vector3(1f, targetScaleY, 1f);
+
+            if (!open)
             {
                 identityDropdownPanel.SetActive(false);
             }
+            identityDropdownAnimCoroutine = null;
         }
 
         private void RebuildIdentityDropdownItems()
@@ -1049,6 +1124,7 @@ namespace LeSoCo.UI
             arrowRect.anchorMax = new Vector2(0.5f, 0.5f);
             arrowRect.pivot = new Vector2(0.5f, 0.5f);
             arrowRect.sizeDelta = new Vector2(12f, 12f);
+            identityDropdownArrowRect = arrowRect;
             Image arrowImg = arrowGO.GetComponent<Image>();
             arrowImg.sprite = ModernUITheme.GetVectorDropdownArrowSprite();
             arrowImg.color = ModernUITheme.TextPrimary;
@@ -1058,7 +1134,7 @@ namespace LeSoCo.UI
             dropBtn.onClick.AddListener(ToggleIdentityDropdown);
 
             // Floating dropdown list panel anchored directly below the Identity input on dialogGO
-            identityDropdownPanel = new GameObject("Identity_Dropdown_Panel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            identityDropdownPanel = new GameObject("Identity_Dropdown_Panel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
             identityDropdownPanel.transform.SetParent(dialogParent, false);
             RectTransform panelRect = identityDropdownPanel.GetComponent<RectTransform>();
             panelRect.anchorMin = new Vector2(0f, 1f);
@@ -1066,6 +1142,10 @@ namespace LeSoCo.UI
             panelRect.pivot = new Vector2(0.5f, 1f);
             panelRect.offsetMin = new Vector2(158f, -158f);
             panelRect.offsetMax = new Vector2(-36f, -158f);
+            panelRect.localScale = new Vector3(1f, 0f, 1f);
+
+            identityDropdownCanvasGroup = identityDropdownPanel.GetComponent<CanvasGroup>();
+            identityDropdownCanvasGroup.alpha = 0f;
 
             Image panelImg = identityDropdownPanel.GetComponent<Image>();
             panelImg.sprite = ModernUITheme.GetVectorCardSprite();
