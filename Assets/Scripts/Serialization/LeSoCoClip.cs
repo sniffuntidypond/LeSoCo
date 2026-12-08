@@ -74,7 +74,7 @@ namespace LeSoCo.Serialization
         public string BuildFormattedTrialName()
         {
             string p = SanitizeToken(participantPseudonym, "EXP01");
-            string s = SanitizeToken(sessionId, "S01");
+            string s = SanitizeToken(sessionId, System.DateTime.Now.ToString("yyyy-MM-dd"));
             string b = SanitizeToken(natVarBlock, "NAT");
             string f = SanitizeToken(kickingFoot, "R");
             string tgt = SanitizeToken(intendedZone, "UR");
