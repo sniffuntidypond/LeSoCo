@@ -586,13 +586,17 @@ namespace LeSoCo.UI
             previewRect.offsetMax = new Vector2(-28f, -78f);
 
             // 5. Scrollable Form Container covering all 9 Field Groups
-            GameObject scrollGO = new GameObject("Form_ScrollView", typeof(RectTransform), typeof(ScrollRect), typeof(RectMask2D));
+            GameObject scrollGO = new GameObject("Form_ScrollView", typeof(RectTransform), typeof(Image), typeof(ScrollRect), typeof(RectMask2D));
             scrollGO.transform.SetParent(dialogGO.transform, false);
+            Image scrollBgImg = scrollGO.GetComponent<Image>();
+            scrollBgImg.color = new Color(0f, 0f, 0f, 0f);
+            scrollBgImg.raycastTarget = true;
+
             RectTransform scrollRectTransform = scrollGO.GetComponent<RectTransform>();
             scrollRectTransform.anchorMin = new Vector2(0f, 0f);
             scrollRectTransform.anchorMax = new Vector2(1f, 1f);
             scrollRectTransform.offsetMin = new Vector2(28f, 76f);
-            scrollRectTransform.offsetMax = new Vector2(-28f, -118f);
+            scrollRectTransform.offsetMax = new Vector2(-20f, -118f);
 
             GameObject formContainerGO = new GameObject("Form_Container", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
             formContainerGO.transform.SetParent(scrollGO.transform, false);
@@ -601,15 +605,46 @@ namespace LeSoCo.UI
             formRect.anchorMax = new Vector2(1f, 1f);
             formRect.pivot = new Vector2(0.5f, 1f);
             formRect.anchoredPosition = Vector2.zero;
-            formRect.sizeDelta = new Vector2(0f, 0f);
+            formRect.sizeDelta = new Vector2(-14f, 0f);
+
+            // Visible vertical scrollbar on the right edge
+            GameObject scrollbarGO = new GameObject("Form_Scrollbar", typeof(RectTransform), typeof(Image), typeof(Scrollbar));
+            scrollbarGO.transform.SetParent(scrollGO.transform, false);
+            RectTransform sbRect = scrollbarGO.GetComponent<RectTransform>();
+            sbRect.anchorMin = new Vector2(1f, 0f);
+            sbRect.anchorMax = new Vector2(1f, 1f);
+            sbRect.pivot = new Vector2(1f, 0.5f);
+            sbRect.anchoredPosition = new Vector2(0f, 0f);
+            sbRect.sizeDelta = new Vector2(6f, 0f);
+
+            Image sbTrackImg = scrollbarGO.GetComponent<Image>();
+            sbTrackImg.sprite = ModernUITheme.GetVectorCapsuleSprite();
+            sbTrackImg.type = Image.Type.Sliced;
+            sbTrackImg.color = new Color(1f, 1f, 1f, 0.06f);
+
+            GameObject handleGO = new GameObject("Handle", typeof(RectTransform), typeof(Image));
+            handleGO.transform.SetParent(scrollbarGO.transform, false);
+            RectTransform handleRect = handleGO.GetComponent<RectTransform>();
+            StretchFull(handleRect);
+            Image handleImg = handleGO.GetComponent<Image>();
+            handleImg.sprite = ModernUITheme.GetVectorCapsuleSprite();
+            handleImg.type = Image.Type.Sliced;
+            handleImg.color = new Color(0.58f, 0.64f, 0.72f, 0.55f);
+
+            Scrollbar scrollbar = scrollbarGO.GetComponent<Scrollbar>();
+            scrollbar.direction = Scrollbar.Direction.BottomToTop;
+            scrollbar.handleRect = handleRect;
+            scrollbar.targetGraphic = handleImg;
 
             ScrollRect scrollRect = scrollGO.GetComponent<ScrollRect>();
             scrollRect.viewport = scrollRectTransform;
             scrollRect.content = formRect;
+            scrollRect.verticalScrollbar = scrollbar;
+            scrollRect.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
             scrollRect.horizontal = false;
             scrollRect.vertical = true;
             scrollRect.movementType = ScrollRect.MovementType.Clamped;
-            scrollRect.scrollSensitivity = 28f;
+            scrollRect.scrollSensitivity = 48f;
 
             ContentSizeFitter csf = formContainerGO.GetComponent<ContentSizeFitter>();
             csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
