@@ -791,7 +791,7 @@ namespace LeSoCo.UI
             StretchFull(tutorialOverlay.GetComponent<RectTransform>());
 
             Image backdropImg = tutorialOverlay.GetComponent<Image>();
-            backdropImg.color = new Color(0.02f, 0.04f, 0.08f, 0.65f);
+            backdropImg.color = new Color(0.02f, 0.04f, 0.08f, 0.82f);
             backdropImg.raycastTarget = true;
 
             Button backdropBtn = tutorialOverlay.GetComponent<Button>();
@@ -806,7 +806,7 @@ namespace LeSoCo.UI
             cardRect.anchorMax = new Vector2(0.5f, 0.5f);
             cardRect.pivot = new Vector2(0.5f, 0.5f);
             cardRect.anchoredPosition = Vector2.zero;
-            cardRect.sizeDelta = new Vector2(680f, 590f);
+            cardRect.sizeDelta = new Vector2(780f, 640f);
             Image cardImg = cardGO.GetComponent<Image>();
             cardImg.raycastTarget = true;
 
@@ -855,7 +855,7 @@ namespace LeSoCo.UI
             bodyRect.offsetMax = new Vector2(-28f, -88f);
 
             VerticalLayoutGroup bodyVlg = bodyGO.GetComponent<VerticalLayoutGroup>();
-            bodyVlg.spacing = 8f;
+            bodyVlg.spacing = 10f;
             bodyVlg.childControlWidth = true;
             bodyVlg.childControlHeight = true;
             bodyVlg.childForceExpandWidth = true;
@@ -865,8 +865,8 @@ namespace LeSoCo.UI
             GameObject summaryGO = new GameObject("Format_Summary_Card", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement));
             summaryGO.transform.SetParent(bodyGO.transform, false);
             LayoutElement sumLE = summaryGO.GetComponent<LayoutElement>();
-            sumLE.minHeight = 68f;
-            sumLE.preferredHeight = 68f;
+            sumLE.minHeight = 66f;
+            sumLE.preferredHeight = 66f;
             Image sumImg = summaryGO.GetComponent<Image>();
             sumImg.sprite = ModernUITheme.GetVectorCardSprite();
             sumImg.type = Image.Type.Sliced;
@@ -879,7 +879,7 @@ namespace LeSoCo.UI
                 "<color=#94A3B8>Example:</color>  <color=#E2E8F0><b>PK_EXP01_S01_NAT_R_UR_T03_v1.0</b></color>  <color=#94A3B8>(spaces become _)</color>",
                 summaryGO.transform,
                 font,
-                16.5f,
+                14.5f,
                 FontStyles.Normal,
                 ModernUITheme.TextPrimary,
                 TextAlignmentOptions.MidlineLeft);
@@ -903,14 +903,14 @@ namespace LeSoCo.UI
             GameObject tipGO = new GameObject("Tip_Row", typeof(RectTransform), typeof(LayoutElement));
             tipGO.transform.SetParent(bodyGO.transform, false);
             LayoutElement tipLE = tipGO.GetComponent<LayoutElement>();
-            tipLE.minHeight = 44f;
-            tipLE.preferredHeight = 44f;
+            tipLE.minHeight = 32f;
+            tipLE.preferredHeight = 32f;
             var tipTmp = CreateTMP(
                 "Tip_Text",
                 "<color=#94A3B8><i>Tip: Blank fields use their default values. The blue Trial Name preview updates live as you type.</i></color>",
                 tipGO.transform,
                 font,
-                15.5f,
+                13.5f,
                 FontStyles.Normal,
                 ModernUITheme.TextSecondary,
                 TextAlignmentOptions.MidlineLeft);
