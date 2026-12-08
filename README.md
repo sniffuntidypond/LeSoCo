@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🚀 LeSoCo v4 launches December 10, 2026 🚀
+# LeSoCo v4 launches December 10, 2026
 
 [![LeSoCo v4 Launch](https://img.shields.io/badge/LeSoCo_v4-Launches_December_10%2C_2026-ff4b4b?style=for-the-badge&logo=rocket&logoColor=white)](https://sniffuntidypond.github.io/LeSoCo-Website/)
 
