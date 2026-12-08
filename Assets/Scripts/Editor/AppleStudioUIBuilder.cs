@@ -674,7 +674,7 @@ namespace LeSoCo.EditorScripts
             CreateSectionCaption("Sensor_Caption", "TELEMETRY & VIEW", sensorCard.transform);
 
             // Raw IMU Apple Switch Row
-            GameObject rawRow = CreateFlexRow("RawIMU_Row", sensorCard.transform, 34f, 8f);
+            GameObject rawRow = CreateFlexRow("RawIMU_Row", sensorCard.transform, 34f, 8f, forceExpandWidth: false);
             TextMeshProUGUI rawLabel = CreateText("RawIMU_Label", "Raw IMU Sensor Stream", rawRow.transform, 13.5f, ModernUITheme.AppleTextPrimary, FontStyles.Normal, TextAlignmentOptions.Left);
             rawLabel.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
             rawImuToggle = CreateAppleSwitch("RawData_Toggle", rawRow.transform, initialOn: false);
@@ -1271,17 +1271,17 @@ namespace LeSoCo.EditorScripts
         {
             GameObject swGO = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Toggle), typeof(LayoutElement), typeof(AppleSwitchToggle));
             swGO.transform.SetParent(parent, false);
-            SetLayoutSize(swGO, 54f, 28f);
+            SetLayoutSize(swGO, 56f, 26f);
 
-            ModernUITheme.ApplyApplePill(swGO, initialOn ? ModernUITheme.AppleGreen : new Color(0.220f, 0.220f, 0.239f, 1f));
+            ModernUITheme.ApplyApplePill(swGO, initialOn ? ModernUITheme.AppleBlue : new Color(0.220f, 0.220f, 0.239f, 1f));
 
-            // iOS 26 elongated white capsule thumb (Image 2 style)
+            // iOS 26 elongated white capsule thumb with 2px uniform inset
             GameObject thumbGO = new GameObject("Thumb", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             thumbGO.transform.SetParent(swGO.transform, false);
             RectTransform thumbRect = thumbGO.GetComponent<RectTransform>();
             thumbRect.anchorMin = new Vector2(0.5f, 0.5f);
             thumbRect.anchorMax = new Vector2(0.5f, 0.5f);
-            thumbRect.sizeDelta = new Vector2(30f, 22f);
+            thumbRect.sizeDelta = new Vector2(34f, 22f);
             thumbRect.anchoredPosition = new Vector2(initialOn ? 9f : -9f, 0f);
             ModernUITheme.ApplyApplePill(thumbGO, Color.white);
 
@@ -1294,6 +1294,7 @@ namespace LeSoCo.EditorScripts
             sw.targetToggle = toggle;
             sw.trackImage = swGO.GetComponent<Image>();
             sw.thumbRect = thumbRect;
+            sw.onTrackColor = ModernUITheme.AppleBlue;
             sw.offThumbX = -9f;
             sw.onThumbX = 9f;
             sw.ApplyVisualsImmediate();
