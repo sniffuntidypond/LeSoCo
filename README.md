@@ -194,7 +194,7 @@ LeSoCo/
 
 Track live feature development and active sprint tickets on our official [Living Monograph Roadmap](https://monogr.ph/s/4Dr8yxLzxa).
 
-- **Version 1.4 coming December 10, 2026**:
+- **Version 4 coming December 10, 2026**:
 
 ---
 
