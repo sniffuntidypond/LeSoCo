@@ -27,7 +27,10 @@ namespace LeSoCo.UI
         private TMP_InputField identityInput;
         private TMP_InputField sessionInput;
         private TMP_InputField zoneInput;
-        private TMP_InputField contextInput;
+        private TMP_InputField kickingFootInput;
+        private TMP_InputField approachSideInput;
+        private TMP_InputField startMarkerInput;
+        private TMP_InputField intendedZoneInput;
         private TMP_InputField outcomeInput;
         private TMP_InputField eventsInput;
         private TMP_InputField captureInput;
@@ -40,7 +43,9 @@ namespace LeSoCo.UI
 
         private ComboDropdownController identityCombo;
         private ComboDropdownController zoneCombo;
-        private ComboDropdownController contextCombo;
+        private ComboDropdownController kickingFootCombo;
+        private ComboDropdownController approachSideCombo;
+        private ComboDropdownController intendedZoneCombo;
         private ComboDropdownController outcomeCombo;
         private readonly System.Collections.Generic.List<ComboDropdownController> allCombos = new System.Collections.Generic.List<ComboDropdownController>();
 
@@ -281,8 +286,11 @@ namespace LeSoCo.UI
         {
             SetInputText(identityInput, meta.participantPseudonym);
             SetInputText(sessionInput, meta.sessionId);
-            SetInputText(zoneInput, meta.intendedZone);
-            SetInputText(contextInput, meta.approachSide);
+            SetInputText(zoneInput, meta.natVarBlock);
+            SetInputText(kickingFootInput, meta.kickingFoot);
+            SetInputText(approachSideInput, meta.approachSide);
+            SetInputText(startMarkerInput, meta.startMarkerCoordinates);
+            SetInputText(intendedZoneInput, meta.intendedZone);
             SetInputText(outcomeInput, meta.outcomeResult);
             SetInputText(eventsInput, meta.annotatorAndConfidence);
             SetInputText(captureInput, meta.sensorIdsLocations);
@@ -320,8 +328,11 @@ namespace LeSoCo.UI
             {
                 participantPseudonym = GetInputText(identityInput, "EXP01"),
                 sessionId = GetInputText(sessionInput, DateTime.Now.ToString("yyyy-MM-dd")),
-                intendedZone = GetInputText(zoneInput, "UR"),
-                approachSide = GetInputText(contextInput, string.Empty),
+                natVarBlock = GetInputText(zoneInput, "NAT"),
+                kickingFoot = GetInputText(kickingFootInput, "R"),
+                approachSide = GetInputText(approachSideInput, string.Empty),
+                startMarkerCoordinates = GetInputText(startMarkerInput, string.Empty),
+                intendedZone = GetInputText(intendedZoneInput, "UR"),
                 outcomeResult = GetInputText(outcomeInput, string.Empty),
                 annotatorAndConfidence = GetInputText(eventsInput, string.Empty),
                 sensorIdsLocations = GetInputText(captureInput, string.Empty),
@@ -582,8 +593,17 @@ namespace LeSoCo.UI
             sessionInput      = CreateFormRow(formContainerGO.transform, font, "Session:", DateTime.Now.ToString("yyyy-MM-dd"), OnTrialNameComponentChanged);
             zoneCombo         = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Zone:", "NAT / VAR", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "NAT", "VAR" });
             zoneInput         = zoneCombo.inputField;
-            contextCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Context:", "Left / Right", null, "No options", fixedOptions: new[] { "Left", "Right" });
-            contextInput      = contextCombo.inputField;
+
+            // Context section (Picture 1 header + Picture 2 fields)
+            CreateGroupHeader(formContainerGO.transform, font, "Context");
+            kickingFootCombo  = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Kicking Foot:", "Left / Right", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Left", "Right" });
+            kickingFootInput  = kickingFootCombo.inputField;
+            approachSideCombo = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Approach Side:", "Left / Right", null, "No options", fixedOptions: new[] { "Left", "Right" });
+            approachSideInput = approachSideCombo.inputField;
+            startMarkerInput  = CreateFormRow(formContainerGO.transform, font, "Start Marker:", "Coordinates (x, y)");
+            intendedZoneCombo = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Intended Zone:", "UL / UR / LL / LR", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "UL", "UR", "LL", "LR" });
+            intendedZoneInput = intendedZoneCombo.inputField;
+
             outcomeCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Outcome:", "UL / UR / LL / LR", null, "No options", fixedOptions: new[] { "UL", "UR", "LL", "LR" });
             outcomeInput      = outcomeCombo.inputField;
             eventsInput       = CreateFormRow(formContainerGO.transform, font, "Events:", "Run-up, prep, contact, kick-end, follow-through");
