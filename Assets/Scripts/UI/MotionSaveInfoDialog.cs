@@ -49,6 +49,7 @@ namespace LeSoCo.UI
 
         private ComboDropdownController identityCombo;
         private ComboDropdownController expertiseCombo;
+        private ComboDropdownController venueSurfaceCombo;
         private ComboDropdownController weatherCombo;
         private ComboDropdownController zoneCombo;
         private ComboDropdownController kickingFootCombo;
@@ -620,7 +621,8 @@ namespace LeSoCo.UI
             // Session section
             CreateGroupHeader(formContainerGO.transform, font, "Session");
             sessionInput      = CreateFormRow(formContainerGO.transform, font, "Date / Time:", DateTime.Now.ToString("yyyy-MM-dd"), OnTrialNameComponentChanged);
-            venueSurfaceInput = CreateFormRow(formContainerGO.transform, font, "Venue / Surface:", "e.g. Pitch A / Turf", OnTrialNameComponentChanged);
+            venueSurfaceCombo = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Venue / Surface:", "Natural Grass / Turf / Indoor", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Natural Grass", "Artificial Turf", "Hybrid Turf", "Indoor Court", "Lab / Studio" });
+            venueSurfaceInput = venueSurfaceCombo.inputField;
             operatorIdsInput  = CreateFormRow(formContainerGO.transform, font, "Operator IDs:", "e.g. OP01, OP02", OnTrialNameComponentChanged);
             weatherCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Weather:", "Sunny / Cloudy / Rainy / Indoor", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Sunny", "Cloudy", "Rainy", "Windy", "Indoor" });
             weatherInput      = weatherCombo.inputField;
