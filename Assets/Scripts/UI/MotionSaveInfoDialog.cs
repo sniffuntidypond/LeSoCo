@@ -522,7 +522,7 @@ namespace LeSoCo.UI
             dialogRect.sizeDelta = new Vector2(560f, 510f);
             Image dialogImg = dialogGO.GetComponent<Image>();
 
-            ModernUITheme.ApplyAppleRoundedCard(dialogGO, ModernUITheme.PanelBg, ModernUITheme.PanelBorder, addShadow: true);
+            ModernUITheme.ApplyAppleGlassCard(dialogGO, ModernUITheme.PanelBg, ModernUITheme.PanelBorder, addShadow: true);
 
             // 3. Header Section (aligned with input column, Picture 1 style)
             var headerTitle = CreateTMP(
