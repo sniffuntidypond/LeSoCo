@@ -79,6 +79,10 @@ namespace LeSoCo.Serialization
             AddTokenIfPresent(tokens, expertiseCriterion);
             AddTokenIfPresent(tokens, consentVersion);
             AddTokenIfPresent(tokens, sessionId, System.DateTime.Now.ToString("yyyy-MM-dd"));
+            AddTokenIfPresent(tokens, venueSurface);
+            AddTokenIfPresent(tokens, operatorIds);
+            AddTokenIfPresent(tokens, weather);
+            AddTokenIfPresent(tokens, ballId);
             AddTokenIfPresent(tokens, natVarBlock, "NAT");
             AddTokenIfPresent(tokens, kickingFoot, "R");
             AddTokenIfPresent(tokens, approachSide);
