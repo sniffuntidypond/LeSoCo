@@ -1437,6 +1437,7 @@ namespace LeSoCo.VideoEditor
             {
                 monitorOverlayText.text = "● 0.00s";
             }
+            AlignMonitorOverlayWithResetButton();
             if (timecodeText != null && timecodeText.text.Contains("01:00:00"))
             {
                 timecodeText.text = "0.00s";
@@ -1598,6 +1599,36 @@ namespace LeSoCo.VideoEditor
 
             // 3D Viewport
             TooltipTrigger.SetTooltip(monitorDisplay, "<b>3D Viewport Controls</b>\n• Left Click Drag: Orbit Camera\n• Right/Middle Drag: Pan\n• Mouse Scroll: Zoom In/Out\n• Double Click: Reset Camera");
+        }
+
+        /// <summary>
+        /// Vertically centers the monitor timer overlay (top-right) on the same row as the RESET VIEW button (top-left).
+        /// </summary>
+        private void AlignMonitorOverlayWithResetButton()
+        {
+            if (monitorOverlayText == null) return;
+            RectTransform ovRect = monitorOverlayText.rectTransform;
+            if (ovRect.parent == null) return;
+
+            float centerY = -23f; // Default: matches Bar_ViewportControls (top inset 10, height 26)
+            if (resetCameraButton != null)
+            {
+                RectTransform btnRect = resetCameraButton.transform as RectTransform;
+                RectTransform parentRect = ovRect.parent as RectTransform;
+                if (btnRect != null && parentRect != null)
+                {
+                    Vector3 worldCenter = btnRect.TransformPoint(btnRect.rect.center);
+                    Vector3 local = parentRect.InverseTransformPoint(worldCenter);
+                    float topEdge = parentRect.rect.yMax;
+                    float candidate = local.y - topEdge;
+                    if (candidate < -1f && candidate > -200f) centerY = candidate;
+                }
+            }
+
+            ovRect.anchorMin = ovRect.anchorMax = Vector2.one;
+            ovRect.pivot = new Vector2(1f, 0.5f);
+            ovRect.anchoredPosition = new Vector2(-14f, centerY);
+            monitorOverlayText.alignment = TextAlignmentOptions.MidlineRight;
         }
 
         private T FindChildComponent<T>(Transform root, string childName) where T : Component

@@ -408,8 +408,9 @@ namespace LeSoCo.EditorScripts
             // Watermark timecode overlay
             GameObject overlayGO = CreateText("Text_MonitorOverlay", "● 0.00s", vpGO.transform, 13, new Color(1f, 1f, 1f, 0.7f));
             RectTransform ovRect = overlayGO.GetComponent<RectTransform>();
-            ovRect.anchorMin = ovRect.anchorMax = ovRect.pivot = Vector2.one;
-            ovRect.anchoredPosition = new Vector2(-14, -12);
+            ovRect.anchorMin = ovRect.anchorMax = Vector2.one;
+            ovRect.pivot = new Vector2(1f, 0.5f);
+            ovRect.anchoredPosition = new Vector2(-14, -23); // Same row as RESET VIEW button
             var ovTMP = overlayGO.GetComponent<TextMeshProUGUI>();
             ovTMP.fontStyle = FontStyles.Bold;
             controller.monitorOverlayText = ovTMP;
