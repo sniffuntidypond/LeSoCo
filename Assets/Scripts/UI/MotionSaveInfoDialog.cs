@@ -23,55 +23,16 @@ namespace LeSoCo.UI
         private GameObject overlayRoot;
         private CanvasGroup overlayCanvasGroup;
 
-        // 7 filename inputs + remaining required fields across all 9 field groups
-        private TMP_InputField participantInput;
-        private TMP_InputField expertiseInput;
-        private TMP_InputField consentVersionInput;
-
+        // 9 Field Group inputs (Picture 1: Identity, Session, Trial, Context, Outcome, Events, Capture, QC, Traceability)
+        private TMP_InputField identityInput;
         private TMP_InputField sessionInput;
-        private TMP_InputField sessionDateTimeInput;
-        private TMP_InputField venueSurfaceInput;
-        private TMP_InputField operatorIdsInput;
-        private TMP_InputField weatherInput;
-        private TMP_InputField ballIdInput;
-
         private TMP_InputField trialInput;
-        private TMP_InputField blockInput;
-        private TMP_InputField variationExtremeInput;
-        private TMP_InputField repetitionInput;
-
-        private TMP_InputField footInput;
-        private TMP_InputField approachSideInput;
-        private TMP_InputField startMarkerCoordsInput;
-        private TMP_InputField targetInput;
-
-        private TMP_InputField actualZoneCoordsInput;
-        private TMP_InputField outcomeResultInput;
-
-        private TMP_InputField runUpTimestampInput;
-        private TMP_InputField preparationTimestampInput;
-        private TMP_InputField contactTimestampInput;
-        private TMP_InputField kickEndTimestampInput;
-        private TMP_InputField followThroughTimestampInput;
-        private TMP_InputField annotatorConfidenceInput;
-
-        private TMP_InputField sensorIdsLocationsInput;
-        private TMP_InputField receiverIdsInput;
-        private TMP_InputField appFirmwareVersionInput;
-        private TMP_InputField calibrationIdInput;
-        private TMP_InputField exportedFrameTimeInput;
-
-        private TMP_InputField qcSlippageInput;
-        private TMP_InputField qcDriftInput;
-        private TMP_InputField qcDisconnectInput;
-        private TMP_InputField qcDroppedFrameInput;
-        private TMP_InputField qcSyncInput;
-        private TMP_InputField qcRetakeReasonInput;
-
-        private TMP_InputField rawBvhHashInput;
-        private TMP_InputField videoFilenameHashInput;
-        private TMP_InputField schemaInput;
-        private TMP_InputField preprocessingCommitInput;
+        private TMP_InputField contextInput;
+        private TMP_InputField outcomeInput;
+        private TMP_InputField eventsInput;
+        private TMP_InputField captureInput;
+        private TMP_InputField qcInput;
+        private TMP_InputField traceabilityInput;
 
         private TextMeshProUGUI trialNamePreviewText;
         private ScrollRect formScrollRect;
@@ -288,54 +249,15 @@ namespace LeSoCo.UI
 
         private void PopulateInputsFromMetadata(TrialSaveMetadata meta)
         {
-            SetInputText(participantInput, meta.participantPseudonym);
-            SetInputText(expertiseInput, meta.expertiseCriterion);
-            SetInputText(consentVersionInput, meta.consentVersion);
-
+            SetInputText(identityInput, meta.participantPseudonym);
             SetInputText(sessionInput, meta.sessionId);
-            SetInputText(sessionDateTimeInput, meta.sessionDateTime);
-            SetInputText(venueSurfaceInput, meta.venueSurface);
-            SetInputText(operatorIdsInput, meta.operatorIds);
-            SetInputText(weatherInput, meta.weather);
-            SetInputText(ballIdInput, meta.ballId);
-
             SetInputText(trialInput, meta.trialId);
-            SetInputText(blockInput, meta.natVarBlock);
-            SetInputText(variationExtremeInput, meta.variationExtreme);
-            SetInputText(repetitionInput, meta.repetition);
-
-            SetInputText(footInput, meta.kickingFoot);
-            SetInputText(approachSideInput, meta.approachSide);
-            SetInputText(startMarkerCoordsInput, meta.startMarkerCoordinates);
-            SetInputText(targetInput, meta.intendedZone);
-
-            SetInputText(actualZoneCoordsInput, meta.actualZoneCoordinates);
-            SetInputText(outcomeResultInput, meta.outcomeResult);
-
-            SetInputText(runUpTimestampInput, meta.runUpTimestamp);
-            SetInputText(preparationTimestampInput, meta.preparationTimestamp);
-            SetInputText(contactTimestampInput, meta.contactTimestamp);
-            SetInputText(kickEndTimestampInput, meta.kickEndTimestamp);
-            SetInputText(followThroughTimestampInput, meta.followThroughTimestamp);
-            SetInputText(annotatorConfidenceInput, meta.annotatorAndConfidence);
-
-            SetInputText(sensorIdsLocationsInput, meta.sensorIdsLocations);
-            SetInputText(receiverIdsInput, meta.receiverIds);
-            SetInputText(appFirmwareVersionInput, meta.appFirmwareVersion);
-            SetInputText(calibrationIdInput, meta.calibrationId);
-            SetInputText(exportedFrameTimeInput, meta.exportedFrameTime);
-
-            SetInputText(qcSlippageInput, meta.qcSlippage);
-            SetInputText(qcDriftInput, meta.qcDrift);
-            SetInputText(qcDisconnectInput, meta.qcDisconnect);
-            SetInputText(qcDroppedFrameInput, meta.qcDroppedFrame);
-            SetInputText(qcSyncInput, meta.qcSync);
-            SetInputText(qcRetakeReasonInput, meta.qcRetakeExclusionReason);
-
-            SetInputText(rawBvhHashInput, meta.rawBvhHash);
-            SetInputText(videoFilenameHashInput, meta.videoFilenameHash);
-            SetInputText(schemaInput, meta.metadataVersion);
-            SetInputText(preprocessingCommitInput, meta.preprocessingCommitModelVersion);
+            SetInputText(contextInput, meta.approachSide);
+            SetInputText(outcomeInput, meta.outcomeResult);
+            SetInputText(eventsInput, meta.annotatorAndConfidence);
+            SetInputText(captureInput, meta.sensorIdsLocations);
+            SetInputText(qcInput, meta.qcSlippage);
+            SetInputText(traceabilityInput, meta.rawBvhHash);
 
             UpdateTrialNamePreview(meta.BuildFormattedTrialName());
         }
@@ -366,54 +288,15 @@ namespace LeSoCo.UI
         {
             TrialSaveMetadata meta = new TrialSaveMetadata
             {
-                participantPseudonym = GetInputText(participantInput, "EXP01"),
-                expertiseCriterion = GetInputText(expertiseInput, string.Empty),
-                consentVersion = GetInputText(consentVersionInput, string.Empty),
-
+                participantPseudonym = GetInputText(identityInput, "EXP01"),
                 sessionId = GetInputText(sessionInput, "S01"),
-                sessionDateTime = GetInputText(sessionDateTimeInput, string.Empty),
-                venueSurface = GetInputText(venueSurfaceInput, string.Empty),
-                operatorIds = GetInputText(operatorIdsInput, string.Empty),
-                weather = GetInputText(weatherInput, string.Empty),
-                ballId = GetInputText(ballIdInput, string.Empty),
-
                 trialId = GetInputText(trialInput, "T03"),
-                natVarBlock = GetInputText(blockInput, "NAT"),
-                variationExtreme = GetInputText(variationExtremeInput, string.Empty),
-                repetition = GetInputText(repetitionInput, string.Empty),
-
-                kickingFoot = GetInputText(footInput, "R"),
-                approachSide = GetInputText(approachSideInput, string.Empty),
-                startMarkerCoordinates = GetInputText(startMarkerCoordsInput, string.Empty),
-                intendedZone = GetInputText(targetInput, "UR"),
-
-                actualZoneCoordinates = GetInputText(actualZoneCoordsInput, string.Empty),
-                outcomeResult = GetInputText(outcomeResultInput, string.Empty),
-
-                runUpTimestamp = GetInputText(runUpTimestampInput, string.Empty),
-                preparationTimestamp = GetInputText(preparationTimestampInput, string.Empty),
-                contactTimestamp = GetInputText(contactTimestampInput, string.Empty),
-                kickEndTimestamp = GetInputText(kickEndTimestampInput, string.Empty),
-                followThroughTimestamp = GetInputText(followThroughTimestampInput, string.Empty),
-                annotatorAndConfidence = GetInputText(annotatorConfidenceInput, string.Empty),
-
-                sensorIdsLocations = GetInputText(sensorIdsLocationsInput, string.Empty),
-                receiverIds = GetInputText(receiverIdsInput, string.Empty),
-                appFirmwareVersion = GetInputText(appFirmwareVersionInput, string.Empty),
-                calibrationId = GetInputText(calibrationIdInput, string.Empty),
-                exportedFrameTime = GetInputText(exportedFrameTimeInput, string.Empty),
-
-                qcSlippage = GetInputText(qcSlippageInput, string.Empty),
-                qcDrift = GetInputText(qcDriftInput, string.Empty),
-                qcDisconnect = GetInputText(qcDisconnectInput, string.Empty),
-                qcDroppedFrame = GetInputText(qcDroppedFrameInput, string.Empty),
-                qcSync = GetInputText(qcSyncInput, string.Empty),
-                qcRetakeExclusionReason = GetInputText(qcRetakeReasonInput, string.Empty),
-
-                rawBvhHash = GetInputText(rawBvhHashInput, string.Empty),
-                videoFilenameHash = GetInputText(videoFilenameHashInput, string.Empty),
-                metadataVersion = GetInputText(schemaInput, "1.0"),
-                preprocessingCommitModelVersion = GetInputText(preprocessingCommitInput, string.Empty)
+                approachSide = GetInputText(contextInput, string.Empty),
+                outcomeResult = GetInputText(outcomeInput, string.Empty),
+                annotatorAndConfidence = GetInputText(eventsInput, string.Empty),
+                sensorIdsLocations = GetInputText(captureInput, string.Empty),
+                qcSlippage = GetInputText(qcInput, string.Empty),
+                rawBvhHash = GetInputText(traceabilityInput, string.Empty)
             };
 
             meta.trialName = meta.BuildFormattedTrialName();
@@ -519,7 +402,7 @@ namespace LeSoCo.UI
             dialogRect.anchorMax = new Vector2(0.5f, 0.5f);
             dialogRect.pivot = new Vector2(0.5f, 0.5f);
             dialogRect.anchoredPosition = Vector2.zero;
-            dialogRect.sizeDelta = new Vector2(560f, 510f);
+            dialogRect.sizeDelta = new Vector2(560f, 590f);
             Image dialogImg = dialogGO.GetComponent<Image>();
 
             ModernUITheme.ApplyAppleGlassCard(dialogGO, ModernUITheme.PanelBg, ModernUITheme.PanelBorder, addShadow: true);
@@ -657,72 +540,16 @@ namespace LeSoCo.UI
             vlg.childForceExpandWidth = true;
             vlg.childForceExpandHeight = false;
 
-            // Identity
-            CreateGroupHeader(formContainerGO.transform, font, "Identity");
-            participantInput    = CreateFormRow(formContainerGO.transform, font, "Participant:", "EXP01", OnTrialNameComponentChanged);
-            expertiseInput      = CreateFormRow(formContainerGO.transform, font, "Expertise:", "e.g. Varsity / Pro");
-            consentVersionInput = CreateFormRow(formContainerGO.transform, font, "Consent Ver.:", "e.g. v1.0");
-
-            // Session
-            CreateGroupHeader(formContainerGO.transform, font, "Session");
-            sessionInput         = CreateFormRow(formContainerGO.transform, font, "Session:", "S01", OnTrialNameComponentChanged);
-            sessionDateTimeInput = CreateFormRow(formContainerGO.transform, font, "Date / Time:", "YYYY-MM-DD HH:mm");
-            venueSurfaceInput    = CreateFormRow(formContainerGO.transform, font, "Venue / Surface:", "e.g. Pitch A / Turf");
-            operatorIdsInput     = CreateFormRow(formContainerGO.transform, font, "Operator IDs:", "e.g. OP01, OP02");
-            weatherInput         = CreateFormRow(formContainerGO.transform, font, "Weather:", "e.g. Clear 22C");
-            ballIdInput          = CreateFormRow(formContainerGO.transform, font, "Ball ID:", "e.g. BALL_01");
-
-            // Trial
-            CreateGroupHeader(formContainerGO.transform, font, "Trial");
-            trialInput            = CreateFormRow(formContainerGO.transform, font, "Trial:", "T03", OnTrialNameComponentChanged);
-            blockInput            = CreateFormRow(formContainerGO.transform, font, "Block:", "NAT", OnTrialNameComponentChanged);
-            variationExtremeInput = CreateFormRow(formContainerGO.transform, font, "Variation:", "e.g. Extreme / Normal");
-            repetitionInput       = CreateFormRow(formContainerGO.transform, font, "Repetition:", "e.g. 1");
-
-            // Context
-            CreateGroupHeader(formContainerGO.transform, font, "Context");
-            footInput              = CreateFormRow(formContainerGO.transform, font, "Foot:", "R", OnTrialNameComponentChanged);
-            approachSideInput      = CreateFormRow(formContainerGO.transform, font, "Approach Side:", "e.g. Left / Center");
-            startMarkerCoordsInput = CreateFormRow(formContainerGO.transform, font, "Start Marker:", "e.g. (0.0, 0.0)");
-            targetInput            = CreateFormRow(formContainerGO.transform, font, "Target:", "UR", OnTrialNameComponentChanged);
-
-            // Outcome
-            CreateGroupHeader(formContainerGO.transform, font, "Outcome");
-            actualZoneCoordsInput = CreateFormRow(formContainerGO.transform, font, "Actual Zone:", "e.g. UR (1.2, 1.8)");
-            outcomeResultInput    = CreateFormRow(formContainerGO.transform, font, "Result:", "goal / save / post / wide / high");
-
-            // Events
-            CreateGroupHeader(formContainerGO.transform, font, "Events");
-            runUpTimestampInput         = CreateFormRow(formContainerGO.transform, font, "Run-up:", "Timestamp (s)");
-            preparationTimestampInput   = CreateFormRow(formContainerGO.transform, font, "Preparation:", "Timestamp (s)");
-            contactTimestampInput       = CreateFormRow(formContainerGO.transform, font, "Contact:", "Timestamp (s)");
-            kickEndTimestampInput       = CreateFormRow(formContainerGO.transform, font, "Kick-end:", "Timestamp (s)");
-            followThroughTimestampInput = CreateFormRow(formContainerGO.transform, font, "Follow-through:", "Timestamp (s)");
-            annotatorConfidenceInput    = CreateFormRow(formContainerGO.transform, font, "Annotator / Conf.:", "e.g. AN01 (0.95)");
-
-            // Capture
-            CreateGroupHeader(formContainerGO.transform, font, "Capture");
-            sensorIdsLocationsInput = CreateFormRow(formContainerGO.transform, font, "12 Sensor IDs:", "IDs / locations");
-            receiverIdsInput        = CreateFormRow(formContainerGO.transform, font, "Receiver IDs:", "e.g. RX01");
-            appFirmwareVersionInput = CreateFormRow(formContainerGO.transform, font, "App / Firmware:", "e.g. LeSoCo v1.3.10");
-            calibrationIdInput      = CreateFormRow(formContainerGO.transform, font, "Calibration ID:", "e.g. CAL_01");
-            exportedFrameTimeInput  = CreateFormRow(formContainerGO.transform, font, "Exported Time:", "Frame / timestamp");
-
-            // QC
-            CreateGroupHeader(formContainerGO.transform, font, "QC");
-            qcSlippageInput     = CreateFormRow(formContainerGO.transform, font, "Slippage:", "None / notes");
-            qcDriftInput        = CreateFormRow(formContainerGO.transform, font, "Drift:", "None / notes");
-            qcDisconnectInput   = CreateFormRow(formContainerGO.transform, font, "Disconnect:", "None / notes");
-            qcDroppedFrameInput = CreateFormRow(formContainerGO.transform, font, "Dropped-frame:", "0 / notes");
-            qcSyncInput         = CreateFormRow(formContainerGO.transform, font, "Sync:", "OK / offset");
-            qcRetakeReasonInput = CreateFormRow(formContainerGO.transform, font, "Retake / Excl.:", "Keep / reason");
-
-            // Traceability
-            CreateGroupHeader(formContainerGO.transform, font, "Traceability");
-            rawBvhHashInput         = CreateFormRow(formContainerGO.transform, font, "Raw BVH Hash:", "SHA-256 / hash");
-            videoFilenameHashInput  = CreateFormRow(formContainerGO.transform, font, "Video File / Hash:", "Filename / hash");
-            schemaInput             = CreateFormRow(formContainerGO.transform, font, "Schema:", "1.0", OnTrialNameComponentChanged);
-            preprocessingCommitInput = CreateFormRow(formContainerGO.transform, font, "Preproc. Commit:", "Commit / model ver.");
+            // 9 Field Group rows (Picture 1 naming)
+            identityInput     = CreateFormRow(formContainerGO.transform, font, "Identity:", "EXP01", OnTrialNameComponentChanged);
+            sessionInput      = CreateFormRow(formContainerGO.transform, font, "Session:", "S01", OnTrialNameComponentChanged);
+            trialInput        = CreateFormRow(formContainerGO.transform, font, "Trial:", "T03", OnTrialNameComponentChanged);
+            contextInput      = CreateFormRow(formContainerGO.transform, font, "Context:", "Foot, approach, start, intended zone");
+            outcomeInput      = CreateFormRow(formContainerGO.transform, font, "Outcome:", "Actual zone, goal/save/post/wide/high");
+            eventsInput       = CreateFormRow(formContainerGO.transform, font, "Events:", "Run-up, prep, contact, kick-end, follow-through");
+            captureInput      = CreateFormRow(formContainerGO.transform, font, "Capture:", "12 sensor IDs, receiver, firmware, cal.");
+            qcInput           = CreateFormRow(formContainerGO.transform, font, "QC:", "Slippage, drift, disconnect, sync, retake");
+            traceabilityInput = CreateFormRow(formContainerGO.transform, font, "Traceability:", "BVH hash, video hash, version, commit");
 
             // 6. Bottom Buttons Row: right-aligned Cancel and Save/OK (Picture 1 style)
             GameObject buttonRowGO = new GameObject("Bottom_Buttons_Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
