@@ -74,6 +74,7 @@ namespace LeSoCo.UI
         private TMP_InputField preprocessingCommitInput;
 
         private TextMeshProUGUI trialNamePreviewText;
+        private ScrollRect formScrollRect;
 
         private Button okButton;
         private Button cancelButton;
@@ -235,6 +236,12 @@ namespace LeSoCo.UI
             transform.SetAsLastSibling();
             overlayRoot.SetActive(true);
             overlayRoot.transform.SetAsLastSibling();
+
+            if (formScrollRect != null)
+            {
+                Canvas.ForceUpdateCanvases();
+                formScrollRect.verticalNormalizedPosition = 1f;
+            }
 
             if (fadeCoroutine != null) StopCoroutine(fadeCoroutine);
             fadeCoroutine = StartCoroutine(AnimateFadeIn());
@@ -515,25 +522,7 @@ namespace LeSoCo.UI
             dialogRect.sizeDelta = new Vector2(560f, 510f);
             Image dialogImg = dialogGO.GetComponent<Image>();
 
-            ModernUITheme.ApplyPanelStyling(dialogGO, dialogImg, null);
-
-            // Subtle Tutorial ('?') Button in top-right corner
-            GameObject tutorialGO = new GameObject("Tutorial_Btn", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
-            tutorialGO.transform.SetParent(dialogGO.transform, false);
-            RectTransform tutorialRect = tutorialGO.GetComponent<RectTransform>();
-            tutorialRect.anchorMin = new Vector2(1f, 1f);
-            tutorialRect.anchorMax = new Vector2(1f, 1f);
-            tutorialRect.pivot = new Vector2(1f, 1f);
-            tutorialRect.anchoredPosition = new Vector2(-20f, -18f);
-            tutorialRect.sizeDelta = new Vector2(30f, 30f);
-            tutorialGO.GetComponent<Image>().color = ModernUITheme.BtnSlateDark;
-            ModernUITheme.ApplyButtonOutline(tutorialGO, ModernUITheme.BtnSlateBorder);
-            tutorialButton = tutorialGO.GetComponent<Button>();
-            tutorialButton.onClick.AddListener(OnTutorialClicked);
-            TooltipTrigger.SetTooltip(tutorialButton, "<b>Trial Naming Tutorial</b>\nView what each trial field means and how the file name is formatted.");
-
-            var tutorialTmp = CreateTMP("Text", "?", tutorialGO.transform, font, 17f, FontStyles.Bold, ModernUITheme.TextAccentCyan, TextAlignmentOptions.Center);
-            StretchFull(tutorialTmp.GetComponent<RectTransform>());
+            ModernUITheme.ApplyAppleRoundedCard(dialogGO, ModernUITheme.PanelBg, ModernUITheme.PanelBorder, addShadow: true);
 
             // 3. Header Section (aligned with input column, Picture 1 style)
             var headerTitle = CreateTMP(
@@ -550,7 +539,7 @@ namespace LeSoCo.UI
             hTitleRect.anchorMax = new Vector2(1f, 1f);
             hTitleRect.pivot = new Vector2(0.5f, 1f);
             hTitleRect.offsetMin = new Vector2(158f, -52f);
-            hTitleRect.offsetMax = new Vector2(-58f, -22f);
+            hTitleRect.offsetMax = new Vector2(-28f, -22f);
 
             var instructionTmp = CreateTMP(
                 "Instruction_Label",
@@ -607,36 +596,46 @@ namespace LeSoCo.UI
             formRect.anchoredPosition = Vector2.zero;
             formRect.sizeDelta = new Vector2(-14f, 0f);
 
-            // Visible vertical scrollbar on the right edge
+            // Floating macOS-style capsule scrollbar on the right edge (no visible track)
             GameObject scrollbarGO = new GameObject("Form_Scrollbar", typeof(RectTransform), typeof(Image), typeof(Scrollbar));
-            scrollbarGO.transform.SetParent(scrollGO.transform, false);
+            scrollbarGO.transform.SetParent(dialogGO.transform, false);
             RectTransform sbRect = scrollbarGO.GetComponent<RectTransform>();
             sbRect.anchorMin = new Vector2(1f, 0f);
             sbRect.anchorMax = new Vector2(1f, 1f);
             sbRect.pivot = new Vector2(1f, 0.5f);
-            sbRect.anchoredPosition = new Vector2(0f, 0f);
-            sbRect.sizeDelta = new Vector2(6f, 0f);
+            sbRect.offsetMin = new Vector2(-18f, 80f);
+            sbRect.offsetMax = new Vector2(-10f, -122f);
 
             Image sbTrackImg = scrollbarGO.GetComponent<Image>();
-            sbTrackImg.sprite = ModernUITheme.GetVectorCapsuleSprite();
-            sbTrackImg.type = Image.Type.Sliced;
-            sbTrackImg.color = new Color(1f, 1f, 1f, 0.06f);
+            sbTrackImg.color = Color.clear;
+
+            GameObject slidingAreaGO = new GameObject("Sliding Area", typeof(RectTransform));
+            slidingAreaGO.transform.SetParent(scrollbarGO.transform, false);
+            StretchFull(slidingAreaGO.GetComponent<RectTransform>());
 
             GameObject handleGO = new GameObject("Handle", typeof(RectTransform), typeof(Image));
-            handleGO.transform.SetParent(scrollbarGO.transform, false);
+            handleGO.transform.SetParent(slidingAreaGO.transform, false);
             RectTransform handleRect = handleGO.GetComponent<RectTransform>();
             StretchFull(handleRect);
             Image handleImg = handleGO.GetComponent<Image>();
             handleImg.sprite = ModernUITheme.GetVectorCapsuleSprite();
             handleImg.type = Image.Type.Sliced;
-            handleImg.color = new Color(0.58f, 0.64f, 0.72f, 0.55f);
+            handleImg.pixelsPerUnitMultiplier = 8f;
+            handleImg.color = Color.white;
 
             Scrollbar scrollbar = scrollbarGO.GetComponent<Scrollbar>();
             scrollbar.direction = Scrollbar.Direction.BottomToTop;
             scrollbar.handleRect = handleRect;
             scrollbar.targetGraphic = handleImg;
+            ColorBlock sbColors = scrollbar.colors;
+            sbColors.normalColor = new Color(1f, 1f, 1f, 0.72f);
+            sbColors.highlightedColor = new Color(1f, 1f, 1f, 0.88f);
+            sbColors.pressedColor = Color.white;
+            sbColors.colorMultiplier = 1f;
+            scrollbar.colors = sbColors;
 
             ScrollRect scrollRect = scrollGO.GetComponent<ScrollRect>();
+            formScrollRect = scrollRect;
             scrollRect.viewport = scrollRectTransform;
             scrollRect.content = formRect;
             scrollRect.verticalScrollbar = scrollbar;
@@ -737,11 +736,26 @@ namespace LeSoCo.UI
 
             HorizontalLayoutGroup btnHlg = buttonRowGO.GetComponent<HorizontalLayoutGroup>();
             btnHlg.spacing = 12f;
-            btnHlg.childAlignment = TextAnchor.MiddleRight;
+            btnHlg.childAlignment = TextAnchor.MiddleLeft;
             btnHlg.childControlWidth = true;
             btnHlg.childControlHeight = true;
             btnHlg.childForceExpandWidth = false;
             btnHlg.childForceExpandHeight = true;
+
+            tutorialButton = CreateDialogButton(
+                "Tutorial_Btn",
+                "Help",
+                buttonRowGO.transform,
+                font,
+                ModernUITheme.BtnSlateDark,
+                ModernUITheme.BtnSlateBorder,
+                OnTutorialClicked,
+                preferredWidth: 96f);
+            TooltipTrigger.SetTooltip(tutorialButton, "<b>Trial Naming Tutorial</b>\nView what each trial field means and how the file name is formatted.");
+
+            GameObject spacerGO = new GameObject("Spacer", typeof(RectTransform), typeof(LayoutElement));
+            spacerGO.transform.SetParent(buttonRowGO.transform, false);
+            spacerGO.GetComponent<LayoutElement>().flexibleWidth = 1f;
 
             cancelButton = CreateDialogButton(
                 "Cancel_Button",
@@ -1060,6 +1074,21 @@ namespace LeSoCo.UI
             float leftOffset,
             float rightOffset)
         {
+            // Outer rounded border / focus ring (matches Picture 1's rounded focus ring)
+            GameObject ringGO = new GameObject(name + "_Ring", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            ringGO.transform.SetParent(parent, false);
+            RectTransform ringRect = ringGO.GetComponent<RectTransform>();
+            ringRect.anchorMin = new Vector2(0f, 0f);
+            ringRect.anchorMax = new Vector2(1f, 1f);
+            ringRect.offsetMin = new Vector2(leftOffset - 2f, 0f);
+            ringRect.offsetMax = new Vector2(rightOffset + 2f, 0f);
+            Image ringImg = ringGO.GetComponent<Image>();
+            ringImg.sprite = ModernUITheme.GetVectorCardSprite();
+            ringImg.type = Image.Type.Sliced;
+            ringImg.pixelsPerUnitMultiplier = 0.65f;
+            ringImg.color = ModernUITheme.InputBorder;
+            ringImg.raycastTarget = false;
+
             GameObject inputGO = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(RectMask2D));
             inputGO.transform.SetParent(parent, false);
             RectTransform inputRect = inputGO.GetComponent<RectTransform>();
@@ -1071,8 +1100,8 @@ namespace LeSoCo.UI
             Image inputBgImg = inputGO.GetComponent<Image>();
             inputBgImg.sprite = ModernUITheme.GetVectorCardSprite();
             inputBgImg.type = Image.Type.Sliced;
+            inputBgImg.pixelsPerUnitMultiplier = 0.75f;
             inputBgImg.color = ModernUITheme.InputBg;
-            ModernUITheme.ApplyCardOutline(inputGO, ModernUITheme.InputBorder);
 
             var textTmp = CreateTMP("Text", "", inputGO.transform, font, 16f, FontStyles.Normal, ModernUITheme.TextPrimary, TextAlignmentOptions.Left);
             textTmp.enableWordWrapping = false;
@@ -1127,13 +1156,9 @@ namespace LeSoCo.UI
             inputField.onValueChanged.AddListener(val => clearGO.SetActive(!string.IsNullOrEmpty(val)));
 
             // Focus ring highlight (Picture 1 style)
-            Outline inputOutline = inputGO.GetComponent<Outline>();
-            if (inputOutline != null)
-            {
-                Color focusColor = new Color(0.15f, 0.52f, 0.96f, 0.95f);
-                inputField.onSelect.AddListener(_ => inputOutline.effectColor = focusColor);
-                inputField.onDeselect.AddListener(_ => inputOutline.effectColor = ModernUITheme.InputBorder);
-            }
+            Color focusColor = new Color(0.15f, 0.52f, 0.96f, 0.95f);
+            inputField.onSelect.AddListener(_ => ringImg.color = focusColor);
+            inputField.onDeselect.AddListener(_ => ringImg.color = ModernUITheme.InputBorder);
 
             return inputField;
         }
@@ -1150,8 +1175,11 @@ namespace LeSoCo.UI
         {
             GameObject btnGO = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(LayoutElement));
             btnGO.transform.SetParent(parent, false);
-            btnGO.GetComponent<Image>().color = bgColor;
-            ModernUITheme.ApplyButtonOutline(btnGO, borderColor);
+            Image btnImg = btnGO.GetComponent<Image>();
+            btnImg.sprite = ModernUITheme.GetVectorCardSprite();
+            btnImg.type = Image.Type.Sliced;
+            btnImg.pixelsPerUnitMultiplier = 0.7f;
+            btnImg.color = bgColor;
 
             if (preferredWidth > 0f)
             {
