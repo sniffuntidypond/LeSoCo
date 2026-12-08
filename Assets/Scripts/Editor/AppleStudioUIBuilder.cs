@@ -842,10 +842,10 @@ namespace LeSoCo.EditorScripts
             ModernUITheme.ApplyApplePill(navBarGO, ModernUITheme.ApplePillTrack, ModernUITheme.AppleDivider);
 
             HorizontalLayoutGroup navHlg = navBarGO.GetComponent<HorizontalLayoutGroup>();
-            navHlg.padding = new RectOffset(4, 4, 3, 3);
+            navHlg.padding = new RectOffset(3, 3, 3, 3);
             navHlg.spacing = 6f;
             navHlg.childAlignment = TextAnchor.MiddleCenter;
-            navHlg.childControlWidth = false;
+            navHlg.childControlWidth = true;
             navHlg.childControlHeight = true;
             navHlg.childForceExpandWidth = false;
             navHlg.childForceExpandHeight = false;
@@ -857,7 +857,8 @@ namespace LeSoCo.EditorScripts
             annoTitle.overflowMode = TextOverflowModes.Ellipsis;
             annoTitle.enableWordWrapping = false;
             var atLE = annoTitle.gameObject.AddComponent<LayoutElement>();
-            atLE.preferredWidth = 214f;
+            atLE.minWidth = 0f;
+            atLE.preferredWidth = 0f;
             atLE.flexibleWidth = 1f;
             atLE.preferredHeight = 28f;
             controller.annotationTitleText = annoTitle;
