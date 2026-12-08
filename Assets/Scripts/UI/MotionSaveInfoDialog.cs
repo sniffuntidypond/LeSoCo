@@ -36,6 +36,13 @@ namespace LeSoCo.UI
 
         private TextMeshProUGUI trialNamePreviewText;
         private ScrollRect formScrollRect;
+        private GameObject identityDropdownPanel;
+        private Transform identityDropdownListContainer;
+        private RectTransform identityDropdownArrowRect;
+        private CanvasGroup identityDropdownCanvasGroup;
+        private Coroutine identityDropdownAnimCoroutine;
+        private bool isIdentityDropdownOpen;
+        private TMP_FontAsset cachedFont;
 
         private Button okButton;
         private Button cancelButton;
@@ -193,6 +200,7 @@ namespace LeSoCo.UI
             TrialSaveMetadata defaults = BuildDefaultMetadata(activeClip, isCoach, initialTitle, initialAthlete);
             PopulateInputsFromMetadata(defaults);
             SetTutorialVisible(false);
+            SetIdentityDropdownVisible(false);
 
             transform.SetAsLastSibling();
             overlayRoot.SetActive(true);
@@ -361,6 +369,7 @@ namespace LeSoCo.UI
                 overlayRoot.SetActive(false);
             }
             SetTutorialVisible(false);
+            SetIdentityDropdownVisible(false);
         }
 
         private void OnTutorialClicked()
@@ -381,6 +390,10 @@ namespace LeSoCo.UI
         private void OnOkClicked()
         {
             TrialSaveMetadata collected = CollectMetadataFromInputs();
+            if (identityInput != null && !string.IsNullOrWhiteSpace(identityInput.text))
+            {
+                SaveIdentityToHistory(identityInput.text.Trim());
+            }
             var cb = onConfirmCallback;
             HideImmediate();
             cb?.Invoke(collected);
@@ -398,6 +411,7 @@ namespace LeSoCo.UI
             if (overlayRoot != null) return;
 
             TMP_FontAsset font = ResolveSceneFont(rootCanvas);
+            cachedFont = font;
 
             RectTransform hostRect = gameObject.GetComponent<RectTransform>();
             if (hostRect == null) hostRect = gameObject.AddComponent<RectTransform>();
@@ -563,7 +577,7 @@ namespace LeSoCo.UI
             vlg.childForceExpandHeight = false;
 
             // 9 Field Group rows (Picture 1 naming)
-            identityInput     = CreateFormRow(formContainerGO.transform, font, "Identity:", "EXP01", OnTrialNameComponentChanged);
+            identityInput     = CreateIdentityComboRow(formContainerGO.transform, dialogGO.transform, font, "Identity:", "EXP01", OnTrialNameComponentChanged);
             sessionInput      = CreateFormRow(formContainerGO.transform, font, "Session:", DateTime.Now.ToString("yyyy-MM-dd"), OnTrialNameComponentChanged);
             zoneInput         = CreateFormRow(formContainerGO.transform, font, "Zone:", "UR", OnTrialNameComponentChanged);
             contextInput      = CreateFormRow(formContainerGO.transform, font, "Context:", "Foot, approach, start, intended zone");
@@ -862,6 +876,219 @@ namespace LeSoCo.UI
             rect.anchorMax = new Vector2(1f, 1f);
             rect.offsetMin = new Vector2(130f, 4f);
             rect.offsetMax = new Vector2(0f, 0f);
+        }
+
+        private const string SavedIdentitiesPrefsKey = "LeSoCo_SavedIdentities";
+        private const int MaxSavedIdentities = 20;
+
+        private static System.Collections.Generic.List<string> LoadSavedIdentities()
+        {
+            var list = new System.Collections.Generic.List<string>();
+            string raw = PlayerPrefs.GetString(SavedIdentitiesPrefsKey, string.Empty);
+            if (!string.IsNullOrEmpty(raw))
+            {
+                string[] parts = raw.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
+                foreach (string p in parts)
+                {
+                    string trimmed = p.Trim();
+                    if (!string.IsNullOrEmpty(trimmed) && !list.Contains(trimmed))
+                    {
+                        list.Add(trimmed);
+                    }
+                }
+            }
+            return list;
+        }
+
+        private static void SaveIdentityToHistory(string identity)
+        {
+            if (string.IsNullOrWhiteSpace(identity)) return;
+            string clean = identity.Trim().Replace("|", "_");
+            var list = LoadSavedIdentities();
+            list.RemoveAll(x => string.Equals(x, clean, StringComparison.OrdinalIgnoreCase));
+            list.Insert(0, clean);
+            if (list.Count > MaxSavedIdentities)
+            {
+                list.RemoveRange(MaxSavedIdentities, list.Count - MaxSavedIdentities);
+            }
+            PlayerPrefs.SetString(SavedIdentitiesPrefsKey, string.Join("|", list));
+            PlayerPrefs.Save();
+        }
+
+        private void ToggleIdentityDropdown()
+        {
+            if (identityDropdownPanel == null) return;
+            SetIdentityDropdownVisible(!identityDropdownPanel.activeSelf);
+        }
+
+        private void SetIdentityDropdownVisible(bool visible)
+        {
+            if (identityDropdownPanel == null) return;
+            if (visible)
+            {
+                RebuildIdentityDropdownItems();
+                identityDropdownPanel.SetActive(true);
+                identityDropdownPanel.transform.SetAsLastSibling();
+            }
+            else
+            {
+                identityDropdownPanel.SetActive(false);
+            }
+        }
+
+        private void RebuildIdentityDropdownItems()
+        {
+            if (identityDropdownListContainer == null) return;
+            for (int i = identityDropdownListContainer.childCount - 1; i >= 0; i--)
+            {
+                Destroy(identityDropdownListContainer.GetChild(i).gameObject);
+            }
+
+            var items = LoadSavedIdentities();
+            if (items.Count == 0)
+            {
+                GameObject emptyGO = new GameObject("Empty_Item", typeof(RectTransform), typeof(LayoutElement));
+                emptyGO.transform.SetParent(identityDropdownListContainer, false);
+                LayoutElement le = emptyGO.GetComponent<LayoutElement>();
+                le.minHeight = 30f;
+                le.preferredHeight = 30f;
+
+                var emptyTmp = CreateTMP("Text", "No saved identities yet", emptyGO.transform, cachedFont, 14f, FontStyles.Italic, ModernUITheme.TextMuted, TextAlignmentOptions.MidlineLeft);
+                RectTransform r = emptyTmp.GetComponent<RectTransform>();
+                r.anchorMin = Vector2.zero;
+                r.anchorMax = Vector2.one;
+                r.offsetMin = new Vector2(10f, 0f);
+                r.offsetMax = new Vector2(-10f, 0f);
+                return;
+            }
+
+            foreach (string entry in items)
+            {
+                string captured = entry;
+                GameObject itemGO = new GameObject("Item_" + captured, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(LayoutElement));
+                itemGO.transform.SetParent(identityDropdownListContainer, false);
+                LayoutElement le = itemGO.GetComponent<LayoutElement>();
+                le.minHeight = 30f;
+                le.preferredHeight = 30f;
+
+                Image itemImg = itemGO.GetComponent<Image>();
+                itemImg.sprite = ModernUITheme.GetVectorCardSprite();
+                itemImg.type = Image.Type.Sliced;
+                itemImg.pixelsPerUnitMultiplier = 0.7f;
+                itemImg.color = new Color(1f, 1f, 1f, 0.04f);
+
+                var itemTmp = CreateTMP("Text", captured, itemGO.transform, cachedFont, 15f, FontStyles.Normal, ModernUITheme.TextPrimary, TextAlignmentOptions.MidlineLeft);
+                RectTransform r = itemTmp.GetComponent<RectTransform>();
+                r.anchorMin = Vector2.zero;
+                r.anchorMax = Vector2.one;
+                r.offsetMin = new Vector2(10f, 0f);
+                r.offsetMax = new Vector2(-10f, 0f);
+
+                Button itemBtn = itemGO.GetComponent<Button>();
+                ColorBlock cb = itemBtn.colors;
+                cb.normalColor = new Color(1f, 1f, 1f, 0.04f);
+                cb.highlightedColor = new Color(0.15f, 0.52f, 0.96f, 0.35f);
+                cb.pressedColor = new Color(0.15f, 0.52f, 0.96f, 0.55f);
+                itemBtn.colors = cb;
+                itemBtn.onClick.AddListener(() =>
+                {
+                    if (identityInput != null)
+                    {
+                        identityInput.text = captured;
+                    }
+                    SetIdentityDropdownVisible(false);
+                });
+            }
+        }
+
+        private TMP_InputField CreateIdentityComboRow(
+            Transform formParent,
+            Transform dialogParent,
+            TMP_FontAsset font,
+            string labelText,
+            string placeholderText,
+            UnityEngine.Events.UnityAction<string> onValueChanged = null)
+        {
+            TMP_InputField input = CreateFormRow(formParent, font, labelText, placeholderText, onValueChanged);
+
+            // Adjust Text Area and Clear_Btn to make room for the right-side dropdown button (Picture 2)
+            Transform textAreaT = input.transform.Find("Text Area");
+            if (textAreaT != null)
+            {
+                RectTransform taRect = textAreaT.GetComponent<RectTransform>();
+                taRect.offsetMax = new Vector2(-60f, -2f);
+            }
+
+            Transform clearT = input.transform.Find("Clear_Btn");
+            if (clearT != null)
+            {
+                RectTransform clearRect = clearT.GetComponent<RectTransform>();
+                clearRect.anchoredPosition = new Vector2(-34f, 0f);
+            }
+
+            // Rounded dropdown chevron button on right edge (Picture 2)
+            GameObject dropBtnGO = new GameObject("Dropdown_Btn", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            dropBtnGO.transform.SetParent(input.transform, false);
+            RectTransform dropBtnRect = dropBtnGO.GetComponent<RectTransform>();
+            dropBtnRect.anchorMin = new Vector2(1f, 0.5f);
+            dropBtnRect.anchorMax = new Vector2(1f, 0.5f);
+            dropBtnRect.pivot = new Vector2(1f, 0.5f);
+            dropBtnRect.anchoredPosition = new Vector2(-4f, 0f);
+            dropBtnRect.sizeDelta = new Vector2(24f, 24f);
+
+            Image dropBtnImg = dropBtnGO.GetComponent<Image>();
+            dropBtnImg.sprite = ModernUITheme.GetVectorCardSprite();
+            dropBtnImg.type = Image.Type.Sliced;
+            dropBtnImg.pixelsPerUnitMultiplier = 0.7f;
+            dropBtnImg.color = ModernUITheme.BtnSlateDark;
+
+            GameObject arrowGO = new GameObject("Arrow", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            arrowGO.transform.SetParent(dropBtnGO.transform, false);
+            RectTransform arrowRect = arrowGO.GetComponent<RectTransform>();
+            arrowRect.anchorMin = new Vector2(0.5f, 0.5f);
+            arrowRect.anchorMax = new Vector2(0.5f, 0.5f);
+            arrowRect.pivot = new Vector2(0.5f, 0.5f);
+            arrowRect.sizeDelta = new Vector2(12f, 12f);
+            Image arrowImg = arrowGO.GetComponent<Image>();
+            arrowImg.sprite = ModernUITheme.GetVectorDropdownArrowSprite();
+            arrowImg.color = ModernUITheme.TextPrimary;
+            arrowImg.raycastTarget = false;
+
+            Button dropBtn = dropBtnGO.GetComponent<Button>();
+            dropBtn.onClick.AddListener(ToggleIdentityDropdown);
+
+            // Floating dropdown list panel anchored directly below the Identity input on dialogGO
+            identityDropdownPanel = new GameObject("Identity_Dropdown_Panel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            identityDropdownPanel.transform.SetParent(dialogParent, false);
+            RectTransform panelRect = identityDropdownPanel.GetComponent<RectTransform>();
+            panelRect.anchorMin = new Vector2(0f, 1f);
+            panelRect.anchorMax = new Vector2(1f, 1f);
+            panelRect.pivot = new Vector2(0.5f, 1f);
+            panelRect.offsetMin = new Vector2(158f, -158f);
+            panelRect.offsetMax = new Vector2(-36f, -158f);
+
+            Image panelImg = identityDropdownPanel.GetComponent<Image>();
+            panelImg.sprite = ModernUITheme.GetVectorCardSprite();
+            panelImg.type = Image.Type.Sliced;
+            panelImg.pixelsPerUnitMultiplier = 0.7f;
+            panelImg.color = new Color(0.13f, 0.15f, 0.19f, 0.98f);
+
+            VerticalLayoutGroup panelVlg = identityDropdownPanel.GetComponent<VerticalLayoutGroup>();
+            panelVlg.padding = new RectOffset(6, 6, 6, 6);
+            panelVlg.spacing = 4f;
+            panelVlg.childControlWidth = true;
+            panelVlg.childControlHeight = true;
+            panelVlg.childForceExpandWidth = true;
+            panelVlg.childForceExpandHeight = false;
+
+            ContentSizeFitter panelCsf = identityDropdownPanel.GetComponent<ContentSizeFitter>();
+            panelCsf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            panelCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            identityDropdownListContainer = identityDropdownPanel.transform;
+            identityDropdownPanel.SetActive(false);
+
+            return input;
         }
 
         private static TMP_InputField CreateFormRow(
