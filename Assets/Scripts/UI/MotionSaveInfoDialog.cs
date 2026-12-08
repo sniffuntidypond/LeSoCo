@@ -36,13 +36,12 @@ namespace LeSoCo.UI
 
         private TextMeshProUGUI trialNamePreviewText;
         private ScrollRect formScrollRect;
-        private GameObject identityDropdownPanel;
-        private Transform identityDropdownListContainer;
-        private RectTransform identityDropdownArrowRect;
-        private CanvasGroup identityDropdownCanvasGroup;
-        private Coroutine identityDropdownAnimCoroutine;
-        private bool isIdentityDropdownOpen;
         private TMP_FontAsset cachedFont;
+
+        private ComboDropdownController identityCombo;
+        private ComboDropdownController contextCombo;
+        private ComboDropdownController outcomeCombo;
+        private readonly System.Collections.Generic.List<ComboDropdownController> allCombos = new System.Collections.Generic.List<ComboDropdownController>();
 
         private Button okButton;
         private Button cancelButton;
@@ -200,7 +199,7 @@ namespace LeSoCo.UI
             TrialSaveMetadata defaults = BuildDefaultMetadata(activeClip, isCoach, initialTitle, initialAthlete);
             PopulateInputsFromMetadata(defaults);
             SetTutorialVisible(false);
-            SetIdentityDropdownVisible(false, immediate: true);
+            CloseAllComboDropdowns(immediate: true);
 
             transform.SetAsLastSibling();
             overlayRoot.SetActive(true);
@@ -369,7 +368,7 @@ namespace LeSoCo.UI
                 overlayRoot.SetActive(false);
             }
             SetTutorialVisible(false);
-            SetIdentityDropdownVisible(false, immediate: true);
+            CloseAllComboDropdowns(immediate: true);
         }
 
         private void OnTutorialClicked()
@@ -390,9 +389,13 @@ namespace LeSoCo.UI
         private void OnOkClicked()
         {
             TrialSaveMetadata collected = CollectMetadataFromInputs();
-            if (identityInput != null && !string.IsNullOrWhiteSpace(identityInput.text))
+            if (identityCombo != null && identityInput != null && !string.IsNullOrWhiteSpace(identityInput.text))
             {
-                SaveIdentityToHistory(identityInput.text.Trim());
+                identityCombo.SaveToHistory(identityInput.text.Trim());
+            }
+            if (outcomeCombo != null && outcomeInput != null && !string.IsNullOrWhiteSpace(outcomeInput.text))
+            {
+                outcomeCombo.SaveToHistory(outcomeInput.text.Trim());
             }
             var cb = onConfirmCallback;
             HideImmediate();
@@ -577,11 +580,14 @@ namespace LeSoCo.UI
             vlg.childForceExpandHeight = false;
 
             // 9 Field Group rows (Picture 1 naming)
-            identityInput     = CreateIdentityComboRow(formContainerGO.transform, dialogGO.transform, font, "Identity:", "EXP01", OnTrialNameComponentChanged);
+            identityCombo     = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Identity:", "EXP01", "LeSoCo_SavedIdentities", "No saved identities yet", OnTrialNameComponentChanged);
+            identityInput     = identityCombo.inputField;
             sessionInput      = CreateFormRow(formContainerGO.transform, font, "Session:", DateTime.Now.ToString("yyyy-MM-dd"), OnTrialNameComponentChanged);
             zoneInput         = CreateFormRow(formContainerGO.transform, font, "Zone:", "UR", OnTrialNameComponentChanged);
-            contextInput      = CreateFormRow(formContainerGO.transform, font, "Context:", "Foot, approach, start, intended zone");
-            outcomeInput      = CreateFormRow(formContainerGO.transform, font, "Outcome:", "Actual zone, goal/save/post/wide/high");
+            contextCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Context:", "Left / Right", null, "No options", fixedOptions: new[] { "Left", "Right" });
+            contextInput      = contextCombo.inputField;
+            outcomeCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Outcome:", "Actual zone, goal/save/post/wide/high", "LeSoCo_SavedOutcomes", "No saved outcomes yet");
+            outcomeInput      = outcomeCombo.inputField;
             eventsInput       = CreateFormRow(formContainerGO.transform, font, "Events:", "Run-up, prep, contact, kick-end, follow-through");
             captureInput      = CreateFormRow(formContainerGO.transform, font, "Capture:", "12 sensor IDs, receiver, firmware, cal.");
             qcInput           = CreateFormRow(formContainerGO.transform, font, "QC:", "Slippage, drift, disconnect, sync, retake");
@@ -878,157 +884,203 @@ namespace LeSoCo.UI
             rect.offsetMax = new Vector2(0f, 0f);
         }
 
-        private const string SavedIdentitiesPrefsKey = "LeSoCo_SavedIdentities";
-        private const int MaxSavedIdentities = 20;
+        private const int MaxSavedHistoryItems = 20;
 
-        private static System.Collections.Generic.List<string> LoadSavedIdentities()
+        private sealed class ComboDropdownController
         {
-            var list = new System.Collections.Generic.List<string>();
-            string raw = PlayerPrefs.GetString(SavedIdentitiesPrefsKey, string.Empty);
-            if (!string.IsNullOrEmpty(raw))
+            public TMP_InputField inputField;
+            public RectTransform inputRect;
+            public Transform dialogParent;
+            public GameObject panel;
+            public RectTransform panelRect;
+            public CanvasGroup canvasGroup;
+            public RectTransform arrowRect;
+            public Coroutine animCoroutine;
+            public bool isOpen;
+            public string prefsKey;
+            public string emptyMessage;
+            public string[] fixedOptions;
+
+            public System.Collections.Generic.List<string> LoadHistory()
             {
-                string[] parts = raw.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
-                foreach (string p in parts)
+                var list = new System.Collections.Generic.List<string>();
+                if (fixedOptions != null && fixedOptions.Length > 0)
                 {
-                    string trimmed = p.Trim();
-                    if (!string.IsNullOrEmpty(trimmed) && !list.Contains(trimmed))
+                    list.AddRange(fixedOptions);
+                    return list;
+                }
+                if (string.IsNullOrEmpty(prefsKey)) return list;
+                string raw = PlayerPrefs.GetString(prefsKey, string.Empty);
+                if (!string.IsNullOrEmpty(raw))
+                {
+                    string[] parts = raw.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
+                    foreach (string p in parts)
                     {
-                        list.Add(trimmed);
+                        string trimmed = p.Trim();
+                        if (!string.IsNullOrEmpty(trimmed) && !list.Contains(trimmed))
+                        {
+                            list.Add(trimmed);
+                        }
                     }
                 }
+                return list;
             }
-            return list;
-        }
 
-        private static void SaveIdentityToHistory(string identity)
-        {
-            if (string.IsNullOrWhiteSpace(identity)) return;
-            string clean = identity.Trim().Replace("|", "_");
-            var list = LoadSavedIdentities();
-            list.RemoveAll(x => string.Equals(x, clean, StringComparison.OrdinalIgnoreCase));
-            list.Insert(0, clean);
-            if (list.Count > MaxSavedIdentities)
+            public void SaveToHistory(string value)
             {
-                list.RemoveRange(MaxSavedIdentities, list.Count - MaxSavedIdentities);
+                if (string.IsNullOrWhiteSpace(value)) return;
+                string clean = value.Trim().Replace("|", "_");
+                var list = LoadHistory();
+                list.RemoveAll(x => string.Equals(x, clean, StringComparison.OrdinalIgnoreCase));
+                list.Insert(0, clean);
+                if (list.Count > MaxSavedHistoryItems)
+                {
+                    list.RemoveRange(MaxSavedHistoryItems, list.Count - MaxSavedHistoryItems);
+                }
+                PlayerPrefs.SetString(prefsKey, string.Join("|", list));
+                PlayerPrefs.Save();
             }
-            PlayerPrefs.SetString(SavedIdentitiesPrefsKey, string.Join("|", list));
-            PlayerPrefs.Save();
         }
 
-        private void ToggleIdentityDropdown()
+        private void CloseAllComboDropdowns(bool immediate = false, ComboDropdownController except = null)
         {
-            if (identityDropdownPanel == null) return;
-            SetIdentityDropdownVisible(!isIdentityDropdownOpen);
-        }
-
-        private void SetIdentityDropdownVisible(bool visible, bool immediate = false)
-        {
-            if (identityDropdownPanel == null) return;
-            isIdentityDropdownOpen = visible;
-
-            if (identityDropdownAnimCoroutine != null)
+            foreach (var combo in allCombos)
             {
-                StopCoroutine(identityDropdownAnimCoroutine);
-                identityDropdownAnimCoroutine = null;
+                if (combo != null && combo != except && (combo.isOpen || (combo.panel != null && combo.panel.activeSelf)))
+                {
+                    SetComboDropdownVisible(combo, false, immediate);
+                }
+            }
+        }
+
+        private void ToggleComboDropdown(ComboDropdownController combo)
+        {
+            if (combo == null || combo.panel == null) return;
+            bool nextState = !combo.isOpen;
+            if (nextState)
+            {
+                CloseAllComboDropdowns(immediate: false, except: combo);
+            }
+            SetComboDropdownVisible(combo, nextState);
+        }
+
+        private void SetComboDropdownVisible(ComboDropdownController combo, bool visible, bool immediate = false)
+        {
+            if (combo == null || combo.panel == null) return;
+            combo.isOpen = visible;
+
+            if (combo.animCoroutine != null)
+            {
+                StopCoroutine(combo.animCoroutine);
+                combo.animCoroutine = null;
             }
 
             if (visible)
             {
-                RebuildIdentityDropdownItems();
-                identityDropdownPanel.SetActive(true);
-                identityDropdownPanel.transform.SetAsLastSibling();
+                RebuildComboDropdownItems(combo);
+                if (combo.inputRect != null && combo.dialogParent != null && combo.panelRect != null)
+                {
+                    Vector3[] corners = new Vector3[4];
+                    combo.inputRect.GetWorldCorners(corners);
+                    Vector3 localBL = combo.dialogParent.InverseTransformPoint(corners[0]);
+                    Vector3 localTR = combo.dialogParent.InverseTransformPoint(corners[2]);
+                    combo.panelRect.anchoredPosition = new Vector2((localBL.x + localTR.x) * 0.5f, localBL.y - 4f);
+                    combo.panelRect.sizeDelta = new Vector2(localTR.x - localBL.x, combo.panelRect.sizeDelta.y);
+                }
+                combo.panel.SetActive(true);
+                combo.panel.transform.SetAsLastSibling();
             }
 
             if (immediate || !gameObject.activeInHierarchy)
             {
-                if (identityDropdownArrowRect != null)
+                if (combo.arrowRect != null)
                 {
-                    identityDropdownArrowRect.localEulerAngles = new Vector3(0f, 0f, visible ? 180f : 0f);
+                    combo.arrowRect.localEulerAngles = new Vector3(0f, 0f, visible ? 180f : 0f);
                 }
-                if (identityDropdownCanvasGroup != null)
+                if (combo.canvasGroup != null)
                 {
-                    identityDropdownCanvasGroup.alpha = visible ? 1f : 0f;
+                    combo.canvasGroup.alpha = visible ? 1f : 0f;
                 }
-                identityDropdownPanel.transform.localScale = new Vector3(1f, visible ? 1f : 0f, 1f);
+                combo.panel.transform.localScale = new Vector3(1f, visible ? 1f : 0f, 1f);
                 if (!visible)
                 {
-                    identityDropdownPanel.SetActive(false);
+                    combo.panel.SetActive(false);
                 }
                 return;
             }
 
-            identityDropdownAnimCoroutine = StartCoroutine(AnimateIdentityDropdown(visible));
+            combo.animCoroutine = StartCoroutine(AnimateComboDropdown(combo, visible));
         }
 
-        private IEnumerator AnimateIdentityDropdown(bool open)
+        private IEnumerator AnimateComboDropdown(ComboDropdownController combo, bool open)
         {
             float duration = 0.16f;
             float elapsed = 0f;
 
-            float startAngle = identityDropdownArrowRect != null ? identityDropdownArrowRect.localEulerAngles.z : (open ? 0f : 180f);
+            float startAngle = combo.arrowRect != null ? combo.arrowRect.localEulerAngles.z : (open ? 0f : 180f);
             if (startAngle > 180f) startAngle -= 360f;
             float targetAngle = open ? 180f : 0f;
 
-            float startScaleY = identityDropdownPanel.transform.localScale.y;
+            float startScaleY = combo.panel.transform.localScale.y;
             float targetScaleY = open ? 1f : 0f;
 
-            float startAlpha = identityDropdownCanvasGroup != null ? identityDropdownCanvasGroup.alpha : (open ? 0f : 1f);
+            float startAlpha = combo.canvasGroup != null ? combo.canvasGroup.alpha : (open ? 0f : 1f);
             float targetAlpha = open ? 1f : 0f;
 
             while (elapsed < duration)
             {
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.Clamp01(elapsed / duration);
-                float eased = 1f - Mathf.Pow(1f - t, 3f); // cubic ease-out
+                float eased = 1f - Mathf.Pow(1f - t, 3f);
 
-                if (identityDropdownArrowRect != null)
+                if (combo.arrowRect != null)
                 {
-                    float angle = Mathf.Lerp(startAngle, targetAngle, eased);
-                    identityDropdownArrowRect.localEulerAngles = new Vector3(0f, 0f, angle);
+                    combo.arrowRect.localEulerAngles = new Vector3(0f, 0f, Mathf.Lerp(startAngle, targetAngle, eased));
                 }
-                if (identityDropdownCanvasGroup != null)
+                if (combo.canvasGroup != null)
                 {
-                    identityDropdownCanvasGroup.alpha = Mathf.Lerp(startAlpha, targetAlpha, eased);
+                    combo.canvasGroup.alpha = Mathf.Lerp(startAlpha, targetAlpha, eased);
                 }
-                identityDropdownPanel.transform.localScale = new Vector3(1f, Mathf.Lerp(startScaleY, targetScaleY, eased), 1f);
+                combo.panel.transform.localScale = new Vector3(1f, Mathf.Lerp(startScaleY, targetScaleY, eased), 1f);
                 yield return null;
             }
 
-            if (identityDropdownArrowRect != null)
+            if (combo.arrowRect != null)
             {
-                identityDropdownArrowRect.localEulerAngles = new Vector3(0f, 0f, targetAngle);
+                combo.arrowRect.localEulerAngles = new Vector3(0f, 0f, targetAngle);
             }
-            if (identityDropdownCanvasGroup != null)
+            if (combo.canvasGroup != null)
             {
-                identityDropdownCanvasGroup.alpha = targetAlpha;
+                combo.canvasGroup.alpha = targetAlpha;
             }
-            identityDropdownPanel.transform.localScale = new Vector3(1f, targetScaleY, 1f);
+            combo.panel.transform.localScale = new Vector3(1f, targetScaleY, 1f);
 
             if (!open)
             {
-                identityDropdownPanel.SetActive(false);
+                combo.panel.SetActive(false);
             }
-            identityDropdownAnimCoroutine = null;
+            combo.animCoroutine = null;
         }
 
-        private void RebuildIdentityDropdownItems()
+        private void RebuildComboDropdownItems(ComboDropdownController combo)
         {
-            if (identityDropdownListContainer == null) return;
-            for (int i = identityDropdownListContainer.childCount - 1; i >= 0; i--)
+            if (combo == null || combo.panel == null) return;
+            Transform container = combo.panel.transform;
+            for (int i = container.childCount - 1; i >= 0; i--)
             {
-                Destroy(identityDropdownListContainer.GetChild(i).gameObject);
+                Destroy(container.GetChild(i).gameObject);
             }
 
-            var items = LoadSavedIdentities();
+            var items = combo.LoadHistory();
             if (items.Count == 0)
             {
                 GameObject emptyGO = new GameObject("Empty_Item", typeof(RectTransform), typeof(LayoutElement));
-                emptyGO.transform.SetParent(identityDropdownListContainer, false);
+                emptyGO.transform.SetParent(container, false);
                 LayoutElement le = emptyGO.GetComponent<LayoutElement>();
                 le.minHeight = 30f;
                 le.preferredHeight = 30f;
 
-                var emptyTmp = CreateTMP("Text", "No saved identities yet", emptyGO.transform, cachedFont, 14f, FontStyles.Italic, ModernUITheme.TextMuted, TextAlignmentOptions.MidlineLeft);
+                var emptyTmp = CreateTMP("Text", combo.emptyMessage, emptyGO.transform, cachedFont, 14f, FontStyles.Italic, ModernUITheme.TextMuted, TextAlignmentOptions.MidlineLeft);
                 RectTransform r = emptyTmp.GetComponent<RectTransform>();
                 r.anchorMin = Vector2.zero;
                 r.anchorMax = Vector2.one;
@@ -1041,7 +1093,7 @@ namespace LeSoCo.UI
             {
                 string captured = entry;
                 GameObject itemGO = new GameObject("Item_" + captured, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(LayoutElement));
-                itemGO.transform.SetParent(identityDropdownListContainer, false);
+                itemGO.transform.SetParent(container, false);
                 LayoutElement le = itemGO.GetComponent<LayoutElement>();
                 le.minHeight = 30f;
                 le.preferredHeight = 30f;
@@ -1067,26 +1119,28 @@ namespace LeSoCo.UI
                 itemBtn.colors = cb;
                 itemBtn.onClick.AddListener(() =>
                 {
-                    if (identityInput != null)
+                    if (combo.inputField != null)
                     {
-                        identityInput.text = captured;
+                        combo.inputField.text = captured;
                     }
-                    SetIdentityDropdownVisible(false);
+                    SetComboDropdownVisible(combo, false);
                 });
             }
         }
 
-        private TMP_InputField CreateIdentityComboRow(
+        private ComboDropdownController CreateHistoryComboRow(
             Transform formParent,
             Transform dialogParent,
             TMP_FontAsset font,
             string labelText,
             string placeholderText,
-            UnityEngine.Events.UnityAction<string> onValueChanged = null)
+            string prefsKey,
+            string emptyMessage,
+            UnityEngine.Events.UnityAction<string> onValueChanged = null,
+            string[] fixedOptions = null)
         {
             TMP_InputField input = CreateFormRow(formParent, font, labelText, placeholderText, onValueChanged);
 
-            // Adjust Text Area and Clear_Btn to make room for the right-side dropdown button (Picture 2)
             Transform textAreaT = input.transform.Find("Text Area");
             if (textAreaT != null)
             {
@@ -1101,7 +1155,6 @@ namespace LeSoCo.UI
                 clearRect.anchoredPosition = new Vector2(-34f, 0f);
             }
 
-            // Rounded dropdown chevron button on right edge (Picture 2)
             GameObject dropBtnGO = new GameObject("Dropdown_Btn", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
             dropBtnGO.transform.SetParent(input.transform, false);
             RectTransform dropBtnRect = dropBtnGO.GetComponent<RectTransform>();
@@ -1124,36 +1177,29 @@ namespace LeSoCo.UI
             arrowRect.anchorMax = new Vector2(0.5f, 0.5f);
             arrowRect.pivot = new Vector2(0.5f, 0.5f);
             arrowRect.sizeDelta = new Vector2(12f, 12f);
-            identityDropdownArrowRect = arrowRect;
             Image arrowImg = arrowGO.GetComponent<Image>();
             arrowImg.sprite = ModernUITheme.GetVectorDropdownArrowSprite();
             arrowImg.color = ModernUITheme.TextPrimary;
             arrowImg.raycastTarget = false;
 
-            Button dropBtn = dropBtnGO.GetComponent<Button>();
-            dropBtn.onClick.AddListener(ToggleIdentityDropdown);
-
-            // Floating dropdown list panel anchored directly below the Identity input on dialogGO
-            identityDropdownPanel = new GameObject("Identity_Dropdown_Panel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
-            identityDropdownPanel.transform.SetParent(dialogParent, false);
-            RectTransform panelRect = identityDropdownPanel.GetComponent<RectTransform>();
-            panelRect.anchorMin = new Vector2(0f, 1f);
-            panelRect.anchorMax = new Vector2(1f, 1f);
+            GameObject panelGO = new GameObject(labelText + "_Dropdown_Panel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            panelGO.transform.SetParent(dialogParent, false);
+            RectTransform panelRect = panelGO.GetComponent<RectTransform>();
+            panelRect.anchorMin = new Vector2(0.5f, 0.5f);
+            panelRect.anchorMax = new Vector2(0.5f, 0.5f);
             panelRect.pivot = new Vector2(0.5f, 1f);
-            panelRect.offsetMin = new Vector2(158f, -158f);
-            panelRect.offsetMax = new Vector2(-36f, -158f);
             panelRect.localScale = new Vector3(1f, 0f, 1f);
 
-            identityDropdownCanvasGroup = identityDropdownPanel.GetComponent<CanvasGroup>();
-            identityDropdownCanvasGroup.alpha = 0f;
+            CanvasGroup cg = panelGO.GetComponent<CanvasGroup>();
+            cg.alpha = 0f;
 
-            Image panelImg = identityDropdownPanel.GetComponent<Image>();
+            Image panelImg = panelGO.GetComponent<Image>();
             panelImg.sprite = ModernUITheme.GetVectorCardSprite();
             panelImg.type = Image.Type.Sliced;
             panelImg.pixelsPerUnitMultiplier = 0.7f;
             panelImg.color = new Color(0.13f, 0.15f, 0.19f, 0.98f);
 
-            VerticalLayoutGroup panelVlg = identityDropdownPanel.GetComponent<VerticalLayoutGroup>();
+            VerticalLayoutGroup panelVlg = panelGO.GetComponent<VerticalLayoutGroup>();
             panelVlg.padding = new RectOffset(6, 6, 6, 6);
             panelVlg.spacing = 4f;
             panelVlg.childControlWidth = true;
@@ -1161,14 +1207,30 @@ namespace LeSoCo.UI
             panelVlg.childForceExpandWidth = true;
             panelVlg.childForceExpandHeight = false;
 
-            ContentSizeFitter panelCsf = identityDropdownPanel.GetComponent<ContentSizeFitter>();
+            ContentSizeFitter panelCsf = panelGO.GetComponent<ContentSizeFitter>();
             panelCsf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             panelCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            identityDropdownListContainer = identityDropdownPanel.transform;
-            identityDropdownPanel.SetActive(false);
+            panelGO.SetActive(false);
 
-            return input;
+            var controller = new ComboDropdownController
+            {
+                inputField = input,
+                inputRect = input.GetComponent<RectTransform>(),
+                dialogParent = dialogParent,
+                panel = panelGO,
+                panelRect = panelRect,
+                canvasGroup = cg,
+                arrowRect = arrowRect,
+                prefsKey = prefsKey,
+                emptyMessage = emptyMessage
+            };
+            allCombos.Add(controller);
+
+            Button dropBtn = dropBtnGO.GetComponent<Button>();
+            dropBtn.onClick.AddListener(() => ToggleComboDropdown(controller));
+
+            return controller;
         }
 
         private static TMP_InputField CreateFormRow(
