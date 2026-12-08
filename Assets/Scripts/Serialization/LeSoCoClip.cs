@@ -13,13 +13,63 @@ namespace LeSoCo.Serialization
         // Trial Name: PK_{participant}_{session}_{block}_{foot}_{target}_{trial}_v{schema}
         public string trialName = "PK_EXP01_S01_NAT_R_UR_T03_v1.0";
 
+        // Identity
         public string participantPseudonym = "EXP01";
+        public string expertiseCriterion = "";
+        public string consentVersion = "";
+
+        // Session
         public string sessionId = "S01";
-        public string natVarBlock = "NAT";
-        public string kickingFoot = "R";
-        public string intendedZone = "UR";
+        public string sessionDateTime = "";
+        public string venueSurface = "";
+        public string operatorIds = "";
+        public string weather = "";
+        public string ballId = "";
+
+        // Trial
         public string trialId = "T03";
+        public string natVarBlock = "NAT";
+        public string variationExtreme = "";
+        public string repetition = "";
+
+        // Context
+        public string kickingFoot = "R";
+        public string approachSide = "";
+        public string startMarkerCoordinates = "";
+        public string intendedZone = "UR";
+
+        // Outcome
+        public string actualZoneCoordinates = "";
+        public string outcomeResult = ""; // goal/save/post/wide/high
+
+        // Events
+        public string runUpTimestamp = "";
+        public string preparationTimestamp = "";
+        public string contactTimestamp = "";
+        public string kickEndTimestamp = "";
+        public string followThroughTimestamp = "";
+        public string annotatorAndConfidence = "";
+
+        // Capture
+        public string sensorIdsLocations = "";
+        public string receiverIds = "";
+        public string appFirmwareVersion = "";
+        public string calibrationId = "";
+        public string exportedFrameTime = "";
+
+        // QC
+        public string qcSlippage = "";
+        public string qcDrift = "";
+        public string qcDisconnect = "";
+        public string qcDroppedFrame = "";
+        public string qcSync = "";
+        public string qcRetakeExclusionReason = "";
+
+        // Traceability
+        public string rawBvhHash = "";
+        public string videoFilenameHash = "";
         public string metadataVersion = "1.0";
+        public string preprocessingCommitModelVersion = "";
 
         public string BuildFormattedTrialName()
         {
