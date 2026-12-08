@@ -245,9 +245,28 @@ namespace LeSoCo.UI
             if (string.IsNullOrWhiteSpace(meta.intendedZone)) meta.intendedZone = "UR";
             if (string.IsNullOrWhiteSpace(meta.trialId)) meta.trialId = "T03";
             if (string.IsNullOrWhiteSpace(meta.metadataVersion)) meta.metadataVersion = "1.0";
+            meta.rawBvhHash = GenerateTraceabilityCode(5);
 
             meta.trialName = meta.BuildFormattedTrialName();
             return meta;
+        }
+
+        private static readonly char[] TraceabilityAlphanumericList =
+            "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ".ToCharArray();
+
+        private static readonly System.Random TraceabilityRng = new System.Random();
+
+        /// <summary>
+        /// Generates a random alphanumeric code of the specified length from <see cref="TraceabilityAlphanumericList"/>.
+        /// </summary>
+        public static string GenerateTraceabilityCode(int length = 5)
+        {
+            char[] buffer = new char[length];
+            for (int i = 0; i < length; i++)
+            {
+                buffer[i] = TraceabilityAlphanumericList[TraceabilityRng.Next(TraceabilityAlphanumericList.Length)];
+            }
+            return new string(buffer);
         }
 
         private void PopulateInputsFromMetadata(TrialSaveMetadata meta)
@@ -299,7 +318,7 @@ namespace LeSoCo.UI
                 annotatorAndConfidence = GetInputText(eventsInput, string.Empty),
                 sensorIdsLocations = GetInputText(captureInput, string.Empty),
                 qcSlippage = GetInputText(qcInput, string.Empty),
-                rawBvhHash = GetInputText(traceabilityInput, string.Empty)
+                rawBvhHash = GetInputText(traceabilityInput, GenerateTraceabilityCode(5))
             };
 
             meta.trialName = meta.BuildFormattedTrialName();
