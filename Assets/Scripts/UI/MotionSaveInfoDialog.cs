@@ -236,7 +236,10 @@ namespace LeSoCo.UI
                 meta.participantPseudonym = "EXP01";
             }
 
-            if (string.IsNullOrWhiteSpace(meta.sessionId)) meta.sessionId = "S01";
+            if (string.IsNullOrWhiteSpace(meta.sessionId) || meta.sessionId == "S01")
+            {
+                meta.sessionId = DateTime.Now.ToString("yyyy-MM-dd");
+            }
             if (string.IsNullOrWhiteSpace(meta.natVarBlock)) meta.natVarBlock = "NAT";
             if (string.IsNullOrWhiteSpace(meta.kickingFoot)) meta.kickingFoot = "R";
             if (string.IsNullOrWhiteSpace(meta.intendedZone)) meta.intendedZone = "UR";
@@ -289,7 +292,7 @@ namespace LeSoCo.UI
             TrialSaveMetadata meta = new TrialSaveMetadata
             {
                 participantPseudonym = GetInputText(identityInput, "EXP01"),
-                sessionId = GetInputText(sessionInput, "S01"),
+                sessionId = GetInputText(sessionInput, DateTime.Now.ToString("yyyy-MM-dd")),
                 trialId = GetInputText(trialInput, "T03"),
                 approachSide = GetInputText(contextInput, string.Empty),
                 outcomeResult = GetInputText(outcomeInput, string.Empty),
@@ -542,7 +545,7 @@ namespace LeSoCo.UI
 
             // 9 Field Group rows (Picture 1 naming)
             identityInput     = CreateFormRow(formContainerGO.transform, font, "Identity:", "EXP01", OnTrialNameComponentChanged);
-            sessionInput      = CreateFormRow(formContainerGO.transform, font, "Session:", "S01", OnTrialNameComponentChanged);
+            sessionInput      = CreateFormRow(formContainerGO.transform, font, "Session:", DateTime.Now.ToString("yyyy-MM-dd"), OnTrialNameComponentChanged);
             trialInput        = CreateFormRow(formContainerGO.transform, font, "Trial:", "T03", OnTrialNameComponentChanged);
             contextInput      = CreateFormRow(formContainerGO.transform, font, "Context:", "Foot, approach, start, intended zone");
             outcomeInput      = CreateFormRow(formContainerGO.transform, font, "Outcome:", "Actual zone, goal/save/post/wide/high");
