@@ -916,7 +916,7 @@ namespace LeSoCo.UI
             ringImg.color = ModernUITheme.InputBorder;
             ringImg.raycastTarget = false;
 
-            GameObject inputGO = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(RectMask2D));
+            GameObject inputGO = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             inputGO.transform.SetParent(parent, false);
             RectTransform inputRect = inputGO.GetComponent<RectTransform>();
             inputRect.anchorMin = new Vector2(0f, 0f);
@@ -930,25 +930,26 @@ namespace LeSoCo.UI
             inputBgImg.pixelsPerUnitMultiplier = 0.75f;
             inputBgImg.color = ModernUITheme.InputBg;
 
-            var textTmp = CreateTMP("Text", "", inputGO.transform, font, 16f, FontStyles.Normal, ModernUITheme.TextPrimary, TextAlignmentOptions.Left);
+            // Dedicated Text Area viewport so TMP_InputField keeps text flush-left even when focused/selected
+            GameObject textAreaGO = new GameObject("Text Area", typeof(RectTransform), typeof(RectMask2D));
+            textAreaGO.transform.SetParent(inputGO.transform, false);
+            RectTransform textAreaRect = textAreaGO.GetComponent<RectTransform>();
+            textAreaRect.anchorMin = Vector2.zero;
+            textAreaRect.anchorMax = Vector2.one;
+            textAreaRect.offsetMin = new Vector2(12f, 2f);
+            textAreaRect.offsetMax = new Vector2(-34f, -2f);
+
+            var textTmp = CreateTMP("Text", "", textAreaGO.transform, font, 16f, FontStyles.Normal, ModernUITheme.TextPrimary, TextAlignmentOptions.MidlineLeft);
             textTmp.enableWordWrapping = false;
             textTmp.overflowMode = TextOverflowModes.Overflow;
-            RectTransform textRect = textTmp.GetComponent<RectTransform>();
-            textRect.anchorMin = Vector2.zero;
-            textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = new Vector2(12f, 2f);
-            textRect.offsetMax = new Vector2(-34f, -2f);
+            StretchFull(textTmp.GetComponent<RectTransform>());
 
-            var placeholderTmp = CreateTMP("Placeholder", placeholder, inputGO.transform, font, 15.5f, FontStyles.Italic, ModernUITheme.TextMuted, TextAlignmentOptions.Left);
+            var placeholderTmp = CreateTMP("Placeholder", placeholder, textAreaGO.transform, font, 15.5f, FontStyles.Italic, ModernUITheme.TextMuted, TextAlignmentOptions.MidlineLeft);
             placeholderTmp.enableWordWrapping = false;
-            RectTransform phRect = placeholderTmp.GetComponent<RectTransform>();
-            phRect.anchorMin = Vector2.zero;
-            phRect.anchorMax = Vector2.one;
-            phRect.offsetMin = new Vector2(12f, 2f);
-            phRect.offsetMax = new Vector2(-34f, -2f);
+            StretchFull(placeholderTmp.GetComponent<RectTransform>());
 
             TMP_InputField inputField = inputGO.AddComponent<TMP_InputField>();
-            inputField.textViewport = inputRect;
+            inputField.textViewport = textAreaRect;
             inputField.textComponent = textTmp;
             inputField.placeholder = placeholderTmp;
             inputField.caretColor = ModernUITheme.TextAccentCyan;
