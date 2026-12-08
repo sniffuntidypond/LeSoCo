@@ -39,6 +39,7 @@ namespace LeSoCo.UI
         private TMP_FontAsset cachedFont;
 
         private ComboDropdownController identityCombo;
+        private ComboDropdownController zoneCombo;
         private ComboDropdownController contextCombo;
         private ComboDropdownController outcomeCombo;
         private readonly System.Collections.Generic.List<ComboDropdownController> allCombos = new System.Collections.Generic.List<ComboDropdownController>();
@@ -579,7 +580,8 @@ namespace LeSoCo.UI
             identityCombo     = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Identity:", "EXP01", "LeSoCo_SavedIdentities", "No saved identities yet", OnTrialNameComponentChanged);
             identityInput     = identityCombo.inputField;
             sessionInput      = CreateFormRow(formContainerGO.transform, font, "Session:", DateTime.Now.ToString("yyyy-MM-dd"), OnTrialNameComponentChanged);
-            zoneInput         = CreateFormRow(formContainerGO.transform, font, "Zone:", "UR", OnTrialNameComponentChanged);
+            zoneCombo         = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Zone:", "NAT / VAR", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "NAT", "VAR" });
+            zoneInput         = zoneCombo.inputField;
             contextCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Context:", "Left / Right", null, "No options", fixedOptions: new[] { "Left", "Right" });
             contextInput      = contextCombo.inputField;
             outcomeCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Outcome:", "UL / UR / LL / LR", null, "No options", fixedOptions: new[] { "UL", "UR", "LL", "LR" });
