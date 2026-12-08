@@ -393,10 +393,6 @@ namespace LeSoCo.UI
             {
                 identityCombo.SaveToHistory(identityInput.text.Trim());
             }
-            if (outcomeCombo != null && outcomeInput != null && !string.IsNullOrWhiteSpace(outcomeInput.text))
-            {
-                outcomeCombo.SaveToHistory(outcomeInput.text.Trim());
-            }
             var cb = onConfirmCallback;
             HideImmediate();
             cb?.Invoke(collected);
@@ -586,7 +582,7 @@ namespace LeSoCo.UI
             zoneInput         = CreateFormRow(formContainerGO.transform, font, "Zone:", "UR", OnTrialNameComponentChanged);
             contextCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Context:", "Left / Right", null, "No options", fixedOptions: new[] { "Left", "Right" });
             contextInput      = contextCombo.inputField;
-            outcomeCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Outcome:", "Actual zone, goal/save/post/wide/high", "LeSoCo_SavedOutcomes", "No saved outcomes yet");
+            outcomeCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Outcome:", "UL / UR / LL / LR", null, "No options", fixedOptions: new[] { "UL", "UR", "LL", "LR" });
             outcomeInput      = outcomeCombo.inputField;
             eventsInput       = CreateFormRow(formContainerGO.transform, font, "Events:", "Run-up, prep, contact, kick-end, follow-through");
             captureInput      = CreateFormRow(formContainerGO.transform, font, "Capture:", "12 sensor IDs, receiver, firmware, cal.");
