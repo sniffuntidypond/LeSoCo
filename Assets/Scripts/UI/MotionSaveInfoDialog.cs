@@ -44,6 +44,7 @@ namespace LeSoCo.UI
         private TMP_FontAsset cachedFont;
 
         private ComboDropdownController identityCombo;
+        private ComboDropdownController expertiseCombo;
         private ComboDropdownController zoneCombo;
         private ComboDropdownController kickingFootCombo;
         private ComboDropdownController approachSideCombo;
@@ -597,7 +598,8 @@ namespace LeSoCo.UI
             CreateGroupHeader(formContainerGO.transform, font, "Identity");
             identityCombo       = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Identity:", "EXP01", "LeSoCo_SavedIdentities", "No saved identities yet", OnTrialNameComponentChanged);
             identityInput       = identityCombo.inputField;
-            expertiseInput      = CreateFormRow(formContainerGO.transform, font, "Expertise:", "e.g. Varsity / Pro");
+            expertiseCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Expertise:", "Coach / Trainee", null, "No options", fixedOptions: new[] { "Coach", "Trainee" });
+            expertiseInput      = expertiseCombo.inputField;
             consentVersionInput = CreateFormRow(formContainerGO.transform, font, "Consent Ver.:", "e.g. v1.0");
 
             sessionInput      = CreateFormRow(formContainerGO.transform, font, "Session:", DateTime.Now.ToString("yyyy-MM-dd"), OnTrialNameComponentChanged);
