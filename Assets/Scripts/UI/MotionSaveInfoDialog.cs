@@ -26,7 +26,7 @@ namespace LeSoCo.UI
         // 9 Field Group inputs (Picture 1: Identity, Session, Trial, Context, Outcome, Events, Capture, QC, Traceability)
         private TMP_InputField identityInput;
         private TMP_InputField sessionInput;
-        private TMP_InputField trialInput;
+        private TMP_InputField zoneInput;
         private TMP_InputField contextInput;
         private TMP_InputField outcomeInput;
         private TMP_InputField eventsInput;
@@ -254,7 +254,7 @@ namespace LeSoCo.UI
         {
             SetInputText(identityInput, meta.participantPseudonym);
             SetInputText(sessionInput, meta.sessionId);
-            SetInputText(trialInput, meta.trialId);
+            SetInputText(zoneInput, meta.intendedZone);
             SetInputText(contextInput, meta.approachSide);
             SetInputText(outcomeInput, meta.outcomeResult);
             SetInputText(eventsInput, meta.annotatorAndConfidence);
@@ -293,7 +293,7 @@ namespace LeSoCo.UI
             {
                 participantPseudonym = GetInputText(identityInput, "EXP01"),
                 sessionId = GetInputText(sessionInput, DateTime.Now.ToString("yyyy-MM-dd")),
-                trialId = GetInputText(trialInput, "T03"),
+                intendedZone = GetInputText(zoneInput, "UR"),
                 approachSide = GetInputText(contextInput, string.Empty),
                 outcomeResult = GetInputText(outcomeInput, string.Empty),
                 annotatorAndConfidence = GetInputText(eventsInput, string.Empty),
@@ -546,7 +546,7 @@ namespace LeSoCo.UI
             // 9 Field Group rows (Picture 1 naming)
             identityInput     = CreateFormRow(formContainerGO.transform, font, "Identity:", "EXP01", OnTrialNameComponentChanged);
             sessionInput      = CreateFormRow(formContainerGO.transform, font, "Session:", DateTime.Now.ToString("yyyy-MM-dd"), OnTrialNameComponentChanged);
-            trialInput        = CreateFormRow(formContainerGO.transform, font, "Trial:", "T03", OnTrialNameComponentChanged);
+            zoneInput         = CreateFormRow(formContainerGO.transform, font, "Zone:", "UR", OnTrialNameComponentChanged);
             contextInput      = CreateFormRow(formContainerGO.transform, font, "Context:", "Foot, approach, start, intended zone");
             outcomeInput      = CreateFormRow(formContainerGO.transform, font, "Outcome:", "Actual zone, goal/save/post/wide/high");
             eventsInput       = CreateFormRow(formContainerGO.transform, font, "Events:", "Run-up, prep, contact, kick-end, follow-through");
