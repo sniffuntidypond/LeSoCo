@@ -67,11 +67,10 @@ namespace LeSoCo.EditorScripts
             BuildTopStudioBar(canvas.transform, studioNav, recDashboard);
 
             // 2. Single Contextual Side Sheet (Capture | Annotate | Metrics | More)
-            Toggle rawImuToggle;
-            BuildSideSheet(canvas.transform, studioNav, recDashboard, analyticsPanel, wsMenuCtrl, out rawImuToggle);
+            BuildSideSheet(canvas.transform, studioNav, recDashboard, analyticsPanel, wsMenuCtrl);
 
             // 3. Unified Bottom Playback Dock
-            ReplayControllerPanel replayCtrl = BuildBottomPlaybackDock(canvas.transform, studioNav, rawImuToggle);
+            ReplayControllerPanel replayCtrl = BuildBottomPlaybackDock(canvas.transform, studioNav);
 
             // 4. On-Demand Precision Jog-Shuttle Popover
             BuildJogPopover(canvas.transform, studioNav, replayCtrl);
@@ -289,8 +288,7 @@ namespace LeSoCo.EditorScripts
             StudioNavigationController nav,
             RecordingDashboardPanel recDash,
             AnalyticsDashboardPanel analyticsPanel,
-            WorkspaceMenuController wsMenuCtrl,
-            out Toggle rawImuToggle)
+            WorkspaceMenuController wsMenuCtrl)
         {
             GameObject sheetGO = new GameObject("Side_Sheet", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
             sheetGO.transform.SetParent(canvasTransform, false);
@@ -392,7 +390,7 @@ namespace LeSoCo.EditorScripts
             nav.tabContainers[0] = BuildCaptureTab(bodyContentGO.transform, recDash);
             nav.tabContainers[1] = BuildAnnotateTab(bodyContentGO.transform);
             nav.tabContainers[2] = BuildMetricsTab(bodyContentGO.transform, analyticsPanel);
-            nav.tabContainers[3] = BuildMoreTab(bodyContentGO.transform, wsMenuCtrl, out rawImuToggle);
+            nav.tabContainers[3] = BuildMoreTab(bodyContentGO.transform, wsMenuCtrl);
         }
 
         // --- TAB 0: CAPTURE & CLIPS ---
@@ -665,21 +663,13 @@ namespace LeSoCo.EditorScripts
         }
 
         // --- TAB 3: WORKSPACE & SETTINGS (MORE) ---
-        private static GameObject BuildMoreTab(Transform parent, WorkspaceMenuController controller, out Toggle rawImuToggle)
+        private static GameObject BuildMoreTab(Transform parent, WorkspaceMenuController controller)
         {
             GameObject tabGO = CreateTabContainer("More_Tab", parent);
 
-            // 1. Sensor & View Card
+            // 1. View & Tour Card
             GameObject sensorCard = CreateInnerCard("Sensor_View_Card", tabGO.transform, 14, 10);
-            CreateSectionCaption("Sensor_Caption", "TELEMETRY & VIEW", sensorCard.transform);
-
-            // Raw IMU Apple Switch Row
-            GameObject rawRow = CreateFlexRow("RawIMU_Row", sensorCard.transform, 34f, 8f, forceExpandWidth: false);
-            TextMeshProUGUI rawLabel = CreateText("RawIMU_Label", "Raw IMU Sensor Stream", rawRow.transform, 13.5f, ModernUITheme.AppleTextPrimary, FontStyles.Normal, TextAlignmentOptions.Left);
-            rawLabel.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
-            rawImuToggle = CreateAppleSwitch("RawData_Toggle", rawRow.transform, initialOn: false);
-
-            CreateHairlineDivider("Sensor_Divider", sensorCard.transform);
+            CreateSectionCaption("Sensor_Caption", "VIEW & TOUR", sensorCard.transform);
 
             GameObject viewRow = CreateFlexRow("View_Row", sensorCard.transform, 38f, 8f);
             controller.foldAllBtn = CreateFlexPillButton("FoldAll_Btn", "Hide Sheet", viewRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 12.5f);
@@ -716,7 +706,7 @@ namespace LeSoCo.EditorScripts
         // =====================================================================
         // 3. UNIFIED BOTTOM PLAYBACK DOCK
         // =====================================================================
-        private static ReplayControllerPanel BuildBottomPlaybackDock(Transform canvasTransform, StudioNavigationController nav, Toggle rawImuToggle)
+        private static ReplayControllerPanel BuildBottomPlaybackDock(Transform canvasTransform, StudioNavigationController nav)
         {
             GameObject dockGO = new GameObject("Bottom_Playback_Dock", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(ReplayControllerPanel));
             dockGO.transform.SetParent(canvasTransform, false);
@@ -734,7 +724,6 @@ namespace LeSoCo.EditorScripts
             ReplayControllerPanel controller = dockGO.GetComponent<ReplayControllerPanel>();
             controller.replayManager = Object.FindFirstObjectByType<ReplayManager>();
             controller.timelinePanel = dockRect;
-            controller.rawDataToggle = rawImuToggle;
 
             // Inner vertical layout
             GameObject innerGO = new GameObject("Content_Container", typeof(RectTransform), typeof(VerticalLayoutGroup));
@@ -849,7 +838,7 @@ namespace LeSoCo.EditorScripts
             // Annotation Milestone Pill
             GameObject navBarGO = new GameObject("AnnotationNav_Bar", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
             navBarGO.transform.SetParent(transportRow.transform, false);
-            SetLayoutSize(navBarGO, 330f, 34f);
+            SetLayoutSize(navBarGO, 290f, 34f);
             ModernUITheme.ApplyApplePill(navBarGO, ModernUITheme.ApplePillTrack, ModernUITheme.AppleDivider);
 
             HorizontalLayoutGroup navHlg = navBarGO.GetComponent<HorizontalLayoutGroup>();
@@ -868,7 +857,7 @@ namespace LeSoCo.EditorScripts
             annoTitle.overflowMode = TextOverflowModes.Ellipsis;
             annoTitle.enableWordWrapping = false;
             var atLE = annoTitle.gameObject.AddComponent<LayoutElement>();
-            atLE.preferredWidth = 250f;
+            atLE.preferredWidth = 214f;
             atLE.flexibleWidth = 1f;
             atLE.preferredHeight = 28f;
             controller.annotationTitleText = annoTitle;
@@ -880,6 +869,24 @@ namespace LeSoCo.EditorScripts
             Button editViewBtn = CreateApplePillButton("EditCameraView_Btn", "EDIT VIEW", transportRow.transform, 88f, 34f, ModernUITheme.AppleIndigo, ModernUITheme.AppleTextPrimary, null, 11.5f);
             editViewBtn.gameObject.SetActive(false);
             controller.editCameraViewBtn = editViewBtn;
+
+            // RAW IMU Label + Apple Switch directly beside the Annotation Bar
+            GameObject rawImuGroup = new GameObject("RawIMU_Group", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+            rawImuGroup.transform.SetParent(transportRow.transform, false);
+            SetLayoutSize(rawImuGroup, 126f, 34f);
+
+            HorizontalLayoutGroup rawHlg = rawImuGroup.GetComponent<HorizontalLayoutGroup>();
+            rawHlg.spacing = 6f;
+            rawHlg.childAlignment = TextAnchor.MiddleCenter;
+            rawHlg.childControlWidth = false;
+            rawHlg.childControlHeight = false;
+            rawHlg.childForceExpandWidth = false;
+            rawHlg.childForceExpandHeight = false;
+
+            TextMeshProUGUI rawLabel = CreateText("RawIMU_Label", "RAW IMU", rawImuGroup.transform, 11.5f, ModernUITheme.AppleTextSecondary, FontStyles.Bold, TextAlignmentOptions.Right);
+            SetLayoutSize(rawLabel.gameObject, 64f, 26f);
+
+            controller.rawDataToggle = CreateAppleSwitch("RawData_Toggle", rawImuGroup.transform, initialOn: false);
 
             // Spacer right
             CreateFlexibleSpacer(transportRow.transform);
