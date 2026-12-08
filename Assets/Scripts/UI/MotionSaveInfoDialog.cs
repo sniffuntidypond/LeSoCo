@@ -25,6 +25,8 @@ namespace LeSoCo.UI
 
         // 9 Field Group inputs (Picture 1: Identity, Session, Trial, Context, Outcome, Events, Capture, QC, Traceability)
         private TMP_InputField identityInput;
+        private TMP_InputField expertiseInput;
+        private TMP_InputField consentVersionInput;
         private TMP_InputField sessionInput;
         private TMP_InputField zoneInput;
         private TMP_InputField kickingFootInput;
@@ -285,6 +287,8 @@ namespace LeSoCo.UI
         private void PopulateInputsFromMetadata(TrialSaveMetadata meta)
         {
             SetInputText(identityInput, meta.participantPseudonym);
+            SetInputText(expertiseInput, meta.expertiseCriterion);
+            SetInputText(consentVersionInput, meta.consentVersion);
             SetInputText(sessionInput, meta.sessionId);
             SetInputText(zoneInput, meta.natVarBlock);
             SetInputText(kickingFootInput, meta.kickingFoot);
@@ -327,6 +331,8 @@ namespace LeSoCo.UI
             TrialSaveMetadata meta = new TrialSaveMetadata
             {
                 participantPseudonym = GetInputText(identityInput, "EXP01"),
+                expertiseCriterion = GetInputText(expertiseInput, string.Empty),
+                consentVersion = GetInputText(consentVersionInput, string.Empty),
                 sessionId = GetInputText(sessionInput, DateTime.Now.ToString("yyyy-MM-dd")),
                 natVarBlock = GetInputText(zoneInput, "NAT"),
                 kickingFoot = GetInputText(kickingFootInput, "R"),
@@ -587,9 +593,13 @@ namespace LeSoCo.UI
             vlg.childForceExpandWidth = true;
             vlg.childForceExpandHeight = false;
 
-            // 9 Field Group rows (Picture 1 naming)
-            identityCombo     = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Identity:", "EXP01", "LeSoCo_SavedIdentities", "No saved identities yet", OnTrialNameComponentChanged);
-            identityInput     = identityCombo.inputField;
+            // Identity section (Picture 1 header + Picture 2 fields with Identity kept)
+            CreateGroupHeader(formContainerGO.transform, font, "Identity");
+            identityCombo       = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Identity:", "EXP01", "LeSoCo_SavedIdentities", "No saved identities yet", OnTrialNameComponentChanged);
+            identityInput       = identityCombo.inputField;
+            expertiseInput      = CreateFormRow(formContainerGO.transform, font, "Expertise:", "e.g. Varsity / Pro");
+            consentVersionInput = CreateFormRow(formContainerGO.transform, font, "Consent Ver.:", "e.g. v1.0");
+
             sessionInput      = CreateFormRow(formContainerGO.transform, font, "Session:", DateTime.Now.ToString("yyyy-MM-dd"), OnTrialNameComponentChanged);
             zoneCombo         = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Zone:", "NAT / VAR", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "NAT", "VAR" });
             zoneInput         = zoneCombo.inputField;
