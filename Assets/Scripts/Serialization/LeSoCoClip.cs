@@ -73,18 +73,33 @@ namespace LeSoCo.Serialization
 
         public string BuildFormattedTrialName()
         {
-            string p = SanitizeToken(participantPseudonym, "EXP01");
-            string s = SanitizeToken(sessionId, System.DateTime.Now.ToString("yyyy-MM-dd"));
-            string b = SanitizeToken(natVarBlock, "NAT");
-            string f = SanitizeToken(kickingFoot, "R");
-            string tgt = SanitizeToken(intendedZone, "UR");
-            string tr = SanitizeToken(trialId, "T03");
-            string ver = SanitizeToken(metadataVersion, "1.0");
-            if (ver.StartsWith("v", System.StringComparison.OrdinalIgnoreCase))
+            var tokens = new System.Collections.Generic.List<string> { "PK" };
+
+            AddTokenIfPresent(tokens, participantPseudonym, "EXP01");
+            AddTokenIfPresent(tokens, expertiseCriterion);
+            AddTokenIfPresent(tokens, consentVersion);
+            AddTokenIfPresent(tokens, sessionId, System.DateTime.Now.ToString("yyyy-MM-dd"));
+            AddTokenIfPresent(tokens, natVarBlock, "NAT");
+            AddTokenIfPresent(tokens, kickingFoot, "R");
+            AddTokenIfPresent(tokens, approachSide);
+            AddTokenIfPresent(tokens, startMarkerCoordinates);
+            AddTokenIfPresent(tokens, intendedZone, "UR");
+            AddTokenIfPresent(tokens, outcomeResult);
+            AddTokenIfPresent(tokens, annotatorAndConfidence);
+            AddTokenIfPresent(tokens, sensorIdsLocations);
+            AddTokenIfPresent(tokens, qcSlippage);
+            AddTokenIfPresent(tokens, rawBvhHash);
+
+            return string.Join("_", tokens);
+        }
+
+        private static void AddTokenIfPresent(System.Collections.Generic.List<string> tokens, string value, string fallback = null)
+        {
+            string sanitized = SanitizeToken(value, fallback);
+            if (!string.IsNullOrEmpty(sanitized))
             {
-                ver = ver.Substring(1);
+                tokens.Add(sanitized);
             }
-            return $"PK_{p}_{s}_{b}_{f}_{tgt}_{tr}_v{ver}";
         }
 
         private static string SanitizeToken(string value, string fallback)
