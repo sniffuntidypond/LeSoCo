@@ -28,6 +28,10 @@ namespace LeSoCo.UI
         private TMP_InputField expertiseInput;
         private TMP_InputField consentVersionInput;
         private TMP_InputField sessionInput;
+        private TMP_InputField venueSurfaceInput;
+        private TMP_InputField operatorIdsInput;
+        private TMP_InputField weatherInput;
+        private TMP_InputField ballIdInput;
         private TMP_InputField zoneInput;
         private TMP_InputField kickingFootInput;
         private TMP_InputField approachSideInput;
@@ -50,6 +54,7 @@ namespace LeSoCo.UI
         private ComboDropdownController approachSideCombo;
         private ComboDropdownController intendedZoneCombo;
         private ComboDropdownController outcomeCombo;
+        private ComboDropdownController qcCombo;
         private readonly System.Collections.Generic.List<ComboDropdownController> allCombos = new System.Collections.Generic.List<ComboDropdownController>();
 
         private Button okButton;
@@ -291,6 +296,10 @@ namespace LeSoCo.UI
             SetInputText(expertiseInput, meta.expertiseCriterion);
             SetInputText(consentVersionInput, meta.consentVersion);
             SetInputText(sessionInput, meta.sessionId);
+            SetInputText(venueSurfaceInput, meta.venueSurface);
+            SetInputText(operatorIdsInput, meta.operatorIds);
+            SetInputText(weatherInput, meta.weather);
+            SetInputText(ballIdInput, meta.ballId);
             SetInputText(zoneInput, meta.natVarBlock);
             SetInputText(kickingFootInput, meta.kickingFoot);
             SetInputText(approachSideInput, meta.approachSide);
@@ -335,6 +344,10 @@ namespace LeSoCo.UI
                 expertiseCriterion = GetInputText(expertiseInput, string.Empty),
                 consentVersion = GetInputText(consentVersionInput, string.Empty),
                 sessionId = GetInputText(sessionInput, DateTime.Now.ToString("yyyy-MM-dd")),
+                venueSurface = GetInputText(venueSurfaceInput, string.Empty),
+                operatorIds = GetInputText(operatorIdsInput, string.Empty),
+                weather = GetInputText(weatherInput, string.Empty),
+                ballId = GetInputText(ballIdInput, string.Empty),
                 natVarBlock = GetInputText(zoneInput, "NAT"),
                 kickingFoot = GetInputText(kickingFootInput, "R"),
                 approachSide = GetInputText(approachSideInput, string.Empty),
@@ -497,18 +510,19 @@ namespace LeSoCo.UI
             // Live Trial Name Preview text line
             trialNamePreviewText = CreateTMP(
                 "TrialName_Preview",
-                "<color=#94A3B8>Trial Name:</color>  <color=#38BDF8><b>PK_EXP01_S01_NAT_R_UR_T03_v1.0</b></color>",
+                "<color=#94A3B8>Trial Name:</color>  <color=#38BDF8><b>PK_EXP01_S01_NAT_R_UR</b></color>",
                 dialogGO.transform,
                 font,
-                14.5f,
+                13.5f,
                 FontStyles.Normal,
                 ModernUITheme.TextPrimary,
-                TextAlignmentOptions.Left);
+                TextAlignmentOptions.TopLeft);
+            trialNamePreviewText.enableWordWrapping = true;
             RectTransform previewRect = trialNamePreviewText.GetComponent<RectTransform>();
             previewRect.anchorMin = new Vector2(0f, 1f);
             previewRect.anchorMax = new Vector2(1f, 1f);
             previewRect.pivot = new Vector2(0.5f, 1f);
-            previewRect.offsetMin = new Vector2(158f, -104f);
+            previewRect.offsetMin = new Vector2(158f, -124f);
             previewRect.offsetMax = new Vector2(-28f, -78f);
 
             // 5. Scrollable Form Container covering all 9 Field Groups
@@ -522,7 +536,7 @@ namespace LeSoCo.UI
             scrollRectTransform.anchorMin = new Vector2(0f, 0f);
             scrollRectTransform.anchorMax = new Vector2(1f, 1f);
             scrollRectTransform.offsetMin = new Vector2(28f, 76f);
-            scrollRectTransform.offsetMax = new Vector2(-20f, -118f);
+            scrollRectTransform.offsetMax = new Vector2(-20f, -130f);
 
             GameObject formContainerGO = new GameObject("Form_Container", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
             formContainerGO.transform.SetParent(scrollGO.transform, false);
@@ -598,13 +612,17 @@ namespace LeSoCo.UI
             CreateGroupHeader(formContainerGO.transform, font, "Identity");
             identityCombo       = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Identity:", "EXP01", "LeSoCo_SavedIdentities", "No saved identities yet", OnTrialNameComponentChanged);
             identityInput       = identityCombo.inputField;
-            expertiseCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Expertise:", "Coach / Trainee", null, "No options", fixedOptions: new[] { "Coach", "Trainee" });
+            expertiseCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Expertise:", "Coach / Trainee", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Coach", "Trainee" });
             expertiseInput      = expertiseCombo.inputField;
-            consentVersionInput = CreateFormRow(formContainerGO.transform, font, "Consent Ver.:", "e.g. v1.0");
+            consentVersionInput = CreateFormRow(formContainerGO.transform, font, "Consent Ver.:", "e.g. v1.0", OnTrialNameComponentChanged);
 
             // Session section
             CreateGroupHeader(formContainerGO.transform, font, "Session");
-            sessionInput      = CreateFormRow(formContainerGO.transform, font, "Session:", DateTime.Now.ToString("yyyy-MM-dd"), OnTrialNameComponentChanged);
+            sessionInput      = CreateFormRow(formContainerGO.transform, font, "Date / Time:", DateTime.Now.ToString("yyyy-MM-dd"), OnTrialNameComponentChanged);
+            venueSurfaceInput = CreateFormRow(formContainerGO.transform, font, "Venue / Surface:", "e.g. Pitch A / Turf", OnTrialNameComponentChanged);
+            operatorIdsInput  = CreateFormRow(formContainerGO.transform, font, "Operator IDs:", "e.g. OP01, OP02", OnTrialNameComponentChanged);
+            weatherInput      = CreateFormRow(formContainerGO.transform, font, "Weather:", "e.g. Clear 22C", OnTrialNameComponentChanged);
+            ballIdInput       = CreateFormRow(formContainerGO.transform, font, "Ball ID:", "e.g. BALL_01", OnTrialNameComponentChanged);
 
             // Zone section
             CreateGroupHeader(formContainerGO.transform, font, "Zone");
@@ -615,32 +633,33 @@ namespace LeSoCo.UI
             CreateGroupHeader(formContainerGO.transform, font, "Context");
             kickingFootCombo  = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Kicking Foot:", "Left / Right", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Left", "Right" });
             kickingFootInput  = kickingFootCombo.inputField;
-            approachSideCombo = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Approach Side:", "Left / Right", null, "No options", fixedOptions: new[] { "Left", "Right" });
+            approachSideCombo = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Approach Side:", "Left / Right", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Left", "Right" });
             approachSideInput = approachSideCombo.inputField;
-            startMarkerInput  = CreateFormRow(formContainerGO.transform, font, "Start Marker:", "Coordinates (x, y)");
+            startMarkerInput  = CreateFormRow(formContainerGO.transform, font, "Start Marker:", "Coordinates (x, y)", OnTrialNameComponentChanged);
             intendedZoneCombo = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Intended Zone:", "UL / UR / LL / LR", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "UL", "UR", "LL", "LR" });
             intendedZoneInput = intendedZoneCombo.inputField;
 
             // Outcome section
             CreateGroupHeader(formContainerGO.transform, font, "Outcome");
-            outcomeCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Outcome:", "UL / UR / LL / LR", null, "No options", fixedOptions: new[] { "UL", "UR", "LL", "LR" });
+            outcomeCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Outcome:", "UL / UR / LL / LR", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "UL", "UR", "LL", "LR" });
             outcomeInput      = outcomeCombo.inputField;
 
             // Events section
             CreateGroupHeader(formContainerGO.transform, font, "Events");
-            eventsInput       = CreateFormRow(formContainerGO.transform, font, "Events:", "Run-up, prep, contact, kick-end, follow-through");
+            eventsInput       = CreateFormRow(formContainerGO.transform, font, "Events:", "Run-up, prep, contact, kick-end, follow-through", OnTrialNameComponentChanged);
 
             // Capture section
             CreateGroupHeader(formContainerGO.transform, font, "Capture");
-            captureInput      = CreateFormRow(formContainerGO.transform, font, "Capture:", "12 sensor IDs, receiver, firmware, cal.");
+            captureInput      = CreateFormRow(formContainerGO.transform, font, "Capture:", "12 sensor IDs, receiver, firmware, cal.", OnTrialNameComponentChanged);
 
             // QC section
             CreateGroupHeader(formContainerGO.transform, font, "QC");
-            qcInput           = CreateFormRow(formContainerGO.transform, font, "QC:", "Slippage, drift, disconnect, sync, retake");
+            qcCombo           = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "QC:", "Pass / Slippage / Drift / Sync", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Pass", "Slippage", "Drift", "Disconnect", "Dropped-frame", "Sync", "Retake / Exclusion" });
+            qcInput           = qcCombo.inputField;
 
             // Traceability section
             CreateGroupHeader(formContainerGO.transform, font, "Traceability");
-            traceabilityInput = CreateFormRow(formContainerGO.transform, font, "Traceability:", "BVH hash, video hash, version, commit");
+            traceabilityInput = CreateFormRow(formContainerGO.transform, font, "Traceability:", "BVH hash, video hash, version, commit", OnTrialNameComponentChanged);
 
             // 6. Bottom Buttons Row: right-aligned Cancel and Save/OK (Picture 1 style)
             GameObject buttonRowGO = new GameObject("Bottom_Buttons_Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
