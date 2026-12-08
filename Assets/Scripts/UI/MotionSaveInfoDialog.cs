@@ -602,7 +602,12 @@ namespace LeSoCo.UI
             expertiseInput      = expertiseCombo.inputField;
             consentVersionInput = CreateFormRow(formContainerGO.transform, font, "Consent Ver.:", "e.g. v1.0");
 
+            // Session section
+            CreateGroupHeader(formContainerGO.transform, font, "Session");
             sessionInput      = CreateFormRow(formContainerGO.transform, font, "Session:", DateTime.Now.ToString("yyyy-MM-dd"), OnTrialNameComponentChanged);
+
+            // Zone section
+            CreateGroupHeader(formContainerGO.transform, font, "Zone");
             zoneCombo         = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Zone:", "NAT / VAR", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "NAT", "VAR" });
             zoneInput         = zoneCombo.inputField;
 
@@ -616,11 +621,25 @@ namespace LeSoCo.UI
             intendedZoneCombo = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Intended Zone:", "UL / UR / LL / LR", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "UL", "UR", "LL", "LR" });
             intendedZoneInput = intendedZoneCombo.inputField;
 
+            // Outcome section
+            CreateGroupHeader(formContainerGO.transform, font, "Outcome");
             outcomeCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Outcome:", "UL / UR / LL / LR", null, "No options", fixedOptions: new[] { "UL", "UR", "LL", "LR" });
             outcomeInput      = outcomeCombo.inputField;
+
+            // Events section
+            CreateGroupHeader(formContainerGO.transform, font, "Events");
             eventsInput       = CreateFormRow(formContainerGO.transform, font, "Events:", "Run-up, prep, contact, kick-end, follow-through");
+
+            // Capture section
+            CreateGroupHeader(formContainerGO.transform, font, "Capture");
             captureInput      = CreateFormRow(formContainerGO.transform, font, "Capture:", "12 sensor IDs, receiver, firmware, cal.");
+
+            // QC section
+            CreateGroupHeader(formContainerGO.transform, font, "QC");
             qcInput           = CreateFormRow(formContainerGO.transform, font, "QC:", "Slippage, drift, disconnect, sync, retake");
+
+            // Traceability section
+            CreateGroupHeader(formContainerGO.transform, font, "Traceability");
             traceabilityInput = CreateFormRow(formContainerGO.transform, font, "Traceability:", "BVH hash, video hash, version, commit");
 
             // 6. Bottom Buttons Row: right-aligned Cancel and Save/OK (Picture 1 style)
