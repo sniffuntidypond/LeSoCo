@@ -1223,7 +1223,8 @@ namespace LeSoCo.UI
                 canvasGroup = cg,
                 arrowRect = arrowRect,
                 prefsKey = prefsKey,
-                emptyMessage = emptyMessage
+                emptyMessage = emptyMessage,
+                fixedOptions = fixedOptions
             };
             allCombos.Add(controller);
 
