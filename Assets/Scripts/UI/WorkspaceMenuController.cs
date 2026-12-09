@@ -16,6 +16,10 @@ namespace LeSoCo.UI
         public Button videoEditorBtn;
         public Button splitScreenBtn;
         public Button quitAppBtn;
+        public Toggle rawImuToggle;
+
+        private ReplayManager cachedReplayManager;
+        private ReplayControllerPanel cachedReplayPanel;
         
         public Dropdown presetDropdown;
         public Button loadBtn;
@@ -93,6 +97,51 @@ namespace LeSoCo.UI
             RefreshDropdown();
             ApplyModernWorkspaceStyling();
             SetupTooltips();
+
+            if (rawImuToggle != null)
+            {
+                cachedReplayManager = FindFirstObjectByType<ReplayManager>(FindObjectsInactive.Include);
+                if (cachedReplayManager != null)
+                {
+                    rawImuToggle.SetIsOnWithoutNotify(cachedReplayManager.showingRawData);
+                }
+                rawImuToggle.onValueChanged.RemoveAllListeners();
+                rawImuToggle.onValueChanged.AddListener(OnRawImuToggleChanged);
+            }
+        }
+
+        private void Update()
+        {
+            if (rawImuToggle == null) return;
+            if (cachedReplayManager == null)
+            {
+                cachedReplayManager = FindFirstObjectByType<ReplayManager>(FindObjectsInactive.Include);
+            }
+            if (cachedReplayManager != null && rawImuToggle.isOn != cachedReplayManager.showingRawData)
+            {
+                rawImuToggle.SetIsOnWithoutNotify(cachedReplayManager.showingRawData);
+            }
+        }
+
+        private void OnRawImuToggleChanged(bool isOn)
+        {
+            if (cachedReplayManager == null)
+            {
+                cachedReplayManager = FindFirstObjectByType<ReplayManager>(FindObjectsInactive.Include);
+            }
+            if (cachedReplayManager != null)
+            {
+                cachedReplayManager.ToggleRawDataView(isOn);
+            }
+
+            if (cachedReplayPanel == null)
+            {
+                cachedReplayPanel = FindFirstObjectByType<ReplayControllerPanel>(FindObjectsInactive.Include);
+            }
+            if (cachedReplayPanel != null && cachedReplayPanel.rawDataToggle != null && cachedReplayPanel.rawDataToggle.isOn != isOn)
+            {
+                cachedReplayPanel.rawDataToggle.SetIsOnWithoutNotify(isOn);
+            }
         }
 
         /// <summary>
@@ -112,6 +161,10 @@ namespace LeSoCo.UI
             TooltipTrigger.SetTooltip(deleteBtn, "<b>Delete Preset</b>\nDelete selected workspace preset.");
             TooltipTrigger.SetTooltip(newPresetInput, "<b>New Preset Name</b>\nEnter a name to save current panel layout.");
             TooltipTrigger.SetTooltip(presetDropdown, "<b>Workspace Presets</b>\nSwitch between saved workspace layouts.");
+            if (rawImuToggle != null)
+            {
+                TooltipTrigger.SetTooltip(rawImuToggle, "<b>RAW IMU Sensor Stream</b>\nToggle between raw IMU sensor stream and smoothed kinematics.");
+            }
         }
 
         public void ApplyModernWorkspaceStyling()
