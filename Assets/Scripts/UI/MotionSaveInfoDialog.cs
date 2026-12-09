@@ -23,8 +23,16 @@ namespace LeSoCo.UI
         private GameObject overlayRoot;
         private CanvasGroup overlayCanvasGroup;
 
-        // 9 Field Group inputs (Picture 1: Identity, Session, Trial, Context, Outcome, Events, Capture, QC, Traceability)
+        // Quick Coaching Save inputs (always visible)
+        private TMP_InputField fileNameInput;
         private TMP_InputField identityInput;
+        private TMP_InputField intendedZoneInput;
+        private TMP_InputField outcomeInput;
+        private TMP_InputField actualZoneInput;
+        private TMP_InputField failureCauseInput;
+        private TMP_InputField takeInput;
+
+        // Advanced / Research Metadata inputs (collapsed by default)
         private TMP_InputField expertiseInput;
         private TMP_InputField consentVersionInput;
         private TMP_InputField sessionInput;
@@ -36,12 +44,16 @@ namespace LeSoCo.UI
         private TMP_InputField kickingFootInput;
         private TMP_InputField approachSideInput;
         private TMP_InputField startMarkerInput;
-        private TMP_InputField intendedZoneInput;
-        private TMP_InputField outcomeInput;
         private TMP_InputField eventsInput;
         private TMP_InputField captureInput;
         private TMP_InputField qcInput;
         private TMP_InputField traceabilityInput;
+
+        private GameObject actualZoneRow;
+        private GameObject advancedContainer;
+        private TextMeshProUGUI advancedToggleText;
+        private bool isAdvancedExpanded;
+        private bool hasCustomFileName;
 
         private TextMeshProUGUI trialNamePreviewText;
         private ScrollRect formScrollRect;
@@ -56,8 +68,19 @@ namespace LeSoCo.UI
         private ComboDropdownController approachSideCombo;
         private ComboDropdownController intendedZoneCombo;
         private ComboDropdownController outcomeCombo;
+        private ComboDropdownController actualZoneCombo;
+        private ComboDropdownController failureCauseCombo;
         private ComboDropdownController qcCombo;
         private readonly System.Collections.Generic.List<ComboDropdownController> allCombos = new System.Collections.Generic.List<ComboDropdownController>();
+
+        // Sticky session defaults so consecutive takes require minimal typing
+        private static string sessionLastPerson;
+        private static string sessionLastTarget;
+        private static string sessionLastKickingFoot;
+        private static string sessionLastVenue;
+        private static string sessionLastWeather;
+        private static string sessionLastOperators;
+        private static int sessionTakeCounter = 1;
 
         private Button okButton;
         private Button cancelButton;
@@ -213,6 +236,8 @@ namespace LeSoCo.UI
             onCancelCallback = onCancel;
 
             TrialSaveMetadata defaults = BuildDefaultMetadata(activeClip, isCoach, initialTitle, initialAthlete);
+            hasCustomFileName = false;
+            SetAdvancedExpanded(false);
             PopulateInputsFromMetadata(defaults);
             SetTutorialVisible(false);
             CloseAllComboDropdowns(immediate: true);
@@ -250,25 +275,54 @@ namespace LeSoCo.UI
             if (!string.IsNullOrWhiteSpace(initialAthlete) &&
                 initialAthlete != "Athlete" &&
                 initialAthlete != "Coach" &&
-                (string.IsNullOrWhiteSpace(meta.participantPseudonym) || meta.participantPseudonym == "EXP01"))
+                (string.IsNullOrWhiteSpace(meta.participantPseudonym) || meta.participantPseudonym == "EXP01" || meta.participantPseudonym == "Coach"))
             {
                 meta.participantPseudonym = initialAthlete.Trim();
             }
-            else if (string.IsNullOrWhiteSpace(meta.participantPseudonym))
+            else if (!string.IsNullOrWhiteSpace(sessionLastPerson))
             {
-                meta.participantPseudonym = "EXP01";
+                meta.participantPseudonym = sessionLastPerson;
+            }
+            else if (string.IsNullOrWhiteSpace(meta.participantPseudonym) || meta.participantPseudonym == "EXP01")
+            {
+                meta.participantPseudonym = isCoach ? "Coach" : "Athlete";
             }
 
             if (string.IsNullOrWhiteSpace(meta.sessionId) || meta.sessionId == "S01")
             {
                 meta.sessionId = DateTime.Now.ToString("yyyy-MM-dd");
             }
+            if (string.IsNullOrWhiteSpace(meta.intendedZone) || meta.intendedZone == "UR")
+            {
+                meta.intendedZone = !string.IsNullOrWhiteSpace(sessionLastTarget) ? sessionLastTarget : "Top Right";
+            }
+            if (string.IsNullOrWhiteSpace(meta.outcomeResult))
+            {
+                meta.outcomeResult = "Goal";
+            }
+            if (string.IsNullOrWhiteSpace(meta.trialId) || meta.trialId == "T03")
+            {
+                meta.trialId = sessionTakeCounter.ToString("00");
+            }
             if (string.IsNullOrWhiteSpace(meta.natVarBlock)) meta.natVarBlock = "NAT";
-            if (string.IsNullOrWhiteSpace(meta.kickingFoot)) meta.kickingFoot = "R";
-            if (string.IsNullOrWhiteSpace(meta.intendedZone)) meta.intendedZone = "UR";
-            if (string.IsNullOrWhiteSpace(meta.trialId)) meta.trialId = "T03";
+            if (string.IsNullOrWhiteSpace(meta.kickingFoot) || meta.kickingFoot == "R")
+            {
+                meta.kickingFoot = !string.IsNullOrWhiteSpace(sessionLastKickingFoot) ? sessionLastKickingFoot : "Right";
+            }
+            if (string.IsNullOrWhiteSpace(meta.venueSurface) && !string.IsNullOrWhiteSpace(sessionLastVenue))
+            {
+                meta.venueSurface = sessionLastVenue;
+            }
+            if (string.IsNullOrWhiteSpace(meta.weather) && !string.IsNullOrWhiteSpace(sessionLastWeather))
+            {
+                meta.weather = sessionLastWeather;
+            }
+            if (string.IsNullOrWhiteSpace(meta.operatorIds) && !string.IsNullOrWhiteSpace(sessionLastOperators))
+            {
+                meta.operatorIds = sessionLastOperators;
+            }
             if (string.IsNullOrWhiteSpace(meta.metadataVersion)) meta.metadataVersion = "1.0";
-            meta.rawBvhHash = GenerateTraceabilityCode(5);
+            if (string.IsNullOrWhiteSpace(meta.rawBvhHash)) meta.rawBvhHash = GenerateTraceabilityCode(5);
 
             meta.trialName = meta.BuildFormattedTrialName();
             return meta;
@@ -295,6 +349,12 @@ namespace LeSoCo.UI
         private void PopulateInputsFromMetadata(TrialSaveMetadata meta)
         {
             SetInputText(identityInput, meta.participantPseudonym);
+            SetInputText(intendedZoneInput, meta.intendedZone);
+            SetInputText(outcomeInput, meta.outcomeResult);
+            SetInputText(actualZoneInput, meta.actualZoneCoordinates);
+            SetInputText(failureCauseInput, meta.failureCause);
+            SetInputText(takeInput, meta.trialId);
+
             SetInputText(expertiseInput, meta.expertiseCriterion);
             SetInputText(consentVersionInput, meta.consentVersion);
             SetInputText(sessionInput, meta.sessionId);
@@ -306,14 +366,15 @@ namespace LeSoCo.UI
             SetInputText(kickingFootInput, meta.kickingFoot);
             SetInputText(approachSideInput, meta.approachSide);
             SetInputText(startMarkerInput, meta.startMarkerCoordinates);
-            SetInputText(intendedZoneInput, meta.intendedZone);
-            SetInputText(outcomeInput, meta.outcomeResult);
             SetInputText(eventsInput, meta.annotatorAndConfidence);
             SetInputText(captureInput, meta.sensorIdsLocations);
             SetInputText(qcInput, meta.qcSlippage);
             SetInputText(traceabilityInput, meta.rawBvhHash);
 
-            UpdateTrialNamePreview(meta.BuildFormattedTrialName());
+            string autoName = meta.BuildFormattedTrialName();
+            SetInputText(fileNameInput, autoName);
+            UpdateOutcomeVisibility();
+            UpdateTrialNamePreview(autoName);
         }
 
         private static void SetInputText(TMP_InputField field, string value)
@@ -324,17 +385,51 @@ namespace LeSoCo.UI
             }
         }
 
+        private void OnFileNameInputChanged(string value)
+        {
+            hasCustomFileName = !string.IsNullOrWhiteSpace(value);
+            UpdateTrialNamePreview(string.IsNullOrWhiteSpace(value) ? CollectMetadataFromInputs().BuildFormattedTrialName() : value.Trim());
+        }
+
+        private void OnAutoFileNameClicked()
+        {
+            hasCustomFileName = false;
+            TrialSaveMetadata current = CollectMetadataFromInputs();
+            string autoName = current.BuildFormattedTrialName();
+            SetInputText(fileNameInput, autoName);
+            UpdateTrialNamePreview(autoName);
+        }
+
         private void OnTrialNameComponentChanged(string _)
         {
+            UpdateOutcomeVisibility();
             TrialSaveMetadata current = CollectMetadataFromInputs();
-            UpdateTrialNamePreview(current.trialName);
+            if (!hasCustomFileName)
+            {
+                string autoName = current.BuildFormattedTrialName();
+                SetInputText(fileNameInput, autoName);
+                UpdateTrialNamePreview(autoName);
+            }
+            else
+            {
+                UpdateTrialNamePreview(current.trialName);
+            }
+        }
+
+        private void UpdateOutcomeVisibility()
+        {
+            if (actualZoneRow == null) return;
+            string outcome = outcomeInput != null ? outcomeInput.text.Trim() : "Goal";
+            bool isGoal = string.IsNullOrEmpty(outcome) || string.Equals(outcome, "Goal", StringComparison.OrdinalIgnoreCase);
+            bool hasActualValue = actualZoneInput != null && !string.IsNullOrWhiteSpace(actualZoneInput.text);
+            actualZoneRow.SetActive(!isGoal || hasActualValue);
         }
 
         private void UpdateTrialNamePreview(string formattedName)
         {
             if (trialNamePreviewText != null)
             {
-                trialNamePreviewText.text = $"<color=#94A3B8>Trial Name:</color>  <color=#38BDF8><b>{formattedName}</b></color>";
+                trialNamePreviewText.text = $"<color=#94A3B8>Saves as:</color>  <color=#38BDF8><b>{formattedName}.lsc</b></color>";
             }
         }
 
@@ -342,7 +437,13 @@ namespace LeSoCo.UI
         {
             TrialSaveMetadata meta = new TrialSaveMetadata
             {
-                participantPseudonym = GetInputText(identityInput, "EXP01"),
+                participantPseudonym = GetInputText(identityInput, "Coach"),
+                intendedZone = GetInputText(intendedZoneInput, "Top Right"),
+                outcomeResult = GetInputText(outcomeInput, "Goal"),
+                actualZoneCoordinates = GetInputText(actualZoneInput, string.Empty),
+                failureCause = GetInputText(failureCauseInput, string.Empty),
+                trialId = GetInputText(takeInput, sessionTakeCounter.ToString("00")),
+
                 expertiseCriterion = GetInputText(expertiseInput, string.Empty),
                 consentVersion = GetInputText(consentVersionInput, string.Empty),
                 sessionId = GetInputText(sessionInput, DateTime.Now.ToString("yyyy-MM-dd")),
@@ -351,18 +452,29 @@ namespace LeSoCo.UI
                 weather = GetInputText(weatherInput, string.Empty),
                 ballId = GetInputText(ballIdInput, string.Empty),
                 natVarBlock = GetInputText(zoneInput, "NAT"),
-                kickingFoot = GetInputText(kickingFootInput, "R"),
+                kickingFoot = GetInputText(kickingFootInput, "Right"),
                 approachSide = GetInputText(approachSideInput, string.Empty),
                 startMarkerCoordinates = GetInputText(startMarkerInput, string.Empty),
-                intendedZone = GetInputText(intendedZoneInput, "UR"),
-                outcomeResult = GetInputText(outcomeInput, string.Empty),
                 annotatorAndConfidence = GetInputText(eventsInput, string.Empty),
                 sensorIdsLocations = GetInputText(captureInput, string.Empty),
                 qcSlippage = GetInputText(qcInput, string.Empty),
                 rawBvhHash = GetInputText(traceabilityInput, GenerateTraceabilityCode(5))
             };
 
-            meta.trialName = meta.BuildFormattedTrialName();
+            string autoName = meta.BuildFormattedTrialName();
+            if (hasCustomFileName && fileNameInput != null && !string.IsNullOrWhiteSpace(fileNameInput.text))
+            {
+                string custom = fileNameInput.text.Trim();
+                if (custom.EndsWith(".lsc", StringComparison.OrdinalIgnoreCase))
+                {
+                    custom = custom.Substring(0, custom.Length - 4);
+                }
+                meta.trialName = custom;
+            }
+            else
+            {
+                meta.trialName = autoName;
+            }
             return meta;
         }
 
@@ -427,6 +539,28 @@ namespace LeSoCo.UI
             {
                 identityCombo.SaveToHistory(identityInput.text.Trim());
             }
+            if (failureCauseCombo != null && failureCauseInput != null && !string.IsNullOrWhiteSpace(failureCauseInput.text))
+            {
+                failureCauseCombo.SaveToHistory(failureCauseInput.text.Trim());
+            }
+
+            // Persist sticky session defaults & auto-increment take counter for the next attempt
+            sessionLastPerson = collected.participantPseudonym;
+            sessionLastTarget = collected.intendedZone;
+            sessionLastKickingFoot = collected.kickingFoot;
+            sessionLastVenue = collected.venueSurface;
+            sessionLastWeather = collected.weather;
+            sessionLastOperators = collected.operatorIds;
+
+            if (int.TryParse(collected.trialId, out int parsedTake) && parsedTake >= 1)
+            {
+                sessionTakeCounter = parsedTake + 1;
+            }
+            else
+            {
+                sessionTakeCounter++;
+            }
+
             var cb = onConfirmCallback;
             HideImmediate();
             cb?.Invoke(collected);
@@ -476,10 +610,10 @@ namespace LeSoCo.UI
 
             ModernUITheme.ApplyAppleGlassCard(dialogGO, ModernUITheme.PanelBg, ModernUITheme.PanelBorder, addShadow: true);
 
-            // 3. Header Section (aligned with input column, Picture 1 style)
+            // 3. Header Section
             var headerTitle = CreateTMP(
                 "Header_Title",
-                "Create Motion File's Trial Name",
+                "Save Motion Clip",
                 dialogGO.transform,
                 font,
                 19f,
@@ -490,15 +624,15 @@ namespace LeSoCo.UI
             hTitleRect.anchorMin = new Vector2(0f, 1f);
             hTitleRect.anchorMax = new Vector2(1f, 1f);
             hTitleRect.pivot = new Vector2(0.5f, 1f);
-            hTitleRect.offsetMin = new Vector2(158f, -52f);
+            hTitleRect.offsetMin = new Vector2(28f, -52f);
             hTitleRect.offsetMax = new Vector2(-28f, -22f);
 
             var instructionTmp = CreateTMP(
                 "Instruction_Label",
-                "Enter the trial information:",
+                "Log the kick outcome & cause, or edit the file name directly:",
                 dialogGO.transform,
                 font,
-                14.5f,
+                14f,
                 FontStyles.Normal,
                 ModernUITheme.TextSecondary,
                 TextAlignmentOptions.Left);
@@ -506,13 +640,13 @@ namespace LeSoCo.UI
             instRect.anchorMin = new Vector2(0f, 1f);
             instRect.anchorMax = new Vector2(1f, 1f);
             instRect.pivot = new Vector2(0.5f, 1f);
-            instRect.offsetMin = new Vector2(158f, -76f);
+            instRect.offsetMin = new Vector2(28f, -76f);
             instRect.offsetMax = new Vector2(-28f, -54f);
 
-            // Live Trial Name Preview text line
+            // Live Filename Preview text line
             trialNamePreviewText = CreateTMP(
                 "TrialName_Preview",
-                "<color=#94A3B8>Trial Name:</color>  <color=#38BDF8><b>PK_EXP01_S01_NAT_R_UR</b></color>",
+                "<color=#94A3B8>Saves as:</color>  <color=#38BDF8><b>2026-12-09_Coach_Target-TopRight_Goal_01.lsc</b></color>",
                 dialogGO.transform,
                 font,
                 13.5f,
@@ -524,7 +658,7 @@ namespace LeSoCo.UI
             previewRect.anchorMin = new Vector2(0f, 1f);
             previewRect.anchorMax = new Vector2(1f, 1f);
             previewRect.pivot = new Vector2(0.5f, 1f);
-            previewRect.offsetMin = new Vector2(158f, -124f);
+            previewRect.offsetMin = new Vector2(28f, -120f);
             previewRect.offsetMax = new Vector2(-28f, -78f);
 
             // 5. Scrollable Form Container covering all 9 Field Groups
@@ -610,60 +744,106 @@ namespace LeSoCo.UI
             vlg.childForceExpandWidth = true;
             vlg.childForceExpandHeight = false;
 
-            // Identity section (Picture 1 header + Picture 2 fields with Identity kept)
-            CreateGroupHeader(formContainerGO.transform, font, "Identity");
-            identityCombo       = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Identity:", "EXP01", "LeSoCo_SavedIdentities", "No saved identities yet", OnTrialNameComponentChanged);
-            identityInput       = identityCombo.inputField;
-            expertiseCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Expertise:", "Coach / Trainee", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Coach", "Trainee" });
-            expertiseInput      = expertiseCombo.inputField;
-            consentVersionInput = CreateFormRow(formContainerGO.transform, font, "Consent Ver.:", "e.g. v1.0", OnTrialNameComponentChanged);
+            // Quick Coaching Save Section (always visible)
+            CreateGroupHeader(formContainerGO.transform, font, "Quick Coaching Save");
+            fileNameInput = CreateFileNameRow(formContainerGO.transform, font);
 
-            // Session section
-            CreateGroupHeader(formContainerGO.transform, font, "Session");
-            sessionInput      = CreateFormRow(formContainerGO.transform, font, "Date / Time:", DateTime.Now.ToString("yyyy-MM-dd"), OnTrialNameComponentChanged);
-            venueSurfaceCombo = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Venue / Surface:", "Natural Grass / Turf / Indoor", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Natural Grass", "Artificial Turf", "Hybrid Turf", "Indoor Court", "Lab / Studio" });
-            venueSurfaceInput = venueSurfaceCombo.inputField;
-            operatorIdsInput  = CreateFormRow(formContainerGO.transform, font, "Operator IDs:", "e.g. OP01, OP02", OnTrialNameComponentChanged);
-            weatherCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Weather:", "Sunny / Cloudy / Rainy / Indoor", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Sunny", "Cloudy", "Rainy", "Windy", "Indoor" });
-            weatherInput      = weatherCombo.inputField;
-            ballIdInput       = CreateFormRow(formContainerGO.transform, font, "Ball ID:", "e.g. BALL_01", OnTrialNameComponentChanged);
+            identityCombo = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Person:", "Coach / Athlete name", "LeSoCo_SavedIdentities", "No saved names yet", OnTrialNameComponentChanged);
+            identityInput = identityCombo.inputField;
 
-            // Zone section
-            CreateGroupHeader(formContainerGO.transform, font, "Zone");
-            zoneCombo         = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Zone:", "NAT / VAR", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "NAT", "VAR" });
-            zoneInput         = zoneCombo.inputField;
-
-            // Context section (Picture 1 header + Picture 2 fields)
-            CreateGroupHeader(formContainerGO.transform, font, "Context");
-            kickingFootCombo  = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Kicking Foot:", "Left / Right", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Left", "Right" });
-            kickingFootInput  = kickingFootCombo.inputField;
-            approachSideCombo = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Approach Side:", "Left / Right", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Left", "Right" });
-            approachSideInput = approachSideCombo.inputField;
-            startMarkerInput  = CreateFormRow(formContainerGO.transform, font, "Start Marker:", "Coordinates (x, y)", OnTrialNameComponentChanged);
-            intendedZoneCombo = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Intended Zone:", "UL / UR / LL / LR", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "UL", "UR", "LL", "LR" });
+            intendedZoneCombo = CreateHistoryComboRow(
+                formContainerGO.transform, dialogGO.transform, font,
+                "Intended Target:", "Top Right / Top Left / Center...",
+                null, "No options", OnTrialNameComponentChanged,
+                fixedOptions: new[] { "Top Right", "Top Left", "Center", "Bottom Right", "Bottom Left", "Low Right", "Low Left" });
             intendedZoneInput = intendedZoneCombo.inputField;
 
-            // Outcome section
-            CreateGroupHeader(formContainerGO.transform, font, "Outcome");
-            outcomeCombo      = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "Outcome:", "UL / UR / LL / LR", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "UL", "UR", "LL", "LR" });
-            outcomeInput      = outcomeCombo.inputField;
+            outcomeCombo = CreateHistoryComboRow(
+                formContainerGO.transform, dialogGO.transform, font,
+                "Outcome:", "Goal / Miss / Saved / Hit Post",
+                null, "No options", OnTrialNameComponentChanged,
+                fixedOptions: new[] { "Goal", "Miss", "Saved", "Hit Post" });
+            outcomeInput = outcomeCombo.inputField;
+
+            actualZoneCombo = CreateHistoryComboRow(
+                formContainerGO.transform, dialogGO.transform, font,
+                "Landed Instead:", "Where it went (e.g. High / Over, Wide Left)",
+                null, "No options", OnTrialNameComponentChanged,
+                fixedOptions: new[] { "High / Over", "Wide Left", "Wide Right", "Top Left", "Top Right", "Center", "Bottom Left", "Bottom Right", "Short / Ground" });
+            actualZoneInput = actualZoneCombo.inputField;
+            actualZoneRow = actualZoneInput.transform.parent.parent.gameObject;
+
+            failureCauseCombo = CreateHistoryComboRow(
+                formContainerGO.transform, dialogGO.transform, font,
+                "What Caused It:", "e.g. Leaned back, Plant foot too far...",
+                "LeSoCo_SavedFailureCauses", "No saved causes yet", OnTrialNameComponentChanged,
+                fixedOptions: new[] { "Leaned back", "Plant foot too far", "Plant foot too close", "Early hip rotation", "Locked ankle / toe poke", "Rushed approach", "Off balance", "Good form" });
+            failureCauseInput = failureCauseCombo.inputField;
+
+            takeInput = CreateFormRow(formContainerGO.transform, font, "Take #:", "01", OnTrialNameComponentChanged);
+
+            // Collapsible Advanced / Research Metadata Toggle
+            CreateAdvancedToggleRow(formContainerGO.transform, font);
+
+            advancedContainer = new GameObject("Advanced_Metadata_Container", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            advancedContainer.transform.SetParent(formContainerGO.transform, false);
+            VerticalLayoutGroup advVlg = advancedContainer.GetComponent<VerticalLayoutGroup>();
+            advVlg.spacing = 8f;
+            advVlg.childControlWidth = true;
+            advVlg.childControlHeight = true;
+            advVlg.childForceExpandWidth = true;
+            advVlg.childForceExpandHeight = false;
+            ContentSizeFitter advCsf = advancedContainer.GetComponent<ContentSizeFitter>();
+            advCsf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            advCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            // Identity (Advanced)
+            CreateGroupHeader(advancedContainer.transform, font, "Identity (Optional)");
+            expertiseCombo      = CreateHistoryComboRow(advancedContainer.transform, dialogGO.transform, font, "Expertise:", "Coach / Trainee", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Coach", "Trainee" });
+            expertiseInput      = expertiseCombo.inputField;
+            consentVersionInput = CreateFormRow(advancedContainer.transform, font, "Consent Ver.:", "e.g. v1.0", OnTrialNameComponentChanged);
+
+            // Session section
+            CreateGroupHeader(advancedContainer.transform, font, "Session");
+            sessionInput      = CreateFormRow(advancedContainer.transform, font, "Date / Session:", DateTime.Now.ToString("yyyy-MM-dd"), OnTrialNameComponentChanged);
+            venueSurfaceCombo = CreateHistoryComboRow(advancedContainer.transform, dialogGO.transform, font, "Venue / Surface:", "Natural Grass / Turf / Indoor", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Natural Grass", "Artificial Turf", "Hybrid Turf", "Indoor Court", "Lab / Studio" });
+            venueSurfaceInput = venueSurfaceCombo.inputField;
+            operatorIdsInput  = CreateFormRow(advancedContainer.transform, font, "Operator IDs:", "e.g. OP01, OP02", OnTrialNameComponentChanged);
+            weatherCombo      = CreateHistoryComboRow(advancedContainer.transform, dialogGO.transform, font, "Weather:", "Sunny / Cloudy / Rainy / Indoor", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Sunny", "Cloudy", "Rainy", "Windy", "Indoor" });
+            weatherInput      = weatherCombo.inputField;
+            ballIdInput       = CreateFormRow(advancedContainer.transform, font, "Ball ID:", "e.g. BALL_01", OnTrialNameComponentChanged);
+
+            // Zone section
+            CreateGroupHeader(advancedContainer.transform, font, "Block");
+            zoneCombo         = CreateHistoryComboRow(advancedContainer.transform, dialogGO.transform, font, "Block:", "NAT / VAR", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "NAT", "VAR" });
+            zoneInput         = zoneCombo.inputField;
+
+            // Context section
+            CreateGroupHeader(advancedContainer.transform, font, "Context");
+            kickingFootCombo  = CreateHistoryComboRow(advancedContainer.transform, dialogGO.transform, font, "Kicking Foot:", "Left / Right", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Left", "Right" });
+            kickingFootInput  = kickingFootCombo.inputField;
+            approachSideCombo = CreateHistoryComboRow(advancedContainer.transform, dialogGO.transform, font, "Approach Side:", "Left / Right", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Left", "Right" });
+            approachSideInput = approachSideCombo.inputField;
+            startMarkerInput  = CreateFormRow(advancedContainer.transform, font, "Start Marker:", "Coordinates (x, y)", OnTrialNameComponentChanged);
 
             // Events section
-            CreateGroupHeader(formContainerGO.transform, font, "Events");
-            eventsInput       = CreateFormRow(formContainerGO.transform, font, "Events:", "Run-up, prep, contact, kick-end, follow-through", OnTrialNameComponentChanged);
+            CreateGroupHeader(advancedContainer.transform, font, "Events");
+            eventsInput       = CreateFormRow(advancedContainer.transform, font, "Events:", "Run-up, prep, contact, kick-end, follow-through", OnTrialNameComponentChanged);
 
             // Capture section
-            CreateGroupHeader(formContainerGO.transform, font, "Capture");
-            captureInput      = CreateFormRow(formContainerGO.transform, font, "Capture:", "12 sensor IDs, receiver, firmware, cal.", OnTrialNameComponentChanged);
+            CreateGroupHeader(advancedContainer.transform, font, "Capture");
+            captureInput      = CreateFormRow(advancedContainer.transform, font, "Capture:", "12 sensor IDs, receiver, firmware, cal.", OnTrialNameComponentChanged);
 
             // QC section
-            CreateGroupHeader(formContainerGO.transform, font, "QC");
-            qcCombo           = CreateHistoryComboRow(formContainerGO.transform, dialogGO.transform, font, "QC:", "Pass / Slippage / Drift / Sync", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Pass", "Slippage", "Drift", "Disconnect", "Dropped-frame", "Sync", "Retake / Exclusion" });
+            CreateGroupHeader(advancedContainer.transform, font, "QC");
+            qcCombo           = CreateHistoryComboRow(advancedContainer.transform, dialogGO.transform, font, "QC:", "Pass / Slippage / Drift / Sync", null, "No options", OnTrialNameComponentChanged, fixedOptions: new[] { "Pass", "Slippage", "Drift", "Disconnect", "Dropped-frame", "Sync", "Retake / Exclusion" });
             qcInput           = qcCombo.inputField;
 
             // Traceability section
-            CreateGroupHeader(formContainerGO.transform, font, "Traceability");
-            traceabilityInput = CreateFormRow(formContainerGO.transform, font, "Traceability:", "BVH hash, video hash, version, commit", OnTrialNameComponentChanged);
+            CreateGroupHeader(advancedContainer.transform, font, "Traceability");
+            traceabilityInput = CreateFormRow(advancedContainer.transform, font, "Traceability:", "BVH hash, video hash, version, commit", OnTrialNameComponentChanged);
+
+            SetAdvancedExpanded(false);
 
             // 6. Bottom Buttons Row: right-aligned Cancel and Save/OK (Picture 1 style)
             GameObject buttonRowGO = new GameObject("Bottom_Buttons_Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
@@ -816,8 +996,8 @@ namespace LeSoCo.UI
 
             var sumTmp = CreateTMP(
                 "Summary_Text",
-                "<color=#94A3B8>Pattern:</color>  <color=#38BDF8><b>PK_{Participant}_{Session}_{Block}_{Foot}_{Target}_{Trial}_v{Schema}</b></color>\n" +
-                "<color=#94A3B8>Example:</color>  <color=#E2E8F0><b>PK_EXP01_S01_NAT_R_UR_T03_v1.0</b></color>  <color=#94A3B8>(spaces become _)</color>",
+                "<color=#94A3B8>Pattern:</color>  <color=#38BDF8><b>{Date}_{Person}_Target-{Target}_{Outcome}_{Take}</b></color>\n" +
+                "<color=#94A3B8>Example:</color>  <color=#E2E8F0><b>2026-12-09_Alex_Target-TopRight_Miss-HighOver_02</b></color>",
                 summaryGO.transform,
                 font,
                 14.5f,
@@ -831,14 +1011,14 @@ namespace LeSoCo.UI
             sumTextRect.offsetMin = new Vector2(14f, 6f);
             sumTextRect.offsetMax = new Vector2(-14f, -6f);
 
-            // 7 Field Explanations
-            CreateTutorialRow(bodyGO.transform, font, "Participant", "EXP01", "Athlete or participant pseudonym / ID (e.g. EXP01, P02).");
-            CreateTutorialRow(bodyGO.transform, font, "Session", "S01", "Recording session identifier (e.g. S01, S02).");
-            CreateTutorialRow(bodyGO.transform, font, "Block", "NAT", "Trial block or condition (e.g. NAT = Natural, VAR = Varied).");
-            CreateTutorialRow(bodyGO.transform, font, "Foot", "R", "Kicking foot used for the attempt (R = Right, L = Left).");
-            CreateTutorialRow(bodyGO.transform, font, "Target", "UR", "Intended goal target zone (e.g. UR, UL, LR, LL).");
-            CreateTutorialRow(bodyGO.transform, font, "Trial", "T03", "Trial or attempt number within the block (e.g. T01, T03).");
-            CreateTutorialRow(bodyGO.transform, font, "Schema", "1.0", "Metadata schema version; prefixed automatically as _v1.0.");
+            // Coaching Field Explanations
+            CreateTutorialRow(bodyGO.transform, font, "File Name", "Editable", "Auto-generated in plain English, or type any custom name.");
+            CreateTutorialRow(bodyGO.transform, font, "Person", "Coach / Alex", "Who performed the kick; remembered between takes.");
+            CreateTutorialRow(bodyGO.transform, font, "Intended Target", "Top Right", "Where the kicker aimed (Top/Bottom Left/Right, Center).");
+            CreateTutorialRow(bodyGO.transform, font, "Outcome", "Goal / Miss", "Whether the kick succeeded or failed (Goal, Miss, Saved, Hit Post).");
+            CreateTutorialRow(bodyGO.transform, font, "Landed Instead", "High / Over", "Shown when Outcome isn't Goal—logs where the ball actually went.");
+            CreateTutorialRow(bodyGO.transform, font, "What Caused It", "Note", "Coach note on why it missed/succeeded; saved inside the .lsc file.");
+            CreateTutorialRow(bodyGO.transform, font, "Take #", "01, 02...", "Auto-increments after each save so takes stay in order.");
 
             // Helpful tip line
             GameObject tipGO = new GameObject("Tip_Row", typeof(RectTransform), typeof(LayoutElement));
@@ -1304,6 +1484,107 @@ namespace LeSoCo.UI
             dropBtn.onClick.AddListener(() => ToggleComboDropdown(controller));
 
             return controller;
+        }
+
+        private TMP_InputField CreateFileNameRow(Transform parent, TMP_FontAsset font)
+        {
+            GameObject rowGO = new GameObject("Row_FileName", typeof(RectTransform), typeof(LayoutElement));
+            rowGO.transform.SetParent(parent, false);
+
+            LayoutElement rowLE = rowGO.GetComponent<LayoutElement>();
+            rowLE.minHeight = 36f;
+            rowLE.preferredHeight = 36f;
+
+            var labelTmp = CreateTMP(
+                "Field_Label",
+                "File Name:",
+                rowGO.transform,
+                font,
+                15.5f,
+                FontStyles.Bold,
+                ModernUITheme.TextPrimary,
+                TextAlignmentOptions.Right);
+            RectTransform labelRect = labelTmp.GetComponent<RectTransform>();
+            labelRect.anchorMin = new Vector2(0f, 0f);
+            labelRect.anchorMax = new Vector2(0f, 1f);
+            labelRect.pivot = new Vector2(0f, 0.5f);
+            labelRect.offsetMin = new Vector2(0f, 0f);
+            labelRect.offsetMax = new Vector2(118f, 0f);
+
+            TMP_InputField input = CreateAnchoredInputField(
+                "FileName_Input",
+                "Auto-generated or type a custom name...",
+                rowGO.transform,
+                font,
+                leftOffset: 130f,
+                rightOffset: -66f);
+            input.onValueChanged.AddListener(OnFileNameInputChanged);
+
+            Button autoBtn = CreateDialogButton(
+                "Auto_Btn",
+                "Auto",
+                rowGO.transform,
+                font,
+                ModernUITheme.BtnSlateDark,
+                ModernUITheme.BtnSlateBorder,
+                OnAutoFileNameClicked,
+                preferredWidth: 58f);
+            RectTransform autoRect = autoBtn.GetComponent<RectTransform>();
+            autoRect.anchorMin = new Vector2(1f, 0f);
+            autoRect.anchorMax = new Vector2(1f, 1f);
+            autoRect.pivot = new Vector2(1f, 0.5f);
+            autoRect.offsetMin = new Vector2(-58f, 0f);
+            autoRect.offsetMax = new Vector2(0f, 0f);
+            TooltipTrigger.SetTooltip(autoBtn, "Reset to the auto-generated plain-English file name.");
+
+            return input;
+        }
+
+        private void CreateAdvancedToggleRow(Transform parent, TMP_FontAsset font)
+        {
+            GameObject rowGO = new GameObject("Advanced_Toggle_Row", typeof(RectTransform), typeof(LayoutElement), typeof(Image), typeof(Button));
+            rowGO.transform.SetParent(parent, false);
+
+            LayoutElement rowLE = rowGO.GetComponent<LayoutElement>();
+            rowLE.minHeight = 30f;
+            rowLE.preferredHeight = 30f;
+
+            Image bg = rowGO.GetComponent<Image>();
+            bg.color = new Color(1f, 1f, 1f, 0.04f);
+
+            advancedToggleText = CreateTMP(
+                "Toggle_Label",
+                ">  Advanced / Research Metadata (Optional)",
+                rowGO.transform,
+                font,
+                13f,
+                FontStyles.Bold,
+                ModernUITheme.TextAccentCyan,
+                TextAlignmentOptions.MidlineLeft);
+            RectTransform textRect = advancedToggleText.GetComponent<RectTransform>();
+            textRect.anchorMin = Vector2.zero;
+            textRect.anchorMax = Vector2.one;
+            textRect.offsetMin = new Vector2(12f, 0f);
+            textRect.offsetMax = new Vector2(-12f, 0f);
+
+            Button btn = rowGO.GetComponent<Button>();
+            btn.transition = Selectable.Transition.ColorTint;
+            btn.onClick.AddListener(() => SetAdvancedExpanded(!isAdvancedExpanded));
+        }
+
+        private void SetAdvancedExpanded(bool expanded)
+        {
+            isAdvancedExpanded = expanded;
+            if (advancedContainer != null)
+            {
+                advancedContainer.SetActive(expanded);
+            }
+            if (advancedToggleText != null)
+            {
+                advancedToggleText.text = expanded
+                    ? "v  Advanced / Research Metadata (Optional)"
+                    : ">  Advanced / Research Metadata (Optional)";
+            }
         }
 
         private static TMP_InputField CreateFormRow(
