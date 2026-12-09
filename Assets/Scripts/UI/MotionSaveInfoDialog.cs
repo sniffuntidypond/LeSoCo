@@ -1368,13 +1368,14 @@ namespace LeSoCo.UI
             RectTransform ringRect = ringGO.GetComponent<RectTransform>();
             ringRect.anchorMin = new Vector2(0f, 0f);
             ringRect.anchorMax = new Vector2(1f, 1f);
-            ringRect.offsetMin = new Vector2(leftOffset - 2f, 0f);
-            ringRect.offsetMax = new Vector2(rightOffset + 2f, 0f);
+            ringRect.offsetMin = new Vector2(leftOffset - 1.5f, 0.5f);
+            ringRect.offsetMax = new Vector2(rightOffset + 1.5f, -0.5f);
             Image ringImg = ringGO.GetComponent<Image>();
-            ringImg.sprite = ModernUITheme.GetVectorCardSprite();
+            ringImg.sprite = ModernUITheme.GetVectorInnerCardSprite();
             ringImg.type = Image.Type.Sliced;
-            ringImg.pixelsPerUnitMultiplier = 0.65f;
-            ringImg.color = ModernUITheme.InputBorder;
+            ringImg.pixelsPerUnitMultiplier = 1f;
+            Color defaultRingColor = new Color(1f, 1f, 1f, 0.14f);
+            ringImg.color = defaultRingColor;
             ringImg.raycastTarget = false;
 
             GameObject inputGO = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -1386,10 +1387,10 @@ namespace LeSoCo.UI
             inputRect.offsetMax = new Vector2(rightOffset, -2f);
 
             Image inputBgImg = inputGO.GetComponent<Image>();
-            inputBgImg.sprite = ModernUITheme.GetVectorCardSprite();
+            inputBgImg.sprite = ModernUITheme.GetVectorInnerCardSprite();
             inputBgImg.type = Image.Type.Sliced;
-            inputBgImg.pixelsPerUnitMultiplier = 0.75f;
-            inputBgImg.color = ModernUITheme.InputBg;
+            inputBgImg.pixelsPerUnitMultiplier = 1f;
+            inputBgImg.color = ModernUITheme.AppleInputBg;
 
             // Dedicated Text Area viewport so TMP_InputField keeps text flush-left even when focused/selected
             GameObject textAreaGO = new GameObject("Text Area", typeof(RectTransform), typeof(RectMask2D));
@@ -1413,9 +1414,10 @@ namespace LeSoCo.UI
             inputField.textViewport = textAreaRect;
             inputField.textComponent = textTmp;
             inputField.placeholder = placeholderTmp;
-            inputField.caretColor = ModernUITheme.TextAccentCyan;
+            inputField.caretColor = ModernUITheme.AppleBlue;
             inputField.customCaretColor = true;
-            inputField.selectionColor = new Color(0.22f, 0.74f, 0.97f, 0.25f);
+            inputField.caretWidth = 2;
+            inputField.selectionColor = new Color(ModernUITheme.AppleBlue.r, ModernUITheme.AppleBlue.g, ModernUITheme.AppleBlue.b, 0.28f);
 
             // Circular Clear ('×') button inside right edge (Picture 1 style)
             GameObject clearGO = new GameObject("Clear_Btn", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
@@ -1424,14 +1426,15 @@ namespace LeSoCo.UI
             clearRect.anchorMin = new Vector2(1f, 0.5f);
             clearRect.anchorMax = new Vector2(1f, 0.5f);
             clearRect.pivot = new Vector2(1f, 0.5f);
-            clearRect.anchoredPosition = new Vector2(-8f, 0f);
+            clearRect.anchoredPosition = new Vector2(-10f, 0f);
             clearRect.sizeDelta = new Vector2(18f, 18f);
 
             Image clearImg = clearGO.GetComponent<Image>();
             clearImg.sprite = ModernUITheme.GetVectorCircleSprite();
-            clearImg.color = new Color(0.58f, 0.64f, 0.72f, 0.85f);
+            clearImg.color = new Color(0.68f, 0.72f, 0.78f, 0.85f);
 
-            var clearTmp = CreateTMP("Text", "\u00D7", clearGO.transform, font, 14f, FontStyles.Bold, new Color(0.10f, 0.12f, 0.16f, 1f), TextAlignmentOptions.Center);
+            var clearTmp = CreateTMP("Text", "\u00D7", clearGO.transform, font, 13f, FontStyles.Bold, new Color(0.10f, 0.12f, 0.16f, 1f), TextAlignmentOptions.Center);
+            clearTmp.raycastTarget = false;
             StretchFull(clearTmp.GetComponent<RectTransform>());
 
             Button clearBtn = clearGO.GetComponent<Button>();
@@ -1445,9 +1448,9 @@ namespace LeSoCo.UI
             inputField.onValueChanged.AddListener(val => clearGO.SetActive(!string.IsNullOrEmpty(val)));
 
             // Focus ring highlight (Picture 1 style)
-            Color focusColor = new Color(0.15f, 0.52f, 0.96f, 0.95f);
+            Color focusColor = new Color(ModernUITheme.AppleBlue.r, ModernUITheme.AppleBlue.g, ModernUITheme.AppleBlue.b, 0.85f);
             inputField.onSelect.AddListener(_ => ringImg.color = focusColor);
-            inputField.onDeselect.AddListener(_ => ringImg.color = ModernUITheme.InputBorder);
+            inputField.onDeselect.AddListener(_ => ringImg.color = defaultRingColor);
 
             return inputField;
         }

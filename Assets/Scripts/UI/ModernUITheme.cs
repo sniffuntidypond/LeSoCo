@@ -1255,14 +1255,9 @@ namespace LeSoCo.UI
         public static void ApplyAppleInputStyling(TMP_InputField input)
         {
             if (input == null) return;
-            if (input.lineType == TMP_InputField.LineType.MultiLineNewline)
-            {
-                ApplyAppleInnerCard(input.gameObject, AppleInputBg, new Color(1f, 1f, 1f, 0.12f));
-            }
-            else
-            {
-                ApplyApplePill(input.gameObject, AppleInputBg, new Color(1f, 1f, 1f, 0.12f));
-            }
+            bool isMultiline = input.lineType == TMP_InputField.LineType.MultiLineNewline;
+            Color defaultRimColor = new Color(1f, 1f, 1f, 0.14f);
+            ApplyAppleInnerCard(input.gameObject, AppleInputBg, defaultRimColor);
 
             if (input.textComponent != null)
             {
@@ -1276,6 +1271,105 @@ namespace LeSoCo.UI
                 {
                     pTmp.color = AppleTextMuted;
                     ApplyCrispSDFText(pTmp);
+                }
+            }
+
+            input.customCaretColor = true;
+            input.caretColor = AppleBlue;
+            input.caretWidth = 2;
+            input.selectionColor = new Color(AppleBlue.r, AppleBlue.g, AppleBlue.b, 0.28f);
+
+            if (input.textViewport != null)
+            {
+                Vector2 oMin = input.textViewport.offsetMin;
+                Vector2 oMax = input.textViewport.offsetMax;
+                if (oMin.x < 12f) oMin.x = 12f;
+                if (oMax.x > -34f) oMax.x = -34f;
+                input.textViewport.offsetMin = oMin;
+                input.textViewport.offsetMax = oMax;
+            }
+
+            // Circular Clear ('×') button inside right edge (Apple HIG text field style)
+            Transform existingClear = input.transform.Find("Clear_Btn");
+            bool isNewClear = existingClear == null;
+            GameObject clearGO;
+            if (isNewClear)
+            {
+                clearGO = new GameObject("Clear_Btn", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(LayoutElement));
+                clearGO.transform.SetParent(input.transform, false);
+            }
+            else
+            {
+                clearGO = existingClear.gameObject;
+            }
+
+            var clearLE = clearGO.GetComponent<LayoutElement>() ?? clearGO.AddComponent<LayoutElement>();
+            clearLE.ignoreLayout = true;
+
+            RectTransform clearRect = clearGO.GetComponent<RectTransform>();
+            if (isMultiline)
+            {
+                clearRect.anchorMin = new Vector2(1f, 1f);
+                clearRect.anchorMax = new Vector2(1f, 1f);
+                clearRect.pivot = new Vector2(1f, 1f);
+                clearRect.anchoredPosition = new Vector2(-10f, -10f);
+            }
+            else
+            {
+                clearRect.anchorMin = new Vector2(1f, 0.5f);
+                clearRect.anchorMax = new Vector2(1f, 0.5f);
+                clearRect.pivot = new Vector2(1f, 0.5f);
+                clearRect.anchoredPosition = new Vector2(-10f, 0f);
+            }
+            clearRect.sizeDelta = new Vector2(18f, 18f);
+
+            Image clearImg = clearGO.GetComponent<Image>();
+            clearImg.sprite = GetVectorCircleSprite();
+            clearImg.type = Image.Type.Simple;
+            clearImg.color = new Color(0.68f, 0.72f, 0.78f, 0.85f);
+
+            Transform clearTxtT = clearGO.transform.Find("Text");
+            TextMeshProUGUI clearTmp = clearTxtT != null
+                ? clearTxtT.GetComponent<TextMeshProUGUI>()
+                : new GameObject("Text", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            if (clearTxtT == null)
+            {
+                clearTmp.transform.SetParent(clearGO.transform, false);
+            }
+            RectTransform clearTxtRect = clearTmp.rectTransform;
+            clearTxtRect.anchorMin = Vector2.zero;
+            clearTxtRect.anchorMax = Vector2.one;
+            clearTxtRect.offsetMin = Vector2.zero;
+            clearTxtRect.offsetMax = Vector2.zero;
+            clearTmp.text = "\u00D7";
+            clearTmp.fontSize = 13f;
+            clearTmp.fontStyle = FontStyles.Bold;
+            clearTmp.color = new Color(0.10f, 0.12f, 0.16f, 1f);
+            clearTmp.alignment = TextAlignmentOptions.Center;
+            clearTmp.raycastTarget = false;
+
+            Button clearBtn = clearGO.GetComponent<Button>();
+            clearBtn.onClick.RemoveAllListeners();
+            clearBtn.onClick.AddListener(() =>
+            {
+                input.text = string.Empty;
+                input.ActivateInputField();
+            });
+
+            clearGO.SetActive(!string.IsNullOrEmpty(input.text));
+            if (isNewClear)
+            {
+                input.onValueChanged.AddListener(val =>
+                {
+                    if (clearGO != null) clearGO.SetActive(!string.IsNullOrEmpty(val));
+                });
+
+                Image rimImg = input.transform.Find("Glass_Rim")?.GetComponent<Image>();
+                if (rimImg != null)
+                {
+                    Color focusColor = new Color(AppleBlue.r, AppleBlue.g, AppleBlue.b, 0.85f);
+                    input.onSelect.AddListener(_ => { if (rimImg != null) rimImg.color = focusColor; });
+                    input.onDeselect.AddListener(_ => { if (rimImg != null) rimImg.color = defaultRimColor; });
                 }
             }
         }
@@ -1361,7 +1455,7 @@ namespace LeSoCo.UI
                 }
             }
 
-            // Style Template popup list (dark elevated glass instead of default white)
+            // Style Template popup list (matching MotionSaveInfoDialog dark slate box + clean scrollbar)
             Transform templateT = dd.template != null ? dd.template : dd.transform.Find("Template");
             if (templateT != null)
             {
@@ -1371,34 +1465,40 @@ namespace LeSoCo.UI
                     templateRect.anchoredPosition = new Vector2(templateRect.anchoredPosition.x, -4f);
                 }
 
-                ApplyAppleGlassCard(templateT.gameObject, new Color(0.118f, 0.118f, 0.130f, 0.97f), new Color(1f, 1f, 1f, 0.16f), addShadow: true);
+                ApplyAppleGlassCard(templateT.gameObject, new Color(0.13f, 0.15f, 0.19f, 0.98f), new Color(1f, 1f, 1f, 0.10f), addShadow: true);
 
                 RectTransform viewportRect = templateT.Find("Viewport") as RectTransform;
                 if (viewportRect != null)
                 {
-                    viewportRect.offsetMin = new Vector2(4f, 4f);
-                    viewportRect.offsetMax = new Vector2(-10f, -4f);
+                    viewportRect.offsetMin = new Vector2(6f, 6f);
+                    viewportRect.offsetMax = new Vector2(-16f, -6f);
                 }
 
                 Transform itemT = templateT.Find("Viewport/Content/Item");
                 if (itemT != null)
                 {
+                    RectTransform itemRect = itemT as RectTransform;
+                    if (itemRect != null)
+                    {
+                        itemRect.sizeDelta = new Vector2(itemRect.sizeDelta.x, 30f);
+                    }
+
                     Toggle itemToggle = itemT.GetComponent<Toggle>();
                     Image itemBg = itemT.Find("Item Background")?.GetComponent<Image>();
                     if (itemBg != null)
                     {
-                        itemBg.sprite = GetVectorInnerCardSprite();
+                        itemBg.sprite = GetVectorCardSprite();
                         itemBg.type = Image.Type.Sliced;
-                        itemBg.pixelsPerUnitMultiplier = 1f;
+                        itemBg.pixelsPerUnitMultiplier = 0.7f;
                         itemBg.color = Color.white;
                     }
                     if (itemToggle != null)
                     {
                         ColorBlock cb = itemToggle.colors;
-                        cb.normalColor = new Color(1f, 1f, 1f, 0.0f);
-                        cb.highlightedColor = new Color(1f, 1f, 1f, 0.12f);
-                        cb.pressedColor = new Color(1f, 1f, 1f, 0.18f);
-                        cb.selectedColor = new Color(AppleBlue.r, AppleBlue.g, AppleBlue.b, 0.25f);
+                        cb.normalColor = new Color(1f, 1f, 1f, 0.04f);
+                        cb.highlightedColor = new Color(0.15f, 0.52f, 0.96f, 0.35f);
+                        cb.pressedColor = new Color(0.15f, 0.52f, 0.96f, 0.55f);
+                        cb.selectedColor = new Color(0.15f, 0.52f, 0.96f, 0.25f);
                         cb.disabledColor = new Color(1f, 1f, 1f, 0.02f);
                         cb.colorMultiplier = 1f;
                         cb.fadeDuration = 0.08f;
@@ -1411,8 +1511,8 @@ namespace LeSoCo.UI
                     Text itemLbl = itemT.Find("Item Label")?.GetComponent<Text>();
                     if (itemLbl != null)
                     {
-                        itemLbl.color = AppleTextPrimary;
-                        itemLbl.fontSize = 13;
+                        itemLbl.color = TextPrimary;
+                        itemLbl.fontSize = 14;
                     }
                 }
 
@@ -1420,16 +1520,28 @@ namespace LeSoCo.UI
                 if (sbT != null)
                 {
                     RectTransform sbRect = sbT as RectTransform;
-                    if (sbRect != null) sbRect.sizeDelta = new Vector2(8f, 0f);
+                    if (sbRect != null) sbRect.sizeDelta = new Vector2(14f, 0f);
                     Image sbImg = sbT.GetComponent<Image>();
-                    if (sbImg != null) sbImg.color = new Color(1f, 1f, 1f, 0.06f);
+                    if (sbImg != null)
+                    {
+                        sbImg.sprite = GetVectorInnerCardSprite();
+                        sbImg.type = Image.Type.Sliced;
+                        sbImg.color = new Color(0.11f, 0.12f, 0.14f, 0.98f);
+                    }
+
+                    RectTransform slidingRect = sbT.Find("Sliding Area") as RectTransform;
+                    if (slidingRect != null)
+                    {
+                        slidingRect.offsetMin = new Vector2(4f, 6f);
+                        slidingRect.offsetMax = new Vector2(-4f, -6f);
+                    }
 
                     Image handleImg = sbT.Find("Sliding Area/Handle")?.GetComponent<Image>();
                     if (handleImg != null)
                     {
                         handleImg.sprite = GetVectorCapsuleSprite();
                         handleImg.type = Image.Type.Sliced;
-                        handleImg.color = new Color(1f, 1f, 1f, 0.28f);
+                        handleImg.color = new Color(0.84f, 0.85f, 0.87f, 0.95f);
                     }
                 }
             }

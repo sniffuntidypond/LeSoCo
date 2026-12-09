@@ -1250,22 +1250,14 @@ namespace LeSoCo.EditorScripts
             var le = inputGO.GetComponent<LayoutElement>();
             le.minHeight = height;
             le.preferredHeight = height;
-            if (multiline)
-            {
-                ModernUITheme.ApplyAppleInnerCard(inputGO, ModernUITheme.AppleInputBg, new Color(1f, 1f, 1f, 0.12f));
-            }
-            else
-            {
-                ModernUITheme.ApplyApplePill(inputGO, ModernUITheme.AppleInputBg, new Color(1f, 1f, 1f, 0.12f));
-            }
 
             GameObject textAreaGO = new GameObject("Text Area", typeof(RectTransform), typeof(RectMask2D));
             textAreaGO.transform.SetParent(inputGO.transform, false);
             RectTransform taRect = textAreaGO.GetComponent<RectTransform>();
             taRect.anchorMin = Vector2.zero;
             taRect.anchorMax = Vector2.one;
-            taRect.offsetMin = new Vector2(16f, multiline ? 10f : 4f);
-            taRect.offsetMax = new Vector2(-16f, multiline ? -10f : -4f);
+            taRect.offsetMin = new Vector2(14f, multiline ? 10f : 4f);
+            taRect.offsetMax = new Vector2(-34f, multiline ? -10f : -4f);
 
             TextMeshProUGUI textTMP = CreateText("TMP_Text", "", textAreaGO.transform, 13.5f, ModernUITheme.AppleTextPrimary, FontStyles.Normal, multiline ? TextAlignmentOptions.TopLeft : TextAlignmentOptions.MidlineLeft);
             StretchFill(textTMP.rectTransform);
@@ -1280,6 +1272,7 @@ namespace LeSoCo.EditorScripts
             input.textComponent = textTMP;
             input.placeholder = phTMP;
             if (multiline) input.lineType = TMP_InputField.LineType.MultiLineNewline;
+            ModernUITheme.ApplyAppleInputStyling(input);
             return input;
         }
 
