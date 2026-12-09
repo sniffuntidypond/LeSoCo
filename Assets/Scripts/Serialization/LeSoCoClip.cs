@@ -4,22 +4,25 @@ using UnityEngine;
 namespace LeSoCo.Serialization
 {
     /// <summary>
-    /// Trial name metadata following the PK_{participant}_{session}_{block}_{foot}_{target}_{trial}_v{schema}
-    /// naming convention (Example: PK_EXP01_S01_NAT_R_UR_T03_v1.0).
+    /// Trial metadata attached to a saved .lsc motion clip.
+    /// Generates a plain-English, self-explanatory filename:
+    /// {Date}_{Person}_Target-{Intended}_{Outcome}_{Take}
+    /// (Example: 2026-12-09_Alex_Target-TopRight_Miss-HighOver_02).
+    /// Detailed outcome, failure cause, and optional research fields are stored inside the .lsc metadata.
     /// </summary>
     [System.Serializable]
     public class TrialSaveMetadata
     {
-        // Trial Name: PK_{participant}_{session}_{block}_{foot}_{target}_{trial}_v{schema}
-        public string trialName = "PK_EXP01_S01_NAT_R_UR_T03_v1.0";
+        // Resolved filename (without .lsc extension)
+        public string trialName = "2026-12-09_Coach_Target-TopRight_Goal_01";
 
         // Identity
-        public string participantPseudonym = "EXP01";
+        public string participantPseudonym = "Coach";
         public string expertiseCriterion = "";
         public string consentVersion = "";
 
         // Session
-        public string sessionId = "S01";
+        public string sessionId = "";
         public string sessionDateTime = "";
         public string venueSurface = "";
         public string operatorIds = "";
@@ -27,20 +30,21 @@ namespace LeSoCo.Serialization
         public string ballId = "";
 
         // Trial
-        public string trialId = "T03";
+        public string trialId = "01";
         public string natVarBlock = "NAT";
         public string variationExtreme = "";
         public string repetition = "";
 
         // Context
-        public string kickingFoot = "R";
+        public string kickingFoot = "Right";
         public string approachSide = "";
         public string startMarkerCoordinates = "";
-        public string intendedZone = "UR";
+        public string intendedZone = "Top Right";
 
-        // Outcome
+        // Outcome & Coaching Cause
         public string actualZoneCoordinates = "";
-        public string outcomeResult = ""; // goal/save/post/wide/high
+        public string outcomeResult = "Goal"; // Goal / Miss / Saved / Hit Post
+        public string failureCause = ""; // Coach/trainee note on what caused a miss/error
 
         // Events
         public string runUpTimestamp = "";
@@ -73,37 +77,55 @@ namespace LeSoCo.Serialization
 
         public string BuildFormattedTrialName()
         {
-            var tokens = new System.Collections.Generic.List<string> { "PK" };
+            string dateToken = SanitizeToken(sessionId, System.DateTime.Now.ToString("yyyy-MM-dd"));
+            string personToken = SanitizeToken(participantPseudonym, "Athlete");
+            string targetToken = SanitizeReadableSegment(intendedZone, "TopRight");
+            string outcomeToken = BuildOutcomeSegment();
+            string takeToken = SanitizeToken(trialId, "01");
 
-            AddTokenIfPresent(tokens, participantPseudonym, "EXP01");
-            AddTokenIfPresent(tokens, expertiseCriterion);
-            AddTokenIfPresent(tokens, consentVersion);
-            AddTokenIfPresent(tokens, sessionId, System.DateTime.Now.ToString("yyyy-MM-dd"));
-            AddTokenIfPresent(tokens, venueSurface);
-            AddTokenIfPresent(tokens, operatorIds);
-            AddTokenIfPresent(tokens, weather);
-            AddTokenIfPresent(tokens, ballId);
-            AddTokenIfPresent(tokens, natVarBlock, "NAT");
-            AddTokenIfPresent(tokens, kickingFoot, "R");
-            AddTokenIfPresent(tokens, approachSide);
-            AddTokenIfPresent(tokens, startMarkerCoordinates);
-            AddTokenIfPresent(tokens, intendedZone, "UR");
-            AddTokenIfPresent(tokens, outcomeResult);
-            AddTokenIfPresent(tokens, annotatorAndConfidence);
-            AddTokenIfPresent(tokens, sensorIdsLocations);
-            AddTokenIfPresent(tokens, qcSlippage);
-            AddTokenIfPresent(tokens, rawBvhHash);
-
-            return string.Join("_", tokens);
+            return $"{dateToken}_{personToken}_Target-{targetToken}_{outcomeToken}_{takeToken}";
         }
 
-        private static void AddTokenIfPresent(System.Collections.Generic.List<string> tokens, string value, string fallback = null)
+        private string BuildOutcomeSegment()
         {
-            string sanitized = SanitizeToken(value, fallback);
-            if (!string.IsNullOrEmpty(sanitized))
+            string baseOutcome = SanitizeReadableSegment(outcomeResult, "Goal");
+            bool isGoal = string.Equals(baseOutcome, "Goal", System.StringComparison.OrdinalIgnoreCase);
+
+            if (!isGoal && !string.IsNullOrWhiteSpace(actualZoneCoordinates))
             {
-                tokens.Add(sanitized);
+                string actualToken = SanitizeReadableSegment(actualZoneCoordinates, string.Empty);
+                if (!string.IsNullOrEmpty(actualToken))
+                {
+                    return $"{baseOutcome}-{actualToken}";
+                }
             }
+
+            return baseOutcome;
+        }
+
+        private static string SanitizeReadableSegment(string value, string fallback)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return fallback;
+
+            string[] parts = value.Trim().Split(new[] { ' ', '/', '\\', ',' }, System.StringSplitOptions.RemoveEmptyEntries);
+            var sb = new System.Text.StringBuilder();
+            foreach (string part in parts)
+            {
+                string clean = SanitizeToken(part, string.Empty);
+                if (string.IsNullOrEmpty(clean)) continue;
+                if (clean.Length > 1)
+                {
+                    sb.Append(char.ToUpperInvariant(clean[0]));
+                    sb.Append(clean.Substring(1));
+                }
+                else
+                {
+                    sb.Append(clean.ToUpperInvariant());
+                }
+            }
+
+            string result = sb.ToString();
+            return string.IsNullOrEmpty(result) ? fallback : result;
         }
 
         private static string SanitizeToken(string value, string fallback)
