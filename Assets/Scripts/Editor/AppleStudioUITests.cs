@@ -87,6 +87,7 @@ namespace LeSoCo.EditorScripts
 
             Assert(canvas.transform.Find("Top_Studio_Bar") != null, "Top_Studio_Bar should exist.");
             Assert(canvas.transform.Find("Side_Sheet") != null, "Side_Sheet should exist.");
+            Assert(canvas.transform.Find("Btn_DrawerExpand") != null, "Btn_DrawerExpand should exist.");
             Assert(canvas.transform.Find("Bottom_Playback_Dock") != null, "Bottom_Playback_Dock should exist.");
             Assert(canvas.transform.Find("Jog_Popover") != null, "Jog_Popover should exist.");
 
@@ -125,17 +126,19 @@ namespace LeSoCo.EditorScripts
             }
             Assert(nav.splitViewButton != null && nav.videoEditorButton != null && nav.guideButton != null && nav.zenModeButton != null && nav.quitButton != null,
                 "All top quick action buttons must be bound.");
+            Assert(nav.drawerCollapseButton != null && nav.drawerExpandButton != null, "Drawer collapse and expand buttons must be bound.");
             Assert(nav.jogPopoverRoot != null && nav.jogPopoverToggleButton != null, "Jog popover references must be bound.");
 
             var rec = UnityEngine.Object.FindFirstObjectByType<RecordingDashboardPanel>(FindObjectsInactive.Include);
             Assert(rec != null, "RecordingDashboardPanel should exist.");
             Assert(rec.traineeModeButton != null && rec.coachModeButton != null, "Role segmented buttons must be bound.");
             Assert(rec.recordButton != null && rec.stopButton != null && rec.playButton != null, "Transport hero buttons must be bound.");
-            Assert(rec.polishButton != null && rec.compareButton != null && rec.resetButton != null, "Action buttons must be bound.");
+            Assert(rec.polishButton == null && rec.compareButton == null && rec.resetButton != null, "New Session button must be bound and removed Smoothed/Compare buttons must be null.");
             Assert(rec.titleInput != null && rec.athleteInput != null && rec.saveButton != null && rec.loadButton != null && rec.folderButton != null && rec.loadDropdown != null,
                 "Clip form and library controls must be bound.");
             Assert(rec.exportPdfButton != null, "Capture tab Export PDF button must be bound.");
             Assert(rec.statusText != null && rec.currentlyLoadedText != null, "Status texts must be bound.");
+            Assert(rec.statusText.alignment == TMPro.TextAlignmentOptions.Center, "Status text must be centered.");
 
             var replay = UnityEngine.Object.FindFirstObjectByType<ReplayControllerPanel>(FindObjectsInactive.Include);
             Assert(replay != null, "ReplayControllerPanel should exist.");
@@ -160,8 +163,8 @@ namespace LeSoCo.EditorScripts
 
             var ws = UnityEngine.Object.FindFirstObjectByType<WorkspaceMenuController>(FindObjectsInactive.Include);
             Assert(ws != null, "WorkspaceMenuController should exist.");
-            Assert(ws.foldAllBtn != null && ws.unfoldAllBtn != null && ws.zenModeBtn != null && ws.tutorialBtn != null && ws.videoEditorBtn != null && ws.splitScreenBtn != null && ws.quitAppBtn != null,
-                "Workspace menu controls must be bound.");
+            Assert(ws.foldAllBtn != null && ws.unfoldAllBtn != null && ws.zenModeBtn != null && ws.tutorialBtn != null && ws.videoEditorBtn != null && ws.splitScreenBtn != null && ws.quitAppBtn != null && ws.rawImuToggle != null,
+                "Workspace menu controls including RAW IMU toggle must be bound.");
             Assert(ws.presetDropdown != null && ws.loadBtn != null && ws.newPresetInput != null && ws.saveBtn != null && ws.deleteBtn != null,
                 "Workspace preset controls must be bound.");
         }
@@ -173,6 +176,7 @@ namespace LeSoCo.EditorScripts
 
             // Initial state: Capture open
             Assert(nav.IsSideSheetOpen && nav.ActiveTab == StudioTab.Capture, "Capture tab should start open.");
+            Assert(!nav.drawerExpandButton.gameObject.activeSelf, "Expand arrow should be hidden when side sheet is open.");
             AssertOnlyTabActive(nav, 0);
 
             // Switch to Annotate
@@ -190,14 +194,26 @@ namespace LeSoCo.EditorScripts
             Assert(nav.IsSideSheetOpen && nav.ActiveTab == StudioTab.More, "More tab should become active.");
             AssertOnlyTabActive(nav, 3);
 
-            // Re-clicking active tab collapses Side Sheet
+            // Re-clicking active tab collapses Side Sheet and shows expand arrow
             nav.OnTabButtonClicked(StudioTab.More);
             Assert(!nav.IsSideSheetOpen, "Clicking active tab again should collapse the side sheet.");
             Assert(!nav.sideSheetCanvasGroup.blocksRaycasts, "Collapsed side sheet must not block 3D viewport raycasts.");
+            Assert(nav.drawerExpandButton.gameObject.activeSelf, "Expand arrow should pop up when side sheet is collapsed.");
 
-            // Clicking Capture re-opens on Capture tab
+            // Clicking expand arrow re-opens Side Sheet on the active tab (More)
+            nav.drawerExpandButton.onClick.Invoke();
+            Assert(nav.IsSideSheetOpen && nav.ActiveTab == StudioTab.More, "Expand arrow should re-open side sheet on active tab.");
+            Assert(!nav.drawerExpandButton.gameObject.activeSelf, "Expand arrow should hide after re-opening side sheet.");
+
+            // Clicking collapse arrow closes Side Sheet and shows expand arrow
+            nav.drawerCollapseButton.onClick.Invoke();
+            Assert(!nav.IsSideSheetOpen, "Collapse arrow should close the side sheet.");
+            Assert(nav.drawerExpandButton.gameObject.activeSelf, "Expand arrow should pop up after clicking collapse arrow.");
+
+            // Clicking Capture re-opens on Capture tab and hides expand arrow
             nav.OnTabButtonClicked(StudioTab.Capture);
             Assert(nav.IsSideSheetOpen && nav.ActiveTab == StudioTab.Capture, "Clicking Capture should re-open side sheet on Capture.");
+            Assert(!nav.drawerExpandButton.gameObject.activeSelf, "Expand arrow should hide when Capture tab re-opens side sheet.");
             AssertOnlyTabActive(nav, 0);
         }
 
@@ -255,8 +271,14 @@ namespace LeSoCo.EditorScripts
             var wm = UnityEngine.Object.FindFirstObjectByType<WorkspaceManager>(FindObjectsInactive.Include);
 
             Assert(!nav.IsJogPopoverOpen && !nav.jogPopoverRoot.activeSelf, "Jog_Popover should start closed.");
+            Assert(nav.jogPopoverToggleText != null && nav.jogPopoverToggleText.text == "Speed", "Speed toggle button should display 'Speed'.");
+            Assert(nav.jogPopoverChevronRect != null && Mathf.Abs(nav.jogPopoverChevronRect.localEulerAngles.z) < 1f, "Speed chevron should point down when closed.");
+            var speedCtrl = nav.jogPopoverRoot.GetComponent<JvcSpeedDropdownController>();
+            Assert(speedCtrl != null && speedCtrl.optionButtons.Count == JvcSpeedDropdownController.DefaultEntries.Length, "JvcSpeedDropdownController should be attached with all speed options.");
+
             nav.ToggleJogPopover();
             Assert(nav.IsJogPopoverOpen && nav.jogPopoverRoot.activeSelf, "Jog_Popover should open when toggled.");
+            Assert(Mathf.Abs(Mathf.DeltaAngle(nav.jogPopoverChevronRect.localEulerAngles.z, 180f)) < 1f, "Speed chevron should flip up when open.");
             nav.ToggleJogPopover();
             Assert(!nav.IsJogPopoverOpen && !nav.jogPopoverRoot.activeSelf, "Jog_Popover should close when toggled again.");
 

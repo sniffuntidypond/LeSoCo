@@ -44,6 +44,7 @@ namespace LeSoCo.UI
         public GameObject[] tabContainers = new GameObject[4];
         public TextMeshProUGUI sheetTitleText;
         public Button drawerCollapseButton;
+        public Button drawerExpandButton;
 
         [Header("Top Quick Actions")]
         public Button splitViewButton;
@@ -57,6 +58,7 @@ namespace LeSoCo.UI
         public Button jogPopoverToggleButton;
         public Image jogPopoverToggleBg;
         public TextMeshProUGUI jogPopoverToggleText;
+        public RectTransform jogPopoverChevronRect;
 
         [Header("Layout & Animation")]
         public float sheetOpenX = 20f;
@@ -69,6 +71,8 @@ namespace LeSoCo.UI
 
         private RecordingDashboardPanel cachedDashboard;
         private ReplayManager cachedReplayManager;
+        private RectTransform cachedBodyContentRect;
+        private RectTransform cachedCanvasRect;
         private float currentSheetX;
         private float currentSheetAlpha = 1f;
         private string lastStatusClipTooltip;
@@ -125,6 +129,20 @@ namespace LeSoCo.UI
                 drawerCollapseButton.onClick.AddListener(() => SetSideSheetOpen(false));
             }
 
+            if (drawerExpandButton == null && sideSheetRect != null && sideSheetRect.parent != null)
+            {
+                drawerExpandButton = sideSheetRect.parent.Find("Btn_DrawerExpand")?.GetComponent<Button>();
+                if (drawerExpandButton == null)
+                {
+                    drawerExpandButton = CreateRuntimeDrawerExpandButton(sideSheetRect.parent);
+                }
+            }
+            if (drawerExpandButton != null)
+            {
+                drawerExpandButton.onClick.RemoveAllListeners();
+                drawerExpandButton.onClick.AddListener(() => SetSideSheetOpen(true));
+            }
+
             if (splitViewButton != null)
             {
                 splitViewButton.onClick.RemoveAllListeners();
@@ -160,6 +178,8 @@ namespace LeSoCo.UI
                 jogPopoverToggleButton.onClick.RemoveAllListeners();
                 jogPopoverToggleButton.onClick.AddListener(() => ToggleJogPopover());
             }
+
+            EnsureJvcSpeedDropdown();
         }
 
         private void SetupTooltips()
@@ -172,12 +192,13 @@ namespace LeSoCo.UI
                 TooltipTrigger.SetTooltip(tabButtons[3], "<b>Workspace & Settings</b>\nRaw IMU toggle, layout presets, onboarding tour, and app controls.");
             }
             TooltipTrigger.SetTooltip(drawerCollapseButton, "<b>Hide Side Sheet</b>\nCollapse the side sheet for a full view of the 3D athlete.");
+            TooltipTrigger.SetTooltip(drawerExpandButton, "<b>Show Side Sheet</b>\nRe-open the side sheet for the selected top bar feature.");
             TooltipTrigger.SetTooltip(splitViewButton, "<b>Split View</b>\nCompare Coach and Trainee motions side-by-side in 50/50 split screen.");
             TooltipTrigger.SetTooltip(videoEditorButton, "<b>Motion Editor</b>\nTrim and polish .lsc motion clips in the studio editor.");
             TooltipTrigger.SetTooltip(guideButton, "<b>Interactive Guide (F1)</b>\nStart the step-by-step LeSoCo walkthrough tour.");
             TooltipTrigger.SetTooltip(zenModeButton, "<b>Focus Mode</b>\nHide all UI controls for an unobstructed view (press Esc to exit).");
             TooltipTrigger.SetTooltip(quitButton, "<b>Quit LeSoCo</b>\nExit the application cleanly.");
-            TooltipTrigger.SetTooltip(jogPopoverToggleButton, "<b>Jog-Shuttle Dial</b>\nOpen precision frame-by-frame jog wheel and variable-speed shuttle dial.");
+            TooltipTrigger.SetTooltip(jogPopoverToggleButton, "<b>Playback Speed (JVC)</b>\nSelect playback speed, slow-motion, or reverse shuttle.");
             EnsureStatusClipLayoutAndTooltip();
         }
 
@@ -238,6 +259,7 @@ namespace LeSoCo.UI
             }
 
             ApplyTabVisuals();
+            UpdateDrawerExpandButtonVisibility();
             if (immediate || !Application.isPlaying)
             {
                 ApplySideSheetImmediate(IsSideSheetOpen);
@@ -250,6 +272,7 @@ namespace LeSoCo.UI
         {
             IsSideSheetOpen = open;
             ApplyTabVisuals();
+            UpdateDrawerExpandButtonVisibility();
             if (immediate || !Application.isPlaying)
             {
                 ApplySideSheetImmediate(open);
@@ -283,9 +306,171 @@ namespace LeSoCo.UI
             }
             if (jogPopoverToggleText != null)
             {
-                jogPopoverToggleText.text = open ? "Dial ^" : "Dial v";
+                jogPopoverToggleText.text = "Speed";
                 jogPopoverToggleText.color = ModernUITheme.AppleTextPrimary;
             }
+            if (jogPopoverChevronRect != null)
+            {
+                jogPopoverChevronRect.localRotation = open ? Quaternion.Euler(0f, 0f, 180f) : Quaternion.identity;
+            }
+        }
+
+        private void EnsureJvcSpeedDropdown()
+        {
+            if (jogPopoverToggleButton != null && jogPopoverChevronRect == null)
+            {
+                Transform existingIcon = jogPopoverToggleButton.transform.Find("Chevron_Badge/Chevron_Icon");
+                if (existingIcon != null)
+                {
+                    jogPopoverChevronRect = existingIcon as RectTransform;
+                }
+                else
+                {
+                    RectTransform toggleRect = jogPopoverToggleButton.GetComponent<RectTransform>();
+                    if (toggleRect != null && toggleRect.sizeDelta.x < 96f)
+                    {
+                        toggleRect.sizeDelta = new Vector2(96f, toggleRect.sizeDelta.y);
+                        var le = jogPopoverToggleButton.GetComponent<LayoutElement>();
+                        if (le != null)
+                        {
+                            le.minWidth = 96f;
+                            le.preferredWidth = 96f;
+                        }
+                    }
+
+                    if (jogPopoverToggleText != null)
+                    {
+                        jogPopoverToggleText.text = "Speed";
+                        jogPopoverToggleText.alignment = TextAlignmentOptions.Left;
+                        jogPopoverToggleText.rectTransform.offsetMin = new Vector2(14f, 0f);
+                        jogPopoverToggleText.rectTransform.offsetMax = new Vector2(-34f, 0f);
+                    }
+
+                    GameObject badgeGO = new GameObject("Chevron_Badge", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                    badgeGO.transform.SetParent(jogPopoverToggleButton.transform, false);
+                    RectTransform badgeRect = badgeGO.GetComponent<RectTransform>();
+                    badgeRect.anchorMin = new Vector2(1f, 0.5f);
+                    badgeRect.anchorMax = new Vector2(1f, 0.5f);
+                    badgeRect.pivot = new Vector2(1f, 0.5f);
+                    badgeRect.anchoredPosition = new Vector2(-7f, 0f);
+                    badgeRect.sizeDelta = new Vector2(22f, 22f);
+                    ModernUITheme.ApplyAppleInnerCard(badgeGO, new Color(1f, 1f, 1f, 0.14f));
+                    badgeGO.GetComponent<Image>().raycastTarget = false;
+
+                    GameObject iconGO = new GameObject("Chevron_Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                    iconGO.transform.SetParent(badgeGO.transform, false);
+                    RectTransform iconRect = iconGO.GetComponent<RectTransform>();
+                    iconRect.anchorMin = new Vector2(0.5f, 0.5f);
+                    iconRect.anchorMax = new Vector2(0.5f, 0.5f);
+                    iconRect.pivot = new Vector2(0.5f, 0.5f);
+                    iconRect.sizeDelta = new Vector2(13f, 13f);
+                    Image iconImg = iconGO.GetComponent<Image>();
+                    iconImg.sprite = ModernUITheme.GetVectorDropdownArrowSprite();
+                    iconImg.color = ModernUITheme.AppleTextPrimary;
+                    iconImg.preserveAspect = true;
+                    iconImg.raycastTarget = false;
+
+                    jogPopoverChevronRect = iconRect;
+                    jogPopoverChevronRect.localRotation = IsJogPopoverOpen ? Quaternion.Euler(0f, 0f, 180f) : Quaternion.identity;
+                }
+            }
+            else if (jogPopoverToggleText != null && (jogPopoverToggleText.text.Contains("Dial") || jogPopoverToggleText.text.Contains(" v") || jogPopoverToggleText.text.Contains(" ^")))
+            {
+                jogPopoverToggleText.text = "Speed";
+            }
+
+            if (jogPopoverRoot == null) return;
+            if (jogPopoverRoot.GetComponent<JvcSpeedDropdownController>() != null) return;
+
+            // Runtime upgrade from legacy circular Jog-Shuttle Dial to clean JVC Speed dropdown
+            for (int i = jogPopoverRoot.transform.childCount - 1; i >= 0; i--)
+            {
+                Transform child = jogPopoverRoot.transform.GetChild(i);
+                if (Application.isPlaying) Destroy(child.gameObject);
+                else DestroyImmediate(child.gameObject);
+            }
+
+            RectTransform popRect = jogPopoverRoot.GetComponent<RectTransform>();
+            if (popRect != null)
+            {
+                popRect.sizeDelta = new Vector2(236f, 434f);
+            }
+
+            JvcSpeedDropdownController speedCtrl = jogPopoverRoot.AddComponent<JvcSpeedDropdownController>();
+            speedCtrl.replayManager = FindFirstObjectByType<ReplayManager>(FindObjectsInactive.Include);
+
+            GameObject listGO = new GameObject("Speed_Options_List", typeof(RectTransform), typeof(VerticalLayoutGroup));
+            listGO.transform.SetParent(jogPopoverRoot.transform, false);
+            RectTransform listRect = listGO.GetComponent<RectTransform>();
+            listRect.anchorMin = Vector2.zero;
+            listRect.anchorMax = Vector2.one;
+            listRect.offsetMin = Vector2.zero;
+            listRect.offsetMax = Vector2.zero;
+
+            VerticalLayoutGroup vlg = listGO.GetComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(8, 8, 8, 8);
+            vlg.spacing = 2f;
+            vlg.childControlWidth = true;
+            vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true;
+            vlg.childForceExpandHeight = false;
+
+            var entries = JvcSpeedDropdownController.DefaultEntries;
+            for (int i = 0; i < entries.Length; i++)
+            {
+                var entry = entries[i];
+                GameObject rowGO = new GameObject($"Speed_Option_{i}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+                rowGO.transform.SetParent(listGO.transform, false);
+
+                var rowLE = rowGO.GetComponent<LayoutElement>();
+                rowLE.minHeight = 30f;
+                rowLE.preferredHeight = 30f;
+
+                ModernUITheme.ApplyApplePill(rowGO, new Color(1f, 1f, 1f, 0.03f));
+                Image rowImg = rowGO.GetComponent<Image>();
+                Button rowBtn = rowGO.GetComponent<Button>();
+
+                HorizontalLayoutGroup rowHlg = rowGO.GetComponent<HorizontalLayoutGroup>();
+                rowHlg.padding = new RectOffset(12, 10, 0, 0);
+                rowHlg.spacing = 6f;
+                rowHlg.childAlignment = TextAnchor.MiddleLeft;
+                rowHlg.childControlWidth = true;
+                rowHlg.childControlHeight = true;
+                rowHlg.childForceExpandWidth = false;
+                rowHlg.childForceExpandHeight = true;
+
+                GameObject lblGO = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI), typeof(LayoutElement));
+                lblGO.transform.SetParent(rowGO.transform, false);
+                lblGO.GetComponent<LayoutElement>().flexibleWidth = 1f;
+                TextMeshProUGUI lbl = lblGO.GetComponent<TextMeshProUGUI>();
+                lbl.text = entry.label;
+                lbl.fontSize = 13f;
+                lbl.color = ModernUITheme.AppleTextSecondary;
+                lbl.alignment = TextAlignmentOptions.Left;
+                lbl.raycastTarget = false;
+
+                GameObject chkGO = new GameObject("Check", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI), typeof(LayoutElement));
+                chkGO.transform.SetParent(rowGO.transform, false);
+                var chkLE = chkGO.GetComponent<LayoutElement>();
+                chkLE.minWidth = 18f;
+                chkLE.preferredWidth = 18f;
+                TextMeshProUGUI check = chkGO.GetComponent<TextMeshProUGUI>();
+                check.text = "";
+                check.fontSize = 13f;
+                check.color = ModernUITheme.AppleBlue;
+                check.fontStyle = FontStyles.Bold;
+                check.alignment = TextAlignmentOptions.Right;
+                check.raycastTarget = false;
+
+                speedCtrl.optionButtons.Add(rowBtn);
+                speedCtrl.optionBackgrounds.Add(rowImg);
+                speedCtrl.optionLabels.Add(lbl);
+                speedCtrl.optionCheckmarks.Add(check);
+                speedCtrl.optionSpeeds.Add(entry.speedMultiplier);
+            }
+
+            speedCtrl.WireOptions();
+            speedCtrl.RefreshSelectionVisuals();
         }
 
         public void RestoreStateImmediate(int tabIndex, bool sheetOpen, bool jogOpen)
@@ -338,6 +523,50 @@ namespace LeSoCo.UI
             {
                 sheetTitleText.text = TabTitles[activeIdx];
             }
+
+            UpdateSideSheetHeight(forceRebuild: true);
+        }
+
+        private void UpdateDrawerExpandButtonVisibility()
+        {
+            if (drawerExpandButton != null)
+            {
+                drawerExpandButton.gameObject.SetActive(!IsSideSheetOpen);
+            }
+        }
+
+        private Button CreateRuntimeDrawerExpandButton(Transform canvasTransform)
+        {
+            GameObject btnGO = new GameObject("Btn_DrawerExpand", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            btnGO.transform.SetParent(canvasTransform, false);
+
+            RectTransform rect = btnGO.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(20f, -90f);
+            rect.sizeDelta = new Vector2(36f, 36f);
+
+            ModernUITheme.ApplyAppleCircle(btnGO, ModernUITheme.AppleGlassBg, ModernUITheme.AppleGlassBorder);
+
+            GameObject lblGO = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            lblGO.transform.SetParent(btnGO.transform, false);
+            RectTransform lblRect = lblGO.GetComponent<RectTransform>();
+            lblRect.anchorMin = Vector2.zero;
+            lblRect.anchorMax = Vector2.one;
+            lblRect.offsetMin = Vector2.zero;
+            lblRect.offsetMax = Vector2.zero;
+
+            TextMeshProUGUI tmp = lblGO.GetComponent<TextMeshProUGUI>();
+            tmp.text = "\u203A";
+            tmp.fontSize = 18f;
+            tmp.color = ModernUITheme.AppleTextPrimary;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.raycastTarget = false;
+
+            btnGO.SetActive(!IsSideSheetOpen);
+            return btnGO.GetComponent<Button>();
         }
 
         private void ApplySideSheetImmediate(bool open)
@@ -347,9 +576,12 @@ namespace LeSoCo.UI
 
             if (sideSheetRect != null)
             {
+                EnsureTopLeftSideSheetAnchor();
                 Vector2 pos = sideSheetRect.anchoredPosition;
                 pos.x = currentSheetX;
+                pos.y = -82f;
                 sideSheetRect.anchoredPosition = pos;
+                UpdateSideSheetHeight(forceRebuild: true);
             }
 
             if (sideSheetCanvasGroup != null)
@@ -358,11 +590,63 @@ namespace LeSoCo.UI
                 sideSheetCanvasGroup.interactable = open;
                 sideSheetCanvasGroup.blocksRaycasts = open;
             }
+
+            UpdateDrawerExpandButtonVisibility();
+        }
+
+        private void EnsureTopLeftSideSheetAnchor()
+        {
+            if (sideSheetRect == null) return;
+            if (sideSheetRect.anchorMin != new Vector2(0f, 1f) ||
+                sideSheetRect.anchorMax != new Vector2(0f, 1f) ||
+                sideSheetRect.pivot != new Vector2(0f, 1f))
+            {
+                sideSheetRect.anchorMin = new Vector2(0f, 1f);
+                sideSheetRect.anchorMax = new Vector2(0f, 1f);
+                sideSheetRect.pivot = new Vector2(0f, 1f);
+            }
+        }
+
+        public void UpdateSideSheetHeight(bool forceRebuild = false)
+        {
+            if (sideSheetRect == null) return;
+            EnsureTopLeftSideSheetAnchor();
+
+            if (cachedBodyContentRect == null)
+            {
+                cachedBodyContentRect = sideSheetRect.Find("Sheet_Scroll/Viewport/Body_Content") as RectTransform;
+            }
+            if (cachedCanvasRect == null && sideSheetRect.parent != null)
+            {
+                cachedCanvasRect = sideSheetRect.parent as RectTransform;
+            }
+            if (cachedBodyContentRect == null) return;
+
+            if (forceRebuild)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(cachedBodyContentRect);
+            }
+
+            float bodyHeight = LayoutUtility.GetPreferredHeight(cachedBodyContentRect);
+            float desiredHeight = 54f + 8f + bodyHeight;
+            float canvasHeight = cachedCanvasRect != null && cachedCanvasRect.rect.height > 0f
+                ? cachedCanvasRect.rect.height
+                : 1080f;
+            float maxAllowedHeight = Mathf.Max(200f, canvasHeight - 210f);
+            float targetHeight = Mathf.Clamp(desiredHeight, 120f, maxAllowedHeight);
+
+            Vector2 size = sideSheetRect.sizeDelta;
+            if (Mathf.Abs(size.y - targetHeight) > 0.5f)
+            {
+                size.y = targetHeight;
+                sideSheetRect.sizeDelta = size;
+            }
         }
 
         private void Update()
         {
             UpdateSideSheetAnimation();
+            UpdateSideSheetHeight();
             UpdateStatusPill();
         }
 
