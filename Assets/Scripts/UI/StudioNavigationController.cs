@@ -71,6 +71,7 @@ namespace LeSoCo.UI
         private ReplayManager cachedReplayManager;
         private float currentSheetX;
         private float currentSheetAlpha = 1f;
+        private string lastStatusClipTooltip;
 
         private static readonly string[] TabTitles = new string[]
         {
@@ -177,6 +178,43 @@ namespace LeSoCo.UI
             TooltipTrigger.SetTooltip(zenModeButton, "<b>Focus Mode</b>\nHide all UI controls for an unobstructed view (press Esc to exit).");
             TooltipTrigger.SetTooltip(quitButton, "<b>Quit LeSoCo</b>\nExit the application cleanly.");
             TooltipTrigger.SetTooltip(jogPopoverToggleButton, "<b>Jog-Shuttle Dial</b>\nOpen precision frame-by-frame jog wheel and variable-speed shuttle dial.");
+            EnsureStatusClipLayoutAndTooltip();
+        }
+
+        private void EnsureStatusClipLayoutAndTooltip()
+        {
+            if (statusClipText == null) return;
+
+            statusClipText.overflowMode = TextOverflowModes.Ellipsis;
+            statusClipText.enableWordWrapping = false;
+            statusClipText.raycastTarget = true;
+
+            LayoutElement clipLE = statusClipText.GetComponent<LayoutElement>() ?? statusClipText.gameObject.AddComponent<LayoutElement>();
+            clipLE.minWidth = 40f;
+            clipLE.preferredWidth = 178f;
+            clipLE.flexibleWidth = 1f;
+            clipLE.preferredHeight = 24f;
+
+            if (statusClipText.transform.parent != null)
+            {
+                HorizontalLayoutGroup parentHlg = statusClipText.transform.parent.GetComponent<HorizontalLayoutGroup>();
+                if (parentHlg != null)
+                {
+                    parentHlg.childControlWidth = true;
+                }
+            }
+
+            string initialTitle = string.IsNullOrWhiteSpace(statusClipText.text) ? "No Clip Loaded" : statusClipText.text;
+            UpdateStatusClipTooltip(initialTitle);
+        }
+
+        private void UpdateStatusClipTooltip(string fullTitle)
+        {
+            if (statusClipText == null || string.IsNullOrWhiteSpace(fullTitle)) return;
+            if (string.Equals(lastStatusClipTooltip, fullTitle, System.StringComparison.Ordinal)) return;
+
+            lastStatusClipTooltip = fullTitle;
+            TooltipTrigger.SetTooltip(statusClipText.gameObject, fullTitle);
         }
 
         public void OnTabButtonClicked(StudioTab tab)
@@ -399,6 +437,7 @@ namespace LeSoCo.UI
                 {
                     statusClipText.text = cleaned;
                 }
+                UpdateStatusClipTooltip(cleaned);
             }
 
             if (cachedDashboard != null)
