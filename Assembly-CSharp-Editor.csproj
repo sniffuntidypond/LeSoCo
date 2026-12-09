@@ -74,6 +74,7 @@
     <Compile Include="Assets\Scripts\Editor\KickStageDetectorTests.cs" />
     <Compile Include="Assets\Scripts\Editor\PlaybackFlickerFixTests.cs" />
     <Compile Include="Assets\Scripts\Editor\VideoEditorMotionStageNavigationTests.cs" />
+    <Compile Include="Assets\Scripts\Editor\RecordingFrameRateTests.cs" />
     <Compile Include="Assets\Scripts\Editor\AnnotationToolboxBuilder.cs" />
     <Compile Include="Assets\Scripts\Editor\VideoEditorSceneBuilder.cs" />
     <Compile Include="Assets\Reallusion\CCiC Unity Tools\Editor\CameraProxyEditor.cs" />

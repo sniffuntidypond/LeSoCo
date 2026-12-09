@@ -6454,7 +6454,7 @@ namespace LeSoCo.VideoEditor
 
             GameObject s1 = CreateRuntimeText("S1", "Format: LeSoCo Kinematics (.lsc)", specsCard.transform, 11, ModernUITheme.TextSecondary, font);
             s1.GetComponent<RectTransform>().anchoredPosition = new Vector2(10, 18);
-            GameObject s2 = CreateRuntimeText("S2", "Sensor Rig: 12 IMUs • 60 FPS", specsCard.transform, 11, ModernUITheme.TextSecondary, font);
+            GameObject s2 = CreateRuntimeText("S2", "Sensor Rig: 12 IMUs • 60 / 120 FPS", specsCard.transform, 11, ModernUITheme.TextSecondary, font);
             s2.GetComponent<RectTransform>().anchoredPosition = new Vector2(10, -2);
             GameObject s3 = CreateRuntimeText("S3", "Rig: Unity Humanoid Compatible", specsCard.transform, 11, ModernUITheme.TextMuted, font);
             s3.GetComponent<RectTransform>().anchoredPosition = new Vector2(10, -22);

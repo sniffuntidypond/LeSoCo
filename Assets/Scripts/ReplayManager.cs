@@ -1679,7 +1679,7 @@ public class ReplayManager : MonoBehaviour
                 maxFrame = Mathf.Max(1, activeBufCount - 1);
             }
 
-            float targetFps = (dataBuffer != null && dataBuffer.targetFPS > 0) ? dataBuffer.targetFPS : 60f;
+            float targetFps = GetActivePlaybackFPS();
             floatFrameIndex += (Time.deltaTime * targetFps) * playbackSpeedMultiplier;
 
             if (maxFrame > minFrame)
@@ -1704,6 +1704,24 @@ public class ReplayManager : MonoBehaviour
                 ScrubToFrame(newIntFrame);
             }
         }
+    }
+
+    /// <summary>
+    /// Returns the native FPS of the currently active clip (Trainee or Coach), falling back to dataBuffer.targetFPS or 60 FPS.
+    /// </summary>
+    public float GetActivePlaybackFPS()
+    {
+        var fileMgr = LeSoCo.Serialization.MotionFileManager.Instance ?? FindFirstObjectByType<LeSoCo.Serialization.MotionFileManager>(FindObjectsInactive.Include);
+        if (fileMgr != null)
+        {
+            bool coachModeNow = IsCoachModeActive();
+            var activeClip = coachModeNow ? fileMgr.CurrentCoachStandard : fileMgr.CurrentTraineeAttempt;
+            if (activeClip != null && activeClip.metadata != null && activeClip.metadata.fps > 0f)
+            {
+                return activeClip.metadata.fps;
+            }
+        }
+        return (dataBuffer != null && dataBuffer.targetFPS > 0f) ? dataBuffer.targetFPS : 60f;
     }
 
     public void TogglePlay()

@@ -13,10 +13,17 @@ namespace LeSoCo.UI
     {
         public enum RecordTargetMode { Trainee, Coach }
 
+        public const string PREF_KEY_RECORDING_FPS = "LeSoCo_RecordingFPS";
+
         [Header("Target Mode")]
         public RecordTargetMode currentTargetMode = RecordTargetMode.Coach;
         public Button traineeModeButton;
         public Button coachModeButton;
+
+        [Header("Frame Rate")]
+        public float selectedRecordingFPS = 60f;
+        public Button fps60Button;
+        public Button fps120Button;
 
         [Header("Record Controls")]
         public Button recordButton;
@@ -87,6 +94,24 @@ namespace LeSoCo.UI
                 coachModeButton.onClick.AddListener(() => SetRecordTargetMode(RecordTargetMode.Coach));
             }
             UpdateModeButtonVisuals();
+
+            selectedRecordingFPS = PlayerPrefs.GetFloat(PREF_KEY_RECORDING_FPS, 60f) >= 90f ? 120f : 60f;
+            if (fps60Button != null)
+            {
+                fps60Button.onClick.RemoveAllListeners();
+                fps60Button.onClick.AddListener(() => SetRecordingFPS(60f));
+            }
+            if (fps120Button != null)
+            {
+                fps120Button.onClick.RemoveAllListeners();
+                fps120Button.onClick.AddListener(() => SetRecordingFPS(120f));
+            }
+            UpdateFpsButtonVisuals();
+            var initialRingBuffer = GetRingBuffer();
+            if (initialRingBuffer != null)
+            {
+                initialRingBuffer.SetTargetFPS(selectedRecordingFPS);
+            }
             var initialRm = GetReplayManager();
             if (initialRm != null)
             {
@@ -1050,6 +1075,7 @@ namespace LeSoCo.UI
 
             if (IsAppleStudioLayout())
             {
+                ResolveAppleStudioFpsSelectorUI();
                 return;
             }
 
@@ -1166,6 +1192,30 @@ namespace LeSoCo.UI
                             traineeModeButton = modeRow.Find("Trainee_Mode_Button")?.GetComponent<Button>();
                         if (coachModeButton == null)
                             coachModeButton = modeRow.Find("Coach_Mode_Button")?.GetComponent<Button>();
+                    }
+
+                    var fpsRow = contentContainer.Find("FPS_Selector_Row");
+                    if (fpsRow == null)
+                    {
+                        fpsRow = CreateFpsSelectorRow(contentContainer);
+                    }
+                    else
+                    {
+                        var le = fpsRow.GetComponent<LayoutElement>();
+                        if (le != null) { le.minHeight = 28; le.preferredHeight = 28; }
+                        foreach (Transform child in fpsRow)
+                        {
+                            var childLe = child.GetComponent<LayoutElement>();
+                            if (childLe != null) { childLe.minHeight = 28; childLe.preferredHeight = 28; }
+                        }
+                    }
+
+                    if (fpsRow != null)
+                    {
+                        if (fps60Button == null)
+                            fps60Button = fpsRow.Find("FPS_60_Button")?.GetComponent<Button>();
+                        if (fps120Button == null)
+                            fps120Button = fpsRow.Find("FPS_120_Button")?.GetComponent<Button>();
                     }
                 }
 
@@ -1340,6 +1390,193 @@ namespace LeSoCo.UI
 
             btn.onClick.AddListener(onClick);
             return btn;
+        }
+
+        private void ResolveAppleStudioFpsSelectorUI()
+        {
+            Transform tabRoot = dashboardPanelRoot != null
+                ? dashboardPanelRoot.transform
+                : (traineeModeButton != null && traineeModeButton.transform.parent != null ? traineeModeButton.transform.parent.parent : null);
+            if (tabRoot == null) return;
+
+            Transform existingTrack = tabRoot.Find("FPS_Segmented_Track");
+            if (existingTrack != null)
+            {
+                if (fps60Button == null) fps60Button = existingTrack.Find("FPS_60_Button")?.GetComponent<Button>();
+                if (fps120Button == null) fps120Button = existingTrack.Find("FPS_120_Button")?.GetComponent<Button>();
+                return;
+            }
+
+            if (fps60Button != null && fps120Button != null) return;
+
+            GameObject segCard = new GameObject("FPS_Segmented_Track", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+            segCard.transform.SetParent(tabRoot, false);
+
+            Transform modeTrack = tabRoot.Find("Mode_Segmented_Track");
+            if (modeTrack != null)
+            {
+                segCard.transform.SetSiblingIndex(modeTrack.GetSiblingIndex() + 1);
+            }
+
+            LayoutElement trackLe = segCard.GetComponent<LayoutElement>();
+            trackLe.preferredHeight = 36f;
+            trackLe.minHeight = 36f;
+            ModernUITheme.ApplyApplePill(segCard, ModernUITheme.ApplePillTrack, ModernUITheme.AppleDivider);
+
+            HorizontalLayoutGroup segHlg = segCard.GetComponent<HorizontalLayoutGroup>();
+            segHlg.padding = new RectOffset(4, 4, 4, 4);
+            segHlg.spacing = 4f;
+            segHlg.childControlWidth = true;
+            segHlg.childControlHeight = true;
+            segHlg.childForceExpandWidth = true;
+            segHlg.childForceExpandHeight = true;
+
+            fps60Button = CreateAppleFpsPillButton("FPS_60_Button", "60 FPS", segCard.transform, 28f);
+            fps120Button = CreateAppleFpsPillButton("FPS_120_Button", "120 FPS", segCard.transform, 28f);
+            TooltipTrigger.SetTooltip(fps60Button.gameObject, "<b>60 FPS Recording</b>\nStandard 60 frames per second capture session.");
+            TooltipTrigger.SetTooltip(fps120Button.gameObject, "<b>120 FPS Recording</b>\nHigh-speed 120 FPS capture for smoother JVC speed tuning and Motion Editor slow-motion playback.");
+        }
+
+        private Button CreateAppleFpsPillButton(string name, string label, Transform parent, float height)
+        {
+            GameObject btnGO = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(LayoutElement));
+            btnGO.transform.SetParent(parent, false);
+
+            LayoutElement le = btnGO.GetComponent<LayoutElement>();
+            le.minHeight = height;
+            le.preferredHeight = height;
+            le.flexibleWidth = 1f;
+
+            Button btn = btnGO.GetComponent<Button>();
+            ModernUITheme.ApplyApplePill(btnGO, ModernUITheme.ApplePillInactive, ModernUITheme.AppleDivider);
+
+            GameObject textGO = new GameObject("Text", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            textGO.transform.SetParent(btnGO.transform, false);
+            TextMeshProUGUI tmp = textGO.GetComponent<TextMeshProUGUI>();
+            tmp.text = label;
+            tmp.fontSize = 12.5f;
+            tmp.fontStyle = FontStyles.Normal;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = ModernUITheme.AppleTextSecondary;
+            tmp.raycastTarget = false;
+
+            RectTransform rect = textGO.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.sizeDelta = Vector2.zero;
+
+            return btn;
+        }
+
+        private Transform CreateFpsSelectorRow(Transform contentContainer)
+        {
+            GameObject rowGO = new GameObject("FPS_Selector_Row", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+            rowGO.transform.SetParent(contentContainer, false);
+
+            Transform recRow = contentContainer.Find("Record_Row");
+            if (recRow != null)
+            {
+                rowGO.transform.SetSiblingIndex(recRow.GetSiblingIndex());
+            }
+
+            HorizontalLayoutGroup hlg = rowGO.GetComponent<HorizontalLayoutGroup>();
+            hlg.spacing = 10;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = true;
+            hlg.childForceExpandWidth = true;
+            hlg.childForceExpandHeight = false;
+            hlg.padding = new RectOffset(10, 10, 0, 0);
+
+            LayoutElement le = rowGO.GetComponent<LayoutElement>();
+            le.minHeight = 28;
+            le.preferredHeight = 28;
+
+            fps60Button = CreateModeButton("FPS_60_Button", "60 FPS", rowGO.transform, () => SetRecordingFPS(60f));
+            fps120Button = CreateModeButton("FPS_120_Button", "120 FPS", rowGO.transform, () => SetRecordingFPS(120f));
+
+            foreach (Transform child in rowGO.transform)
+            {
+                var childLe = child.GetComponent<LayoutElement>();
+                if (childLe != null) { childLe.minHeight = 28; childLe.preferredHeight = 28; }
+                var tmp = child.GetComponentInChildren<TextMeshProUGUI>();
+                if (tmp != null) tmp.fontSize = 13;
+            }
+
+            TooltipTrigger.SetTooltip(fps60Button.gameObject, "<b>60 FPS Recording</b>\nStandard 60 frames per second capture session.");
+            TooltipTrigger.SetTooltip(fps120Button.gameObject, "<b>120 FPS Recording</b>\nHigh-speed 120 FPS capture for smoother JVC speed tuning and Motion Editor slow-motion playback.");
+
+            return rowGO.transform;
+        }
+
+        public void SetRecordingFPS(float fps)
+        {
+            float normalizedFps = fps >= 90f ? 120f : 60f;
+            var ringBuffer = GetRingBuffer();
+            if (ringBuffer != null && ringBuffer.isManualRecording)
+            {
+                ShowStatus("Stop recording before changing frame rate.", Color.yellow);
+                return;
+            }
+
+            selectedRecordingFPS = normalizedFps;
+            PlayerPrefs.SetFloat(PREF_KEY_RECORDING_FPS, selectedRecordingFPS);
+            PlayerPrefs.Save();
+
+            if (ringBuffer != null)
+            {
+                ringBuffer.SetTargetFPS(selectedRecordingFPS);
+            }
+
+            UpdateFpsButtonVisuals();
+            ShowStatus($"Recording frame rate: {selectedRecordingFPS:F0} FPS{(selectedRecordingFPS > 60f ? " (Smooth Slow-Mo)" : "")}.", Color.cyan);
+        }
+
+        public void UpdateFpsButtonVisuals()
+        {
+            bool is120 = selectedRecordingFPS >= 90f;
+            bool isApple = IsAppleStudioLayout();
+
+            if (fps60Button != null)
+            {
+                var img = fps60Button.GetComponent<Image>();
+                if (img != null)
+                {
+                    img.color = !is120
+                        ? ModernUITheme.BtnTraineeActive
+                        : (isApple ? ModernUITheme.ApplePillInactive : ModernUITheme.BtnInactiveMode);
+                }
+                var txt = fps60Button.GetComponentInChildren<TextMeshProUGUI>();
+                if (txt != null)
+                {
+                    txt.color = !is120 ? ModernUITheme.TextPrimary : ModernUITheme.TextSecondary;
+                    if (isApple) txt.fontStyle = !is120 ? FontStyles.Bold : FontStyles.Normal;
+                }
+                if (!isApple)
+                {
+                    ModernUITheme.ApplyButtonOutline(fps60Button.gameObject, !is120 ? new Color(0.01f, 0.52f, 0.78f, 0.6f) : ModernUITheme.BtnSlateBorder);
+                }
+            }
+
+            if (fps120Button != null)
+            {
+                var img = fps120Button.GetComponent<Image>();
+                if (img != null)
+                {
+                    img.color = is120
+                        ? ModernUITheme.BtnTraineeActive
+                        : (isApple ? ModernUITheme.ApplePillInactive : ModernUITheme.BtnInactiveMode);
+                }
+                var txt = fps120Button.GetComponentInChildren<TextMeshProUGUI>();
+                if (txt != null)
+                {
+                    txt.color = is120 ? ModernUITheme.TextPrimary : ModernUITheme.TextSecondary;
+                    if (isApple) txt.fontStyle = is120 ? FontStyles.Bold : FontStyles.Normal;
+                }
+                if (!isApple)
+                {
+                    ModernUITheme.ApplyButtonOutline(fps120Button.gameObject, is120 ? new Color(0.01f, 0.52f, 0.78f, 0.6f) : ModernUITheme.BtnSlateBorder);
+                }
+            }
         }
 
         public bool HasCoachMotionData()
@@ -2762,10 +2999,11 @@ namespace LeSoCo.UI
                 bool isCoach = currentTargetMode == RecordTargetMode.Coach;
                 if (isCoach) CoachTraineeSplitScreenController.ClearCoachAutoDetectHandoff();
                 else CoachTraineeSplitScreenController.ClearTraineeAutoDetectHandoff();
+                ringBuffer.SetTargetFPS(selectedRecordingFPS);
                 ringBuffer.StartRecordingUI(isCoach);
                 UpdateRecordingGlowVisuals(true);
-                ShowStatus(isCoach ? "RECORDING COACH BENCHMARK... Click Stop (■) when finished." : "RECORDING TRAINEE ATTEMPT... Click Stop (■) when finished.", Color.red);
-                Debug.Log($"[RecordingDashboard] Started recording stream. Target: {(isCoach ? "Coach Standard" : "Trainee Attempt")}.");
+                ShowStatus(isCoach ? $"RECORDING COACH BENCHMARK @ {selectedRecordingFPS:F0} FPS... Click Stop (■) when finished." : $"RECORDING TRAINEE ATTEMPT @ {selectedRecordingFPS:F0} FPS... Click Stop (■) when finished.", Color.red);
+                Debug.Log($"[RecordingDashboard] Started recording stream @ {selectedRecordingFPS:F0} FPS. Target: {(isCoach ? "Coach Standard" : "Trainee Attempt")}.");
             }
             else
             {
@@ -2809,13 +3047,13 @@ namespace LeSoCo.UI
                         }
                     }
 
+                    float fps = ringBuffer.targetFPS > 0f ? ringBuffer.targetFPS : 60f;
                     ShowStatus(
                         isCoach
-                            ? $"COACH CAPTURED ({capturedFrames} frames, Unsaved) - Press ▶ to Play or SAVE to save"
-                            : $"TRAINEE CAPTURED ({capturedFrames} frames, Unsaved) - Press ▶ to Play or SAVE to save",
+                            ? $"COACH CAPTURED ({capturedFrames} frames @ {fps:F0} FPS, Unsaved) - Press ▶ to Play or SAVE to save"
+                            : $"TRAINEE CAPTURED ({capturedFrames} frames @ {fps:F0} FPS, Unsaved) - Press ▶ to Play or SAVE to save",
                         Color.cyan);
 
-                    float fps = ringBuffer.targetFPS > 0f ? ringBuffer.targetFPS : 60f;
                     float durationSec = capturedFrames / fps;
                     SaveReminderPrompt.Show(isCoach, capturedFrames, durationSec, OnSaveWithFileManagerClicked);
                 }

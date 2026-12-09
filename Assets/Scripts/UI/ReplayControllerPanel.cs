@@ -1242,7 +1242,9 @@ namespace LeSoCo.UI
                 }
             }
 
-            float fps = (ringBuffer != null && ringBuffer.targetFPS > 0) ? ringBuffer.targetFPS : 60f;
+            float fps = replayManager != null
+                ? replayManager.GetActivePlaybackFPS()
+                : ((ringBuffer != null && ringBuffer.targetFPS > 0) ? ringBuffer.targetFPS : 60f);
             var newPose = new KeyPoseData
             {
                 poseID = 1,

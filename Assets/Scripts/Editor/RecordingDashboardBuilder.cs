@@ -238,6 +238,16 @@ namespace LeSoCo.EditorScripts
             dashboard.traineeModeButton = traineeBtn;
             dashboard.coachModeButton = coachBtn;
 
+            // 2.6 FRAME RATE SELECTOR ROW (60 FPS vs 120 FPS)
+            GameObject fpsRow = CreateHorizontalGroup("FPS_Selector_Row", contentGO.transform);
+            fpsRow.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(10, 10, 0, 0);
+            Button fps60Btn = CreateButton("FPS_60_Button", "60 FPS", fpsRow.transform, 28, LeSoCo.UI.ModernUITheme.BtnTraineeActive);
+            AddTooltip(fps60Btn.gameObject, "Standard 60 FPS recording session");
+            Button fps120Btn = CreateButton("FPS_120_Button", "120 FPS", fpsRow.transform, 28, LeSoCo.UI.ModernUITheme.BtnInactiveMode);
+            AddTooltip(fps120Btn.gameObject, "High-speed 120 FPS recording for smoother JVC speed tuning and Motion Editor slow-motion");
+            dashboard.fps60Button = fps60Btn;
+            dashboard.fps120Button = fps120Btn;
+
             // 3. RECORDING CONTROLS (Minimalist)
             GameObject recRow = CreateHorizontalGroup("Record_Row", contentGO.transform);
             recRow.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(30, 30, 0, 0);

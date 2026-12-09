@@ -419,6 +419,28 @@ namespace LeSoCo.EditorScripts
             dashboard.traineeModeButton = traineeBtn;
             dashboard.coachModeButton = coachBtn;
 
+            // 1.5 Recording Frame Rate Segmented Control (60 FPS | 120 FPS)
+            GameObject fpsCard = new GameObject("FPS_Segmented_Track", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+            fpsCard.transform.SetParent(tabGO.transform, false);
+            fpsCard.GetComponent<LayoutElement>().preferredHeight = 36f;
+            fpsCard.GetComponent<LayoutElement>().minHeight = 36f;
+            ModernUITheme.ApplyApplePill(fpsCard, ModernUITheme.ApplePillTrack, ModernUITheme.AppleDivider);
+
+            HorizontalLayoutGroup fpsHlg = fpsCard.GetComponent<HorizontalLayoutGroup>();
+            fpsHlg.padding = new RectOffset(4, 4, 4, 4);
+            fpsHlg.spacing = 4f;
+            fpsHlg.childControlWidth = true;
+            fpsHlg.childControlHeight = true;
+            fpsHlg.childForceExpandWidth = true;
+            fpsHlg.childForceExpandHeight = true;
+
+            Button fps60Btn = CreateFlexPillButton("FPS_60_Button", "60 FPS", fpsCard.transform, 28f, ModernUITheme.BtnTraineeActive, ModernUITheme.AppleTextPrimary, 12.5f);
+            Button fps120Btn = CreateFlexPillButton("FPS_120_Button", "120 FPS", fpsCard.transform, 28f, ModernUITheme.ApplePillInactive, ModernUITheme.AppleTextSecondary, 12.5f);
+            TooltipTrigger.SetTooltip(fps60Btn.gameObject, "<b>60 FPS Recording</b>\nStandard 60 frames per second capture session.");
+            TooltipTrigger.SetTooltip(fps120Btn.gameObject, "<b>120 FPS Recording</b>\nHigh-speed 120 FPS capture for smoother JVC speed tuning and Motion Editor slow-motion playback.");
+            dashboard.fps60Button = fps60Btn;
+            dashboard.fps120Button = fps120Btn;
+
             // 2. Transport Hero Card (Full-capsule Apple pills: Record | Stop | Play)
             GameObject transportCard = CreateInnerCard("Transport_Card", tabGO.transform, 14, 10);
             CreateSectionCaption("Transport_Caption", "SESSION CONTROLS", transportCard.transform);

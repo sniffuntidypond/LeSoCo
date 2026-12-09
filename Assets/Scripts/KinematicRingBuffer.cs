@@ -82,6 +82,10 @@ public class KinematicRingBuffer : MonoBehaviour
     private int impactFrameIndex = -1;
     private float sampleTimer = 0f;
 
+    private int savedVSyncCount = -1;
+    private int savedTargetFrameRate = -1;
+    private bool hasOverriddenAppFrameRate = false;
+
     private bool IsReplayOrGhostAnimator(Animator anim)
     {
         if (anim == null) return true;
@@ -180,7 +184,55 @@ public class KinematicRingBuffer : MonoBehaviour
         {
             lastFootPos = playerAnimator.GetBoneTransform(HumanBodyBones.RightFoot).position;
         }
+        SetTargetFPS(targetFPS);
+    }
+
+    void OnDisable()
+    {
+        RestoreRecordingFrameRateOverride();
+    }
+
+    void OnDestroy()
+    {
+        RestoreRecordingFrameRateOverride();
+    }
+
+    /// <summary>
+    /// Sets the recording sampling frame rate (e.g. 60 or 120 FPS) and updates buffer capacity and overrun window.
+    /// </summary>
+    public void SetTargetFPS(float fps)
+    {
+        targetFPS = Mathf.Clamp(fps, 30f, 240f);
+        overrunFrames = Mathf.RoundToInt(1.5f * targetFPS);
+        sampleTimer = 0f;
         SetBufferDuration(bufferDurationSeconds);
+    }
+
+    private void ApplyRecordingFrameRateOverride()
+    {
+        if (targetFPS > 60f)
+        {
+            if (!hasOverriddenAppFrameRate)
+            {
+                savedVSyncCount = QualitySettings.vSyncCount;
+                savedTargetFrameRate = Application.targetFrameRate;
+                hasOverriddenAppFrameRate = true;
+            }
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = Mathf.RoundToInt(targetFPS);
+        }
+        else
+        {
+            RestoreRecordingFrameRateOverride();
+        }
+    }
+
+    private void RestoreRecordingFrameRateOverride()
+    {
+        if (!hasOverriddenAppFrameRate) return;
+        QualitySettings.vSyncCount = savedVSyncCount;
+        Application.targetFrameRate = savedTargetFrameRate;
+        hasOverriddenAppFrameRate = false;
     }
 
     /// <summary>
@@ -190,6 +242,7 @@ public class KinematicRingBuffer : MonoBehaviour
     {
         bufferDurationSeconds = Mathf.Clamp(seconds, 1f, maxAllowedDurationSeconds);
         maxFrames = Mathf.RoundToInt(bufferDurationSeconds * targetFPS);
+        overrunFrames = Mathf.RoundToInt(1.5f * targetFPS);
         Debug.Log($"[LeSoCo Buffer] Duration updated to {bufferDurationSeconds}s ({maxFrames} frames @ {targetFPS} FPS).");
 
         // Trim buffer if we shrank capacity below current size
@@ -302,8 +355,9 @@ public class KinematicRingBuffer : MonoBehaviour
         }
         else
         {
-            // Safety cap for continuous manual recording (up to 5 mins @ 60 FPS)
-            if (buffer.Count > 18000)
+            // Safety cap for continuous manual recording (up to 5 mins at targetFPS)
+            int manualMaxFrames = Mathf.RoundToInt(300f * Mathf.Max(30f, targetFPS));
+            if (buffer.Count > manualMaxFrames)
             {
                 buffer.RemoveAt(0);
             }
@@ -543,9 +597,11 @@ public class KinematicRingBuffer : MonoBehaviour
         // PASS 1: Outlier & Shock Spike Suppression
         // Detects unphysical sensor jolts (> 14 deg/frame at 60 FPS = 840 deg/s) caused by impact or packet loss
         // -------------------------------------------------------------------------------------------------
-        float shockThreshold = Mathf.Min(spikeThreshold, 14f);
-        int maxTurbulenceWindow = 10;
-        float settledThreshold = 8f;
+        float activeFps = targetFPS > 0f ? targetFPS : 60f;
+        float fpsScale = 60f / activeFps;
+        float shockThreshold = Mathf.Min(spikeThreshold * fpsScale, 14f * fpsScale);
+        int maxTurbulenceWindow = Mathf.Max(10, Mathf.RoundToInt(10f * (activeFps / 60f)));
+        float settledThreshold = 8f * fpsScale;
 
         foreach (HumanBodyBones bone in bonesToFilter)
         {
@@ -907,10 +963,12 @@ public class KinematicRingBuffer : MonoBehaviour
             replayManager.SetCoachMode(isCoach);
         }
 
+        ApplyRecordingFrameRateOverride();
+
         // Immediately capture Frame 0 so recording begins with valid motion data on press
         SampleCurrentFrame();
 
-        Debug.Log($"[RingBuffer] Manual Recording Started (Target: {(isRecordingCoach ? "Coach Standard" : "Trainee Attempt")}, Animator: {(playerAnimator != null ? playerAnimator.gameObject.name : "None")}). Initial frame sampled.");
+        Debug.Log($"[RingBuffer] Manual Recording Started @ {targetFPS:F0} FPS (Target: {(isRecordingCoach ? "Coach Standard" : "Trainee Attempt")}, Animator: {(playerAnimator != null ? playerAnimator.gameObject.name : "None")}). Initial frame sampled.");
     }
 
     public void StopRecordingUI(bool? isCoachOverride = null)
@@ -920,6 +978,7 @@ public class KinematicRingBuffer : MonoBehaviour
         isManualRecording = false;
         isOverrunning = false;
         currentOverrunCount = 0;
+        RestoreRecordingFrameRateOverride();
 
         if (buffer.Count == 0)
         {
@@ -934,13 +993,14 @@ public class KinematicRingBuffer : MonoBehaviour
 
         float fps = targetFPS > 0 ? targetFPS : 60f;
 
-        // Pad ultra-short recordings (< 0.5s) up to 30 frames so playback and timeline scrubbing always have a smooth range
-        if (buffer.Count < 30)
+        // Pad ultra-short recordings (< 0.5s) up to 0.5s of frames so playback and timeline scrubbing always have a smooth range
+        int minFrames = Mathf.Max(30, Mathf.RoundToInt(0.5f * fps));
+        if (buffer.Count < minFrames)
         {
             float dt = 1f / fps;
             var last = buffer[buffer.Count - 1];
             float baseTime = last.timeStamp;
-            int needed = 30 - buffer.Count;
+            int needed = minFrames - buffer.Count;
             for (int p = 1; p <= needed; p++)
             {
                 var padded = last.Clone();
