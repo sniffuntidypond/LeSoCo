@@ -1027,6 +1027,16 @@ public class ReplayManager : MonoBehaviour
             ctrl.rawDataToggle.SetIsOnWithoutNotify(showRaw);
         }
 
+        if (mocopiAvatarScript is Mocopi.Receiver.MocopiAvatar liveMocopi)
+        {
+            liveMocopi.EnforceGroundContact = !showRaw;
+        }
+        var mocopiAvatars = Mocopi.Receiver.MocopiAvatar.Avatars;
+        for (int i = 0; i < mocopiAvatars.Count; i++)
+        {
+            if (mocopiAvatars[i] != null) mocopiAvatars[i].EnforceGroundContact = !showRaw;
+        }
+
         ScrubToFrame(currentFrame);
         Debug.Log($"[ReplayManager] Toggled view: ShowingRawData={showingRawData} (Trainee={reviewBuffer?.Count} frames, Coach={coachBuffer?.Count} frames)");
     }
@@ -1565,26 +1575,7 @@ public class ReplayManager : MonoBehaviour
 
     private void EnforceGroundContact(Animator anim, Transform hips)
     {
-        Transform lFoot = anim.GetBoneTransform(HumanBodyBones.LeftFoot);
-        Transform rFoot = anim.GetBoneTransform(HumanBodyBones.RightFoot);
-        Transform lToes = anim.GetBoneTransform(HumanBodyBones.LeftToes);
-        Transform rToes = anim.GetBoneTransform(HumanBodyBones.RightToes);
-
-        float groundLevel = 0f;
-        float footHeightOffset = 0.08f; // Ankle joint to sole bottom (calibrated for humanoid rig)
-        float toeHeightOffset = 0.025f; // Toe base to sole bottom
-
-        float lowestContact = float.MaxValue;
-        if (lFoot != null) lowestContact = Mathf.Min(lowestContact, lFoot.position.y - footHeightOffset);
-        if (rFoot != null) lowestContact = Mathf.Min(lowestContact, rFoot.position.y - footHeightOffset);
-        if (lToes != null) lowestContact = Mathf.Min(lowestContact, lToes.position.y - toeHeightOffset);
-        if (rToes != null) lowestContact = Mathf.Min(lowestContact, rToes.position.y - toeHeightOffset);
-
-        if (lowestContact < groundLevel)
-        {
-            float penetration = groundLevel - lowestContact;
-            hips.position += Vector3.up * penetration;
-        }
+        LeSoCo.GroundContactUtility.EnforceGroundContact(anim, hips);
     }
 
 
@@ -1804,6 +1795,16 @@ public class ReplayManager : MonoBehaviour
 
     private void LateUpdate()
     {
+        // Real-time ground contact protection for the live character in Polished IMU mode
+        if (!isReviewMode && !showingRawData)
+        {
+            Animator liveAnim = playerAnimator != null ? playerAnimator : replayAvatarAnimator;
+            if (liveAnim != null && liveAnim.gameObject.activeInHierarchy)
+            {
+                LeSoCo.GroundContactUtility.EnforceGroundContact(liveAnim);
+            }
+        }
+
         // This guarantees our rotation and live pose mirroring get the absolute final say, every single frame!
         if (ShouldShowGhost())
         {

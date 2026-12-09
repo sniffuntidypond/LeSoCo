@@ -4793,26 +4793,7 @@ namespace LeSoCo.VideoEditor
 
         private void EnforceGroundContact(Animator anim, Transform hips)
         {
-            Transform lFoot = anim.GetBoneTransform(HumanBodyBones.LeftFoot);
-            Transform rFoot = anim.GetBoneTransform(HumanBodyBones.RightFoot);
-            Transform lToes = anim.GetBoneTransform(HumanBodyBones.LeftToes);
-            Transform rToes = anim.GetBoneTransform(HumanBodyBones.RightToes);
-
-            float groundLevel = 0f;
-            float footHeightOffset = 0.08f;
-            float toeHeightOffset = 0.025f;
-
-            float lowestContact = float.MaxValue;
-            if (lFoot != null) lowestContact = Mathf.Min(lowestContact, lFoot.position.y - footHeightOffset);
-            if (rFoot != null) lowestContact = Mathf.Min(lowestContact, rFoot.position.y - footHeightOffset);
-            if (lToes != null) lowestContact = Mathf.Min(lowestContact, lToes.position.y - toeHeightOffset);
-            if (rToes != null) lowestContact = Mathf.Min(lowestContact, rToes.position.y - toeHeightOffset);
-
-            if (lowestContact < groundLevel)
-            {
-                float penetration = groundLevel - lowestContact;
-                hips.position += Vector3.up * penetration;
-            }
+            LeSoCo.GroundContactUtility.EnforceGroundContact(anim, hips);
         }
 
         private void RenderMonitorFrame(KinematicRingBuffer.FrameData frame, int frameIdx)

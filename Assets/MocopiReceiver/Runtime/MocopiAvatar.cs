@@ -193,6 +193,31 @@ namespace Mocopi.Receiver
         private GameObject avatarRootObj;
 
         /// <summary>
+        /// Prevent character model from clipping beneath the ground plane in real time
+        /// </summary>
+        [Header("Ground Contact")]
+        [SerializeField]
+        private bool enforceGroundContact = true;
+
+        [SerializeField]
+        private float groundClearance = 0.005f;
+
+        [SerializeField]
+        private bool useCustomGroundY = false;
+
+        [SerializeField]
+        private float customGroundY = 0f;
+
+        /// <summary>
+        /// Gets or sets whether real-time ground contact clamping is active on this avatar.
+        /// </summary>
+        public bool EnforceGroundContact
+        {
+            get => this.enforceGroundContact;
+            set => this.enforceGroundContact = value;
+        }
+
+        /// <summary>
         /// Max pose buffering count
         /// </summary>
         private const int BUFFER_COUNT = 256;
@@ -500,6 +525,10 @@ namespace Mocopi.Receiver
             if (this.isSkeletonInitialized)
             {
                 this.UpdateFrameArrivalRate();
+                if (!this.IsLockSkeletonUpdate && this.enforceGroundContact)
+                {
+                    this.ApplyGroundContactProtection();
+                }
             }
         }
 
@@ -981,6 +1010,77 @@ namespace Mocopi.Receiver
             else
             {
                 this.humanPoseHandlerDst.SetHumanPose(ref targetPose);
+            }
+
+            if (this.enforceGroundContact)
+            {
+                this.ApplyGroundContactProtection();
+            }
+        }
+
+        /// <summary>
+        /// Elevates the character's hips in real time if any lower-body or full-body bone
+        /// penetrates below the ground plane.
+        /// </summary>
+        private void ApplyGroundContactProtection()
+        {
+            if (this.Animator == null || !this.Animator.isHuman) return;
+
+            Transform hips = this.Animator.GetBoneTransform(HumanBodyBones.Hips);
+            if (hips == null) return;
+
+            float scaleY = Mathf.Max(0.1f, this.Animator.transform.lossyScale.y);
+            float groundY = (this.useCustomGroundY ? this.customGroundY : this.Animator.transform.position.y) + this.groundClearance;
+
+            float lowest = float.MaxValue;
+            Transform lFoot = this.Animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+            Transform rFoot = this.Animator.GetBoneTransform(HumanBodyBones.RightFoot);
+            Transform lToes = this.Animator.GetBoneTransform(HumanBodyBones.LeftToes);
+            Transform rToes = this.Animator.GetBoneTransform(HumanBodyBones.RightToes);
+
+            float footOffset = 0.085f * scaleY;
+            float toeOffset = 0.03f * scaleY;
+            if (lFoot != null) lowest = Mathf.Min(lowest, lFoot.position.y - footOffset);
+            if (rFoot != null) lowest = Mathf.Min(lowest, rFoot.position.y - footOffset);
+            if (lToes != null) lowest = Mathf.Min(lowest, lToes.position.y - toeOffset);
+            if (rToes != null) lowest = Mathf.Min(lowest, rToes.position.y - toeOffset);
+            if (lFoot != null && lToes != null)
+            {
+                Vector3 lTip = lToes.position + (lToes.position - lFoot.position) * 0.35f;
+                lowest = Mathf.Min(lowest, lTip.y - toeOffset);
+            }
+            if (rFoot != null && rToes != null)
+            {
+                Vector3 rTip = rToes.position + (rToes.position - rFoot.position) * 0.35f;
+                lowest = Mathf.Min(lowest, rTip.y - toeOffset);
+            }
+
+            float kneeOffset = 0.06f * scaleY;
+            float handOffset = 0.04f * scaleY;
+            float torsoOffset = 0.10f * scaleY;
+            float headOffset = 0.12f * scaleY;
+
+            Transform lKnee = this.Animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
+            Transform rKnee = this.Animator.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+            if (lKnee != null) lowest = Mathf.Min(lowest, lKnee.position.y - kneeOffset);
+            if (rKnee != null) lowest = Mathf.Min(lowest, rKnee.position.y - kneeOffset);
+
+            Transform lHand = this.Animator.GetBoneTransform(HumanBodyBones.LeftHand);
+            Transform rHand = this.Animator.GetBoneTransform(HumanBodyBones.RightHand);
+            if (lHand != null) lowest = Mathf.Min(lowest, lHand.position.y - handOffset);
+            if (rHand != null) lowest = Mathf.Min(lowest, rHand.position.y - handOffset);
+
+            lowest = Mathf.Min(lowest, hips.position.y - torsoOffset);
+            Transform spine = this.Animator.GetBoneTransform(HumanBodyBones.Spine);
+            Transform chest = this.Animator.GetBoneTransform(HumanBodyBones.Chest);
+            Transform head = this.Animator.GetBoneTransform(HumanBodyBones.Head);
+            if (spine != null) lowest = Mathf.Min(lowest, spine.position.y - torsoOffset);
+            if (chest != null) lowest = Mathf.Min(lowest, chest.position.y - torsoOffset);
+            if (head != null) lowest = Mathf.Min(lowest, head.position.y - headOffset);
+
+            if (lowest < groundY && lowest > groundY - 10f * scaleY)
+            {
+                hips.position += Vector3.up * (groundY - lowest);
             }
         }
 

@@ -85,6 +85,7 @@
     <Compile Include="Assets\Scripts\Editor\WorkspaceMenuBuilder.cs" />
     <Compile Include="Assets\Scripts\Editor\AnalyticsDashboardBuilder.cs" />
     <Compile Include="Assets\Scripts\Editor\RecordingDashboardBuilder.cs" />
+    <Compile Include="Assets\Scripts\Editor\GroundContactTests.cs" />
     <Compile Include="Assets\Scripts\Editor\SplitScreenAvatarDiagnostics.cs" />
     <Compile Include="Assets\Scripts\Editor\ProjectBuilder.cs" />
     <Compile Include="Assets\Scripts\Editor\AvatarAutoLinker.cs" />

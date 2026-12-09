@@ -1068,21 +1068,7 @@ namespace LeSoCo.UI
 
             if (enforceGroundContact && hips != null)
             {
-                Transform lFoot = anim.GetBoneTransform(HumanBodyBones.LeftFoot);
-                Transform rFoot = anim.GetBoneTransform(HumanBodyBones.RightFoot);
-                Transform lToes = anim.GetBoneTransform(HumanBodyBones.LeftToes);
-                Transform rToes = anim.GetBoneTransform(HumanBodyBones.RightToes);
-
-                float lowestContact = float.MaxValue;
-                if (lFoot != null) lowestContact = Mathf.Min(lowestContact, lFoot.position.y - 0.08f);
-                if (rFoot != null) lowestContact = Mathf.Min(lowestContact, rFoot.position.y - 0.08f);
-                if (lToes != null) lowestContact = Mathf.Min(lowestContact, lToes.position.y - 0.025f);
-                if (rToes != null) lowestContact = Mathf.Min(lowestContact, rToes.position.y - 0.025f);
-
-                if (lowestContact < 0f)
-                {
-                    hips.position += Vector3.up * (-lowestContact);
-                }
+                LeSoCo.GroundContactUtility.EnforceGroundContact(anim, hips);
             }
         }
     }

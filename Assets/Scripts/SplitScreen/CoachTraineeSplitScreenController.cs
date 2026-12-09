@@ -3927,32 +3927,18 @@ namespace LeSoCo.SplitScreen
                 }
                 hips.position = worldHip;
 
-                // Ground floor contact protection: elevate hips in world space so feet do not clip below turf platform.
-                Transform leftFoot = anim.GetBoneTransform(HumanBodyBones.LeftFoot);
-                Transform rightFoot = anim.GetBoneTransform(HumanBodyBones.RightFoot);
-                Transform leftToes = anim.GetBoneTransform(HumanBodyBones.LeftToes);
-                Transform rightToes = anim.GetBoneTransform(HumanBodyBones.RightToes);
-
-                float footOffset = 0.08f * scaleY;
-                float toeOffset = 0.025f * scaleY;
-
-                float lowestContact = float.MaxValue;
-                if (leftFoot != null) lowestContact = Mathf.Min(lowestContact, leftFoot.position.y - footOffset);
-                if (rightFoot != null) lowestContact = Mathf.Min(lowestContact, rightFoot.position.y - footOffset);
-                if (leftToes != null) lowestContact = Mathf.Min(lowestContact, leftToes.position.y - toeOffset);
-                if (rightToes != null) lowestContact = Mathf.Min(lowestContact, rightToes.position.y - toeOffset);
-
+                // Ground floor contact protection: elevate hips in world space so no bone clips below turf platform.
                 float floorTargetY = rootWorldPos.y + 0.005f;
-                if (lowestContact < floorTargetY && lowestContact > rootWorldPos.y - 10f)
+                float lifted = LeSoCo.GroundContactUtility.EnforceGroundContact(anim, hips, 0.005f, rootWorldPos.y);
+                if (lifted <= 0f)
                 {
-                    float penetration = floorTargetY - lowestContact;
-                    hips.position += Vector3.up * penetration;
-                }
-                else if (lowestContact < float.MaxValue && lowestContact > rootWorldPos.y + 0.45f * scaleY)
-                {
-                    // Prevent character from floating high above the studio floor due to uncalibrated hip Y
-                    float excessFloat = lowestContact - floorTargetY;
-                    hips.position -= Vector3.up * excessFloat;
+                    float lowestContact = LeSoCo.GroundContactUtility.ComputeLowestContactY(anim, hips, scaleY);
+                    if (lowestContact < float.MaxValue && lowestContact > rootWorldPos.y + 0.45f * scaleY)
+                    {
+                        // Prevent character from floating high above the studio floor due to uncalibrated hip Y
+                        float excessFloat = lowestContact - floorTargetY;
+                        hips.position -= Vector3.up * excessFloat;
+                    }
                 }
             }
         }
