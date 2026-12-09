@@ -1875,7 +1875,7 @@ namespace LeSoCo.UI
 
             string resolvedTrialName = (trialMeta != null && !string.IsNullOrWhiteSpace(trialMeta.trialName))
                 ? trialMeta.trialName.Trim()
-                : (trialMeta != null ? trialMeta.BuildFormattedTrialName() : "PK_EXP01_S01_NAT_R_UR_T03_v1.0");
+                : (trialMeta != null ? trialMeta.BuildFormattedTrialName() : $"{System.DateTime.Now:yyyy-MM-dd}_{(isCoach ? "Coach" : "Athlete")}_Target-TopRight_Goal_01");
 
             string resolvedAthlete = (trialMeta != null && !string.IsNullOrWhiteSpace(trialMeta.participantPseudonym))
                 ? trialMeta.participantPseudonym.Trim()
@@ -3085,6 +3085,10 @@ namespace LeSoCo.UI
         {
             if (statusText != null)
             {
+                if (IsAppleStudioLayout())
+                {
+                    statusText.alignment = TextAlignmentOptions.Center;
+                }
                 statusText.text = message;
                 Color modernColor = color;
                 if (color == Color.green) modernColor = ModernUITheme.TextAccentMint;
