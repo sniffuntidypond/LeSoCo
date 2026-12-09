@@ -771,7 +771,7 @@ namespace LeSoCo.UI
                 null, "No options", OnTrialNameComponentChanged,
                 fixedOptions: new[] { "High / Over", "Wide Left", "Wide Right", "Top Left", "Top Right", "Center", "Bottom Left", "Bottom Right", "Short / Ground" });
             actualZoneInput = actualZoneCombo.inputField;
-            actualZoneRow = actualZoneInput.transform.parent.parent.gameObject;
+            actualZoneRow = actualZoneInput.transform.parent.gameObject;
 
             failureCauseCombo = CreateHistoryComboRow(
                 formContainerGO.transform, dialogGO.transform, font,
