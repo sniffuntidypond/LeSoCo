@@ -174,9 +174,9 @@ LeSoCo/
 - Windows 11 64-bit workstation
 
 ### Installation & Run
-1. Download the LeSoCo executable file from [Insert download link]
-2. Connect mocopi sensor to mocopi app
-3. Mocopi should immediately connect to LeSoCo
+1. Download the LeSoCo executable file from https://github.com/sniffuntidypond/LeSoCo/releases
+2. Connect mocopi sensor to mocopi app using the on-screen instructions
+3. Mocopi should immediately connect to LeSoCo as long as the IP address is set to local and the port number is 12351
 
 ---
 
