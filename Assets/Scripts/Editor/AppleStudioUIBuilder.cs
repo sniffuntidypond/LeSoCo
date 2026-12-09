@@ -40,6 +40,7 @@ namespace LeSoCo.EditorScripts
             // Clean up any existing Apple Studio containers before rebuilding
             DestroyIfExists(canvas.transform, "Top_Studio_Bar");
             DestroyIfExists(canvas.transform, "Side_Sheet");
+            DestroyIfExists(canvas.transform, "Btn_DrawerExpand");
             DestroyIfExists(canvas.transform, "Bottom_Playback_Dock");
             DestroyIfExists(canvas.transform, "Jog_Popover");
             DestroyIfExists(canvas.transform, "ParkingLot_2x2");
@@ -298,18 +299,28 @@ namespace LeSoCo.EditorScripts
             sheetGO.transform.SetParent(canvasTransform, false);
 
             RectTransform sheetRect = sheetGO.GetComponent<RectTransform>();
-            sheetRect.anchorMin = new Vector2(0f, 0f);
+            sheetRect.anchorMin = new Vector2(0f, 1f);
             sheetRect.anchorMax = new Vector2(0f, 1f);
-            sheetRect.pivot = new Vector2(0f, 0.5f);
-            // Top offset = -82 (below 68px top bar + 14px gap), Bottom offset = +128 (above 114px dock + 14px gap)
-            sheetRect.sizeDelta = new Vector2(360f, -210f);
-            sheetRect.anchoredPosition = new Vector2(20f, 23f);
+            sheetRect.pivot = new Vector2(0f, 1f);
+            // Top offset = -82 (below 68px top bar + 14px gap); height hugs active tab content
+            sheetRect.sizeDelta = new Vector2(360f, 600f);
+            sheetRect.anchoredPosition = new Vector2(20f, -82f);
 
             ModernUITheme.ApplyAppleGlassCard(sheetGO, ModernUITheme.AppleGlassBg, ModernUITheme.AppleGlassBorder, addShadow: true);
             nav.sideSheetRect = sheetRect;
             nav.sideSheetCanvasGroup = sheetGO.GetComponent<CanvasGroup>();
             nav.sheetOpenX = 20f;
             nav.sheetClosedX = -390f;
+
+            // Floating expand arrow button shown when the side sheet is collapsed
+            Button expandBtn = CreateAppleCircleButton("Btn_DrawerExpand", "\u203A", canvasTransform, 36f, ModernUITheme.AppleGlassBg, ModernUITheme.AppleTextPrimary, ModernUITheme.AppleGlassBorder);
+            RectTransform expRect = expandBtn.GetComponent<RectTransform>();
+            expRect.anchorMin = new Vector2(0f, 1f);
+            expRect.anchorMax = new Vector2(0f, 1f);
+            expRect.pivot = new Vector2(0f, 1f);
+            expRect.anchoredPosition = new Vector2(20f, -90f);
+            expandBtn.gameObject.SetActive(false);
+            nav.drawerExpandButton = expandBtn;
 
             // --- Sheet Header (52px) ---
             GameObject headerGO = new GameObject("Sheet_Header", typeof(RectTransform));
@@ -460,14 +471,12 @@ namespace LeSoCo.EditorScripts
 
             CreateHairlineDivider("Session_Divider", transportCard.transform);
 
-            // 3. Plain-English Motion Actions Row (Full-capsule pills: Smooth | Compare | New Session)
+            // 3. Plain-English Motion Actions Row (Full-capsule pill: New Session)
             GameObject actionRow = CreateFlexRow("Action_Row", transportCard.transform, 38f, 8f);
-            Button polishBtn = CreateFlexPillButton("Polish_Button", "Smooth", actionRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 12.5f);
-            Button compareBtn = CreateFlexPillButton("Compare_Button", "Compare", actionRow.transform, 38f, new Color(ModernUITheme.AppleCyan.r, ModernUITheme.AppleCyan.g, ModernUITheme.AppleCyan.b, 0.20f), ModernUITheme.AppleCyan, 12.5f);
             Button resetBtn = CreateFlexPillButton("Reset_Button", "New Session", actionRow.transform, 38f, ModernUITheme.AppleRedTint, ModernUITheme.AppleRed, 12.5f);
 
-            dashboard.polishButton = polishBtn;
-            dashboard.compareButton = compareBtn;
+            dashboard.polishButton = null;
+            dashboard.compareButton = null;
             dashboard.resetButton = resetBtn;
             dashboard.alignButton = resetBtn;
 
@@ -512,7 +521,7 @@ namespace LeSoCo.EditorScripts
 
             // 5. Status Banner
             GameObject statusCard = CreateInnerCard("Status_Card", tabGO.transform, 10, 4);
-            TextMeshProUGUI statusText = CreateText("Status_Text", "Ready — press Record or open a saved .lsc clip.", statusCard.transform, 12f, ModernUITheme.AppleTextSecondary, FontStyles.Normal, TextAlignmentOptions.Left);
+            TextMeshProUGUI statusText = CreateText("Status_Text", "Ready — press Record or open a saved .lsc clip.", statusCard.transform, 12f, ModernUITheme.AppleTextSecondary, FontStyles.Normal, TextAlignmentOptions.Center);
             statusText.enableWordWrapping = true;
             var statusLE = statusText.gameObject.AddComponent<LayoutElement>();
             statusLE.minHeight = 28f;
@@ -709,9 +718,16 @@ namespace LeSoCo.EditorScripts
         {
             GameObject tabGO = CreateTabContainer("More_Tab", parent);
 
-            // 1. View & Tour Card
+            // 1. Telemetry & View Card
             GameObject sensorCard = CreateInnerCard("Sensor_View_Card", tabGO.transform, 14, 10);
-            CreateSectionCaption("Sensor_Caption", "VIEW & TOUR", sensorCard.transform);
+            CreateSectionCaption("Sensor_Caption", "TELEMETRY & VIEW", sensorCard.transform);
+
+            GameObject rawStreamRow = CreateFlexRow("RawIMU_Stream_Row", sensorCard.transform, 32f, 8f, forceExpandWidth: false);
+            TextMeshProUGUI rawStreamLabel = CreateText("RawIMU_Stream_Label", "RAW IMU Sensor Stream", rawStreamRow.transform, 12.5f, ModernUITheme.AppleTextPrimary, FontStyles.Normal, TextAlignmentOptions.Left);
+            var rawStreamLE = rawStreamLabel.gameObject.AddComponent<LayoutElement>();
+            rawStreamLE.flexibleWidth = 1f;
+            rawStreamLE.preferredHeight = 28f;
+            controller.rawImuToggle = CreateAppleSwitch("More_RawData_Toggle", rawStreamRow.transform, initialOn: false);
 
             GameObject viewRow = CreateFlexRow("View_Row", sensorCard.transform, 38f, 8f);
             controller.foldAllBtn = CreateFlexPillButton("FoldAll_Btn", "Hide Sheet", viewRow.transform, 38f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 12.5f);
@@ -934,22 +950,53 @@ namespace LeSoCo.EditorScripts
             // Spacer right
             CreateFlexibleSpacer(transportRow.transform);
 
-            // Precision Jog-Shuttle Popover Toggle Button
-            Button dialToggleBtn = CreateApplePillButton("Dial_Toggle_Btn", "Dial v", transportRow.transform, 84f, 34f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, ModernUITheme.AppleGlassBorder, 12.5f);
+            // Playback Speed (JVC) Dropdown Toggle Button
+            Button dialToggleBtn = CreateApplePillButton("Dial_Toggle_Btn", "Speed", transportRow.transform, 96f, 34f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, ModernUITheme.AppleGlassBorder, 12.5f);
             nav.jogPopoverToggleButton = dialToggleBtn;
             nav.jogPopoverToggleBg = dialToggleBtn.GetComponent<Image>();
             nav.jogPopoverToggleText = dialToggleBtn.GetComponentInChildren<TextMeshProUGUI>();
+            if (nav.jogPopoverToggleText != null)
+            {
+                nav.jogPopoverToggleText.alignment = TextAlignmentOptions.Left;
+                nav.jogPopoverToggleText.rectTransform.offsetMin = new Vector2(14f, 0f);
+                nav.jogPopoverToggleText.rectTransform.offsetMax = new Vector2(-34f, 0f);
+            }
+
+            GameObject speedBadgeGO = new GameObject("Chevron_Badge", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            speedBadgeGO.transform.SetParent(dialToggleBtn.transform, false);
+            RectTransform speedBadgeRect = speedBadgeGO.GetComponent<RectTransform>();
+            speedBadgeRect.anchorMin = new Vector2(1f, 0.5f);
+            speedBadgeRect.anchorMax = new Vector2(1f, 0.5f);
+            speedBadgeRect.pivot = new Vector2(1f, 0.5f);
+            speedBadgeRect.anchoredPosition = new Vector2(-7f, 0f);
+            speedBadgeRect.sizeDelta = new Vector2(22f, 22f);
+            ModernUITheme.ApplyAppleInnerCard(speedBadgeGO, new Color(1f, 1f, 1f, 0.14f));
+            speedBadgeGO.GetComponent<Image>().raycastTarget = false;
+
+            GameObject speedIconGO = new GameObject("Chevron_Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            speedIconGO.transform.SetParent(speedBadgeGO.transform, false);
+            RectTransform speedIconRect = speedIconGO.GetComponent<RectTransform>();
+            speedIconRect.anchorMin = new Vector2(0.5f, 0.5f);
+            speedIconRect.anchorMax = new Vector2(0.5f, 0.5f);
+            speedIconRect.pivot = new Vector2(0.5f, 0.5f);
+            speedIconRect.sizeDelta = new Vector2(13f, 13f);
+            Image speedIconImg = speedIconGO.GetComponent<Image>();
+            speedIconImg.sprite = ModernUITheme.GetVectorDropdownArrowSprite();
+            speedIconImg.color = ModernUITheme.AppleTextPrimary;
+            speedIconImg.preserveAspect = true;
+            speedIconImg.raycastTarget = false;
+            nav.jogPopoverChevronRect = speedIconRect;
 
             controller.SetupAnnotationNavigation();
             return controller;
         }
 
         // =====================================================================
-        // 4. ON-DEMAND COMPACT JOG-SHUTTLE POPOVER
+        // 4. ON-DEMAND JVC PLAYBACK SPEED DROPDOWN DIALOG
         // =====================================================================
         private static void BuildJogPopover(Transform canvasTransform, StudioNavigationController nav, ReplayControllerPanel controller)
         {
-            GameObject popoverGO = new GameObject("Jog_Popover", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
+            GameObject popoverGO = new GameObject("Jog_Popover", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup), typeof(JvcSpeedDropdownController));
             popoverGO.transform.SetParent(canvasTransform, false);
 
             RectTransform popRect = popoverGO.GetComponent<RectTransform>();
@@ -957,140 +1004,69 @@ namespace LeSoCo.EditorScripts
             popRect.anchorMax = new Vector2(0.5f, 0f);
             popRect.pivot = new Vector2(1f, 0f);
             popRect.anchoredPosition = new Vector2(470f, 126f);
-            popRect.sizeDelta = new Vector2(330f, 360f);
+            popRect.sizeDelta = new Vector2(236f, 434f);
 
             ModernUITheme.ApplyAppleGlassCard(popoverGO, ModernUITheme.AppleGlassElevated, ModernUITheme.AppleGlassBorder, addShadow: true);
             nav.jogPopoverRoot = popoverGO;
 
-            // Header bar (42px)
-            GameObject headerGO = new GameObject("Popover_Header", typeof(RectTransform));
-            headerGO.transform.SetParent(popoverGO.transform, false);
-            RectTransform hRect = headerGO.GetComponent<RectTransform>();
-            hRect.anchorMin = new Vector2(0f, 1f);
-            hRect.anchorMax = new Vector2(1f, 1f);
-            hRect.pivot = new Vector2(0.5f, 1f);
-            hRect.anchoredPosition = Vector2.zero;
-            hRect.sizeDelta = new Vector2(0f, 42f);
+            JvcSpeedDropdownController speedCtrl = popoverGO.GetComponent<JvcSpeedDropdownController>();
+            speedCtrl.replayManager = controller != null ? controller.replayManager : Object.FindFirstObjectByType<ReplayManager>();
 
-            TextMeshProUGUI titleTMP = CreateText("Popover_Title", "Jog-Shuttle Dial", headerGO.transform, 14f, ModernUITheme.AppleTextPrimary, FontStyles.Bold, TextAlignmentOptions.Left);
-            titleTMP.rectTransform.anchorMin = Vector2.zero;
-            titleTMP.rectTransform.anchorMax = Vector2.one;
-            titleTMP.rectTransform.offsetMin = new Vector2(16f, 0f);
-            titleTMP.rectTransform.offsetMax = new Vector2(-120f, 0f);
+            GameObject listGO = new GameObject("Speed_Options_List", typeof(RectTransform), typeof(VerticalLayoutGroup));
+            listGO.transform.SetParent(popoverGO.transform, false);
+            StretchFill(listGO.GetComponent<RectTransform>());
 
-            Button poseBtn = CreateApplePillButton("Tag_Pose_Btn", "+ Pose", headerGO.transform, 68f, 26f, new Color(ModernUITheme.AppleAmber.r, ModernUITheme.AppleAmber.g, ModernUITheme.AppleAmber.b, 0.22f), ModernUITheme.AppleAmber, null, 11.5f);
-            RectTransform poseRect = poseBtn.GetComponent<RectTransform>();
-            poseRect.anchorMin = new Vector2(1f, 0.5f);
-            poseRect.anchorMax = new Vector2(1f, 0.5f);
-            poseRect.pivot = new Vector2(1f, 0.5f);
-            poseRect.anchoredPosition = new Vector2(-46f, 0f);
-            if (controller != null)
+            VerticalLayoutGroup vlg = listGO.GetComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(8, 8, 8, 8);
+            vlg.spacing = 2f;
+            vlg.childControlWidth = true;
+            vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true;
+            vlg.childForceExpandHeight = false;
+
+            var entries = JvcSpeedDropdownController.DefaultEntries;
+            for (int i = 0; i < entries.Length; i++)
             {
-                poseBtn.onClick.AddListener(controller.TagCurrentPose);
-                controller.jvcTagPoseBtn = poseBtn;
+                var entry = entries[i];
+                GameObject rowGO = new GameObject($"Speed_Option_{i}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+                rowGO.transform.SetParent(listGO.transform, false);
+
+                var rowLE = rowGO.GetComponent<LayoutElement>();
+                rowLE.minHeight = 30f;
+                rowLE.preferredHeight = 30f;
+
+                ModernUITheme.ApplyApplePill(rowGO, new Color(1f, 1f, 1f, 0.03f));
+                Image rowImg = rowGO.GetComponent<Image>();
+                Button rowBtn = rowGO.GetComponent<Button>();
+
+                HorizontalLayoutGroup rowHlg = rowGO.GetComponent<HorizontalLayoutGroup>();
+                rowHlg.padding = new RectOffset(12, 10, 0, 0);
+                rowHlg.spacing = 6f;
+                rowHlg.childAlignment = TextAnchor.MiddleLeft;
+                rowHlg.childControlWidth = true;
+                rowHlg.childControlHeight = true;
+                rowHlg.childForceExpandWidth = false;
+                rowHlg.childForceExpandHeight = true;
+
+                TextMeshProUGUI lbl = CreateText("Label", entry.label, rowGO.transform, 13f, ModernUITheme.AppleTextSecondary, FontStyles.Normal, TextAlignmentOptions.Left);
+                lbl.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+                lbl.raycastTarget = false;
+
+                TextMeshProUGUI check = CreateText("Check", "", rowGO.transform, 13f, ModernUITheme.AppleBlue, FontStyles.Bold, TextAlignmentOptions.Right);
+                var chkLE = check.gameObject.AddComponent<LayoutElement>();
+                chkLE.minWidth = 18f;
+                chkLE.preferredWidth = 18f;
+                check.raycastTarget = false;
+
+                speedCtrl.optionButtons.Add(rowBtn);
+                speedCtrl.optionBackgrounds.Add(rowImg);
+                speedCtrl.optionLabels.Add(lbl);
+                speedCtrl.optionCheckmarks.Add(check);
+                speedCtrl.optionSpeeds.Add(entry.speedMultiplier);
             }
 
-            Button closeBtn = CreateAppleCircleButton("Close_Popover_Btn", "\u00D7", headerGO.transform, 26f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextSecondary, null);
-            RectTransform clRect = closeBtn.GetComponent<RectTransform>();
-            clRect.anchorMin = new Vector2(1f, 0.5f);
-            clRect.anchorMax = new Vector2(1f, 0.5f);
-            clRect.pivot = new Vector2(1f, 0.5f);
-            clRect.anchoredPosition = new Vector2(-12f, 0f);
-            closeBtn.onClick.AddListener(() => nav.SetJogPopoverOpen(false));
-
-            // Load Speed Arc sprite
-            string speedRingPath = "Assets/UI Images/Speed_Arc_Background.png";
-            Sprite ringSprite = AssetDatabase.LoadAssetAtPath<Sprite>(speedRingPath);
-            if (ringSprite == null)
-            {
-                Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(speedRingPath);
-                if (tex != null) ringSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
-            }
-
-            ReplayManager replayMgr = controller != null ? controller.replayManager : Object.FindFirstObjectByType<ReplayManager>();
-
-            // Shuttle Container (centered)
-            GameObject shuttleContainerGO = new GameObject("Shuttle_Container", typeof(RectTransform), typeof(CanvasRenderer));
-            shuttleContainerGO.transform.SetParent(popoverGO.transform, false);
-            RectTransform scRect = shuttleContainerGO.GetComponent<RectTransform>();
-            scRect.anchorMin = new Vector2(0.5f, 0.5f);
-            scRect.anchorMax = new Vector2(0.5f, 0.5f);
-            scRect.anchoredPosition = new Vector2(0f, -4f);
-            scRect.sizeDelta = new Vector2(256f, 256f);
-
-            // Speed Ring Dial
-            GameObject speedRingGO = new GameObject("Shuttle_Ring_Graphic", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(SpeedRingDial));
-            speedRingGO.transform.SetParent(shuttleContainerGO.transform, false);
-            RectTransform ringRect = speedRingGO.GetComponent<RectTransform>();
-            ringRect.anchoredPosition = Vector2.zero;
-            ringRect.sizeDelta = new Vector2(256f, 256f);
-
-            Image ringImg = speedRingGO.GetComponent<Image>();
-            if (ringSprite != null)
-            {
-                ringImg.sprite = ringSprite;
-                ringImg.color = Color.white;
-            }
-            else
-            {
-                ModernUITheme.ApplyAppleCircle(speedRingGO, ModernUITheme.AppleControlBg, ModernUITheme.AppleGlassBorder);
-            }
-
-            SpeedRingDial speedDial = speedRingGO.GetComponent<SpeedRingDial>();
-            speedDial.replayManager = replayMgr;
-
-            // Pointer Needle (scaled cleanly for 256px dial)
-            GameObject pointerGO = new GameObject("ShuttlePointer", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            pointerGO.transform.SetParent(speedRingGO.transform, false);
-            RectTransform ptrRect = pointerGO.GetComponent<RectTransform>();
-            ptrRect.anchoredPosition = Vector2.zero;
-            ptrRect.pivot = new Vector2(0.5f, 0f);
-            ptrRect.sizeDelta = new Vector2(10f, 114f);
-            ModernUITheme.ApplyApplePill(pointerGO, new Color(ModernUITheme.AppleRed.r, ModernUITheme.AppleRed.g, ModernUITheme.AppleRed.b, 0.72f));
-            speedDial.dialHandle = ptrRect;
-
-            // Inner Jog Wheel
-            GameObject jogWheelGO = new GameObject("Jog_Wheel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(JogWheelDial));
-            jogWheelGO.transform.SetParent(shuttleContainerGO.transform, false);
-            RectTransform jogRect = jogWheelGO.GetComponent<RectTransform>();
-            jogRect.anchoredPosition = Vector2.zero;
-            jogRect.sizeDelta = new Vector2(176f, 176f);
-            jogWheelGO.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
-
-            GameObject jogVisualGO = new GameObject("Jog_Visual", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            jogVisualGO.transform.SetParent(jogWheelGO.transform, false);
-            RectTransform jvRect = jogVisualGO.GetComponent<RectTransform>();
-            jvRect.anchoredPosition = Vector2.zero;
-            jvRect.sizeDelta = new Vector2(158f, 158f);
-            ModernUITheme.ApplyAppleCircle(jogVisualGO, new Color(0.11f, 0.11f, 0.13f, 1f), ModernUITheme.AppleGlassBorder);
-
-            JogWheelDial jogDial = jogWheelGO.GetComponent<JogWheelDial>();
-            jogDial.replayManager = replayMgr;
-            jogDial.dialHandle = jogRect;
-
-            // Tactile Finger Dimple
-            GameObject dimpleGO = new GameObject("Dimple", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            dimpleGO.transform.SetParent(jogWheelGO.transform, false);
-            RectTransform dimpleRect = dimpleGO.GetComponent<RectTransform>();
-            dimpleRect.anchoredPosition = new Vector2(0f, 50f);
-            dimpleRect.sizeDelta = new Vector2(36f, 36f);
-            ModernUITheme.ApplyAppleCircle(dimpleGO, new Color(0.28f, 0.28f, 0.32f, 1f), ModernUITheme.AppleGlassBorder);
-
-            // Bottom Speed Pill Readout
-            GameObject speedPillGO = new GameObject("Speed_Pill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            speedPillGO.transform.SetParent(popoverGO.transform, false);
-            RectTransform spRect = speedPillGO.GetComponent<RectTransform>();
-            spRect.anchorMin = new Vector2(0.5f, 0f);
-            spRect.anchorMax = new Vector2(0.5f, 0f);
-            spRect.pivot = new Vector2(0.5f, 0f);
-            spRect.anchoredPosition = new Vector2(0f, 14f);
-            spRect.sizeDelta = new Vector2(124f, 28f);
-            ModernUITheme.ApplyApplePill(speedPillGO, ModernUITheme.ApplePillTrack, ModernUITheme.AppleDivider);
-
-            TextMeshProUGUI speedTxt = CreateText("Speed_Text", "PAUSE", speedPillGO.transform, 13f, ModernUITheme.AppleCyan, FontStyles.Bold, TextAlignmentOptions.Center);
-            StretchFill(speedTxt.rectTransform);
-            speedDial.speedLabel = speedTxt;
-
+            speedCtrl.WireOptions();
+            speedCtrl.RefreshSelectionVisuals();
             popoverGO.SetActive(false);
         }
 
