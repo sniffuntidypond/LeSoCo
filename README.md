@@ -1,13 +1,3 @@
-<div align="center">
-
-# LeSoCo v4 launches December 10, 2026
-
-[![LeSoCo v4 Launch](https://img.shields.io/badge/LeSoCo_v4-Launches_December_10%2C_2026-ff4b4b?style=for-the-badge&logo=rocket&logoColor=white)](https://sniffuntidypond.github.io/LeSoCo-Website/)
-
-</div>
-
----
-
 # LeSoCo (Lenovo Soccer Coach)
 
 <div align="center">
@@ -193,8 +183,6 @@ LeSoCo/
 ## Product Roadmap
 
 Track live feature development and active sprint tickets on our official [Living Monograph Roadmap](https://monogr.ph/s/4Dr8yxLzxa).
-
-- **Version 4 coming December 10, 2026**:
 
 ---
 
