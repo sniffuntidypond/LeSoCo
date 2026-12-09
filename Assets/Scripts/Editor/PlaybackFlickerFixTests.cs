@@ -30,7 +30,7 @@ namespace LeSoCo.EditorScripts
             Test("MocopiAvatar Update skips pose overwrite while IsLockSkeletonUpdate is true and resets buffer on unlock", TestMocopiLockBlocksUpdateAvatarPoseAndResetsOnUnlock, ref passed, ref failed);
             Test("ReplayManager resolves inactive Player_Replay without overwriting liveAnimator fallback", TestEnsureAvatarReferencesResolvesInactivePlayerReplay, ref passed, ref failed);
             Test("ReplayManager keeps live and replay avatars strictly separated across Record -> Play -> Reset -> Record cycles", TestReplayManagerMultiSessionNoOverlapAndLocksAllMocopi, ref passed, ref failed);
-            Test("LeSoCo_v1.3.10 scene wires Player_Live and inactive Player_Replay cleanly for playback", TestLeSoCoScenePlaybackWiringNoOverlap, ref passed, ref failed);
+            Test("LeSoCo_v4.0.0 scene wires Player_Live and inactive Player_Replay cleanly for playback", TestLeSoCoScenePlaybackWiringNoOverlap, ref passed, ref failed);
 
             Debug.Log("=========================================================");
             Debug.Log($"[TEST SUMMARY] Total: {passed + failed} | Passed: {passed} | Failed: {failed}");
@@ -168,7 +168,7 @@ namespace LeSoCo.EditorScripts
 
                 var liveAnim = liveGo.AddComponent<Animator>();
                 var replayAnim = replayGo.AddComponent<Animator>();
-                replayGo.SetActive(false); // Matches LeSoCo_v1.3.10 scene setup
+                replayGo.SetActive(false); // Matches LeSoCo_v4.0.0 scene setup
 
                 var replayMgr = container.AddComponent<ReplayManager>();
                 replayMgr.liveAvatar = liveGo;
@@ -273,7 +273,7 @@ namespace LeSoCo.EditorScripts
 
         private static void TestLeSoCoScenePlaybackWiringNoOverlap()
         {
-            string scenePath = "Assets/Scenes/LeSoCo_v1.3.10.unity";
+            string scenePath = "Assets/Scenes/LeSoCo_v4.0.0.unity";
             if (!System.IO.File.Exists(scenePath))
             {
                 Debug.LogWarning($"[PlaybackFlickerFixTests] Skipping scene test; {scenePath} not found.");
@@ -284,7 +284,7 @@ namespace LeSoCo.EditorScripts
             Assert(scene.IsValid() && scene.isLoaded, $"Failed to open {scenePath}");
 
             ReplayManager replayMgr = UnityEngine.Object.FindFirstObjectByType<ReplayManager>(FindObjectsInactive.Include);
-            Assert(replayMgr != null, "ReplayManager missing in LeSoCo_v1.3.10 scene.");
+            Assert(replayMgr != null, "ReplayManager missing in LeSoCo_v4.0.0 scene.");
 
             replayMgr.EnsureAvatarReferences();
             Assert(replayMgr.liveAvatar != null, "liveAvatar missing after EnsureAvatarReferences.");
@@ -317,8 +317,8 @@ namespace LeSoCo.EditorScripts
             replayMgr.StartManualReview();
             replayMgr.Play();
 
-            Assert(!replayMgr.liveAvatar.activeSelf, "Player_Live must be deactivated during Coach playback in LeSoCo_v1.3.10.");
-            Assert(replayMgr.replayAvatarAnimator.gameObject.activeSelf, "Player_Replay must be active during Coach playback in LeSoCo_v1.3.10.");
+            Assert(!replayMgr.liveAvatar.activeSelf, "Player_Live must be deactivated during Coach playback in LeSoCo_v4.0.0.");
+            Assert(replayMgr.replayAvatarAnimator.gameObject.activeSelf, "Player_Replay must be active during Coach playback in LeSoCo_v4.0.0.");
             Assert(mocopi.IsLockSkeletonUpdate, "Player_Live MocopiAvatar must be locked during Coach playback.");
 
             // Run Mocopi Update while locked and verify posed bone does not snap
@@ -329,7 +329,7 @@ namespace LeSoCo.EditorScripts
 
             replayMgr.ResetReplaySession();
             Assert(replayMgr.liveAvatar.activeSelf && !replayMgr.replayAvatarAnimator.gameObject.activeSelf,
-                "ResetReplaySession must restore Player_Live and hide Player_Replay in LeSoCo_v1.3.10.");
+                "ResetReplaySession must restore Player_Live and hide Player_Replay in LeSoCo_v4.0.0.");
             Assert(!mocopi.IsLockSkeletonUpdate, "MocopiAvatar must be unlocked after ResetReplaySession.");
         }
     }

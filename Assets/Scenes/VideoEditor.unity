@@ -449,4 +449,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fcc9d7e62d96461e9c4c007cfecb7478, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mainSceneName: LeSoCo_v1.3.10
+  mainSceneName: LeSoCo_v4.0.0

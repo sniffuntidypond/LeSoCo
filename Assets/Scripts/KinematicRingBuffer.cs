@@ -480,7 +480,7 @@ public class KinematicRingBuffer : MonoBehaviour
                 fps = targetFPS,
                 durationSeconds = (float)buffer.Count / targetFPS,
                 sensorCount = 12,
-                appVersion = "LeSoCo_v1.3.10"
+                appVersion = "LeSoCo_v4.0.0"
             };
             var clip = LeSoCo.Serialization.LeSoCoClip.CreateFromBuffer(buffer, meta, rawBuffer, autoKeyPoses);
             fileManager.SetCurrentTraineeAttempt(clip);
@@ -1049,7 +1049,7 @@ public class KinematicRingBuffer : MonoBehaviour
                     fps = fps,
                     durationSeconds = (float)buffer.Count / fps,
                     sensorCount = 12,
-                    appVersion = "LeSoCo_v1.3.10"
+                    appVersion = "LeSoCo_v4.0.0"
                 };
                 var clip = LeSoCo.Serialization.LeSoCoClip.CreateFromBuffer(buffer, meta, rawSnapshot, autoKeyPoses);
                 fileManager.SetCurrentCoachStandard(clip);
@@ -1073,7 +1073,7 @@ public class KinematicRingBuffer : MonoBehaviour
                     fps = fps,
                     durationSeconds = (float)buffer.Count / fps,
                     sensorCount = 12,
-                    appVersion = "LeSoCo_v1.3.10"
+                    appVersion = "LeSoCo_v4.0.0"
                 };
                 var clip = LeSoCo.Serialization.LeSoCoClip.CreateFromBuffer(buffer, meta, rawSnapshot, autoKeyPoses);
                 fileManager.SetCurrentTraineeAttempt(clip);

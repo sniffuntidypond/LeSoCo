@@ -177,7 +177,7 @@ namespace LeSoCo.VideoEditor
         public static bool ShowStagesPopupOnReturn = false;
         public static LeSoCo.PoseAssess.KickStageDetectionResult LastAutoDetectResult = null;
         public static string LastAutoDetectClipTitle = "";
-        public string mainSceneName = "LeSoCo_v1.3.10";
+        public string mainSceneName = "LeSoCo_v4.0.0";
 
         [Header("Transition Loading Screen")]
         public GameObject loadingScreenOverlay;
@@ -282,7 +282,7 @@ namespace LeSoCo.VideoEditor
                             fps = fps,
                             durationSeconds = (float)frames.Count / fps,
                             sensorCount = 12,
-                            appVersion = "LeSoCo_v1.3.10"
+                            appVersion = "LeSoCo_v4.0.0"
                         };
                         var raw = ringBuffer.LastRawSnapshot;
                         ActiveSessionClip = LeSoCoClip.CreateFromBuffer(new List<KinematicRingBuffer.FrameData>(frames), meta, raw != null ? new List<KinematicRingBuffer.FrameData>(raw) : null, ringBuffer.autoKeyPoses);
@@ -306,7 +306,7 @@ namespace LeSoCo.VideoEditor
                         fps = 60f,
                         durationSeconds = (float)replayMgr.FilteredBuffer.Count / 60f,
                         sensorCount = 12,
-                        appVersion = "LeSoCo_v1.3.10"
+                        appVersion = "LeSoCo_v4.0.0"
                     };
                     ActiveSessionClip = LeSoCoClip.CreateFromBuffer(new List<KinematicRingBuffer.FrameData>(replayMgr.FilteredBuffer), meta, replayMgr.RawBuffer);
                     ActiveSessionClipSource = "Review Replay Buffer";
@@ -4677,7 +4677,7 @@ namespace LeSoCo.VideoEditor
                 sensorCount = currentClip?.metadata?.sensorCount ?? 12,
                 skeleton = currentClip?.metadata?.skeleton ?? "UnityHumanoid",
                 avatarName = currentClip?.metadata?.avatarName ?? "Standard_Player",
-                appVersion = "LeSoCo_v1.3.10",
+                appVersion = "LeSoCo_v4.0.0",
                 fps = fps,
                 frameCount = count,
                 durationSeconds = (float)count / fps,
@@ -5135,7 +5135,7 @@ namespace LeSoCo.VideoEditor
 
             if (string.IsNullOrEmpty(targetScene) || targetScene == "VideoEditor")
             {
-                targetScene = string.IsNullOrEmpty(mainSceneName) ? "LeSoCo_v1.3.10" : mainSceneName;
+                targetScene = string.IsNullOrEmpty(mainSceneName) ? "LeSoCo_v4.0.0" : mainSceneName;
             }
 
             isReturningToMainScene = true;
@@ -5175,7 +5175,7 @@ namespace LeSoCo.VideoEditor
             }
 
             string sceneDisplayName = targetScene;
-            if (targetScene == "LeSoCo_v1.3.10" || targetScene == "LeSoCo_v1.3.9" || targetScene == "LeSoCo_v1.3.8" || targetScene == "LeSoCo_v1.3.7" || targetScene == "LeSoCo_v1.3.6" || targetScene == "LeSoCo_v1.3.5" || targetScene == "LeSoCo_v1.3.4" || targetScene == "LeSoCo_v1.3.3" || targetScene == "LeSoCo_v1.3.2" || targetScene == "LeSoCo_v1.3.1" || targetScene == "LeSoCo_v1.2") sceneDisplayName = "Main Coach Session (LeSoCo v1.3.10)";
+            if (targetScene == "LeSoCo_v4.0.0" || targetScene == "LeSoCo_v1.3.10" || targetScene == "LeSoCo_v1.3.9" || targetScene == "LeSoCo_v1.3.8" || targetScene == "LeSoCo_v1.3.7" || targetScene == "LeSoCo_v1.3.6" || targetScene == "LeSoCo_v1.3.5" || targetScene == "LeSoCo_v1.3.4" || targetScene == "LeSoCo_v1.3.3" || targetScene == "LeSoCo_v1.3.2" || targetScene == "LeSoCo_v1.3.1" || targetScene == "LeSoCo_v1.2") sceneDisplayName = "Main Coach Session (LeSoCo v4.0.0)";
             else if (targetScene == "Tutorial_Level") sceneDisplayName = "Interactive Onboarding Level";
             else if (targetScene == "SampleScene") sceneDisplayName = "Sample Scene";
 
@@ -5498,7 +5498,7 @@ namespace LeSoCo.VideoEditor
             loadingPercentText = pctTMP;
 
             // Row 2: Destination Subtitle
-            GameObject destText = CreateRuntimeText("Target_Text", "◀ Destination: Main Coach Session (LeSoCo v1.3.10)", contentGO.transform, 11, new Color(0.40f, 0.48f, 0.60f), font);
+            GameObject destText = CreateRuntimeText("Target_Text", "◀ Destination: Main Coach Session (LeSoCo v4.0.0)", contentGO.transform, 11, new Color(0.40f, 0.48f, 0.60f), font);
             var dle = GetOrAddLayoutElement(destText);
             dle.minHeight = 18f;
             dle.preferredHeight = 18f;

@@ -12,7 +12,7 @@
 
 <div align="center">
 
-[![LeSoCo Version](https://img.shields.io/badge/Version-v1.3.10-blue.svg?style=flat-square)](https://sniffuntidypond.github.io/LeSoCo-Website/roadmap.html)
+[![LeSoCo Version](https://img.shields.io/badge/Version-v4.0.0-blue.svg?style=flat-square)](https://sniffuntidypond.github.io/LeSoCo-Website/roadmap.html)
 [![Engine](https://img.shields.io/badge/Engine-Unity%202023%20URP-black.svg?style=flat-square)](https://unity.com/)
 [![Tracking](https://img.shields.io/badge/MoCap-Sony%20Mocopi%20(6--12%20IMUs)-orange.svg?style=flat-square)](https://xyn.sony.net/en/developer/mocopi)
 [![Format](https://img.shields.io/badge/Container-.lsc%20Kinematics-green.svg?style=flat-square)](./docs/lsc-walkthrough.md)
@@ -134,7 +134,7 @@ LeSoCo/
 │   ├── MocopiReceiver/                   # Sony Mocopi wireless UDP receiver & packet parsing
 │   ├── Resources/                        # Runtime UI assets, materials, and prefab resources
 │   ├── Scenes/
-│   │   ├── LeSoCo_v1.3.10.unity          # Primary coaching & live capture session scene
+│   │   ├── LeSoCo_v4.0.0.unity           # Primary coaching & live capture session scene
 │   │   └── VideoEditor.unity             # DaVinci-style 4K kinematics motion editor
 │   ├── Scripts/
 │   │   ├── Editor/                       # Automated UI builders & setup scripts

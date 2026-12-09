@@ -140,7 +140,7 @@ namespace LeSoCo.Serialization
         public int sensorCount = 12; // Mocopi Pro default
         public string skeleton = "UnityHumanoid";
         public string avatarName = "Standard_Soccer_Player";
-        public string appVersion = "LeSoCo_v1.3.10";
+        public string appVersion = "LeSoCo_v4.0.0";
         public bool hasRawMotion = true;
         public bool hasPolishedMotion = true;
         public bool hasKeyPoses = true;
@@ -242,7 +242,7 @@ namespace LeSoCo.Serialization
                 clip.metadata.dateRecorded = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
             }
             clip.metadata.dateModified = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
-            clip.metadata.appVersion = "LeSoCo_v1.3.10";
+            clip.metadata.appVersion = "LeSoCo_v4.0.0";
 
             float fps = clip.metadata.fps > 0 ? clip.metadata.fps : 60f;
 
@@ -411,7 +411,7 @@ namespace LeSoCo.Serialization
                 formatVersion = "1.3";
                 if (metadata != null)
                 {
-                    metadata.appVersion = "LeSoCo_v1.3.10";
+                    metadata.appVersion = "LeSoCo_v4.0.0";
                     metadata.hasRawMotion = rawMotion != null && rawMotion.frames != null && rawMotion.frames.Count > 0;
                     metadata.hasPolishedMotion = polishedMotion != null && polishedMotion.frames != null && polishedMotion.frames.Count > 0;
                     metadata.hasKeyPoses = keyPoses != null && keyPoses.Count > 0;

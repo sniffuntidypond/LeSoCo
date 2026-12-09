@@ -1199,7 +1199,7 @@ namespace LeSoCo.EditorScripts
             var dle = destText.GetComponent<LayoutElement>();
             dle.minHeight = 18f; dle.preferredHeight = 18f; dle.flexibleHeight = 0f;
             var destTMP = destText.GetComponent<TextMeshProUGUI>();
-            destTMP.text = "• Destination: Main Coach Session (LeSoCo v1.3.10)";
+            destTMP.text = "• Destination: Main Coach Session (LeSoCo v4.0.0)";
             destTMP.fontSize = 11;
             destTMP.color = new Color(0.40f, 0.48f, 0.60f);
 

@@ -54,7 +54,7 @@ Every `.lsc` file serializes a [`LeSoCoClip`](../Assets/Scripts/Serialization/Le
 
 `ClipMetadata` stores session-level properties such as:
 - `title`, `athleteName`, `coachName`, `isCoachStandard`, `referenceCoachClip`
-- `dateRecorded`, `dateModified`, `appVersion` (e.g. `LeSoCo_v1.3.10`)
+- `dateRecorded`, `dateModified`, `appVersion` (e.g. `LeSoCo_v4.0.0`)
 - `fps` (default `60`), `durationSeconds`, `frameCount`
 - `sensorMode` (`"mocopi_Professional_12"`), `sensorCount` (`12`), `skeleton` (`"UnityHumanoid"`), `avatarName`
 - Track flags: `hasRawMotion`, `hasPolishedMotion`, `hasKeyPoses`, `hasAnnotations`

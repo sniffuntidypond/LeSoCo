@@ -268,7 +268,7 @@ namespace LeSoCo.SplitScreen
         public RectTransform loadingSpinnerRect;
 
         [Header("Scene Navigation")]
-        public string mainSceneName = "LeSoCo_v1.3.10";
+        public string mainSceneName = "LeSoCo_v4.0.0";
         public const string PREF_KEY_SPLITSCREEN_PREVIOUS_SCENE = "LeSoCo_SplitScreen_PreviousScene";
         public const string SPLIT_SCREEN_SCENE_NAME = "CoachTraineeSplitScreen";
 
@@ -4800,7 +4800,7 @@ namespace LeSoCo.SplitScreen
             HandoffActiveMode = (lastClickedSide == SplitScreenTargetSide.Coach) ? "Coach" : "Trainee";
             PlayerPrefs.SetString(PREF_KEY_SPLITSCREEN_ACTIVE_TARGET, HandoffActiveMode);
 
-            // Mark returning flag so Coach Screen (LeSoCo_v1.3.10) seamlessly resumes the session
+            // Mark returning flag so Coach Screen (LeSoCo_v4.0.0) seamlessly resumes the session
             IsReturningFromSplitScreen = true;
             PlayerPrefs.SetInt(PREF_KEY_RETURNING_FROM_SPLITSCREEN, 1);
             PlayerPrefs.Save();
@@ -4844,7 +4844,7 @@ namespace LeSoCo.SplitScreen
             }
 
             string sceneDisplayName = targetScene;
-            if (targetScene == "LeSoCo_v1.3.10" || targetScene == "LeSoCo_v1.3.9" || targetScene == "LeSoCo_v1.3.8" || targetScene == "LeSoCo_v1.3.7" || targetScene == "LeSoCo_v1.3.6" || targetScene == "LeSoCo_v1.3.5" || targetScene == "LeSoCo_v1.3.4" || targetScene == "LeSoCo_v1.3.3" || targetScene == "LeSoCo_v1.3.2" || targetScene == "LeSoCo_v1.3.1" || targetScene == "LeSoCo_v1.2") sceneDisplayName = "Main Coach Session (LeSoCo v1.3.10)";
+            if (targetScene == "LeSoCo_v4.0.0" || targetScene == "LeSoCo_v1.3.10" || targetScene == "LeSoCo_v1.3.9" || targetScene == "LeSoCo_v1.3.8" || targetScene == "LeSoCo_v1.3.7" || targetScene == "LeSoCo_v1.3.6" || targetScene == "LeSoCo_v1.3.5" || targetScene == "LeSoCo_v1.3.4" || targetScene == "LeSoCo_v1.3.3" || targetScene == "LeSoCo_v1.3.2" || targetScene == "LeSoCo_v1.3.1" || targetScene == "LeSoCo_v1.2") sceneDisplayName = "Main Coach Session (LeSoCo v4.0.0)";
             else if (targetScene == "Tutorial_Level") sceneDisplayName = "Interactive Onboarding Level";
             else if (targetScene == "SampleScene") sceneDisplayName = "Sample Scene";
 
@@ -5158,7 +5158,7 @@ namespace LeSoCo.SplitScreen
             var dle = destText.GetComponent<LayoutElement>();
             dle.minHeight = 18f; dle.preferredHeight = 18f; dle.flexibleHeight = 0f;
             var destTMP = destText.GetComponent<TextMeshProUGUI>();
-            destTMP.text = "• Destination: Main Coach Session (LeSoCo v1.3.10)";
+            destTMP.text = "• Destination: Main Coach Session (LeSoCo v4.0.0)";
             destTMP.fontSize = 11;
             destTMP.color = new Color(0.40f, 0.48f, 0.60f);
             loadingSceneTargetText = destTMP;

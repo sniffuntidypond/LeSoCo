@@ -270,7 +270,7 @@ namespace LeSoCo.Serialization
                         fps = fps,
                         durationSeconds = actualDuration,
                         sensorCount = 12,
-                        appVersion = "LeSoCo_v1.3.10"
+                        appVersion = "LeSoCo_v4.0.0"
                     };
 
                     var rawData = (ringBuffer != null && ringBuffer.LastRawSnapshot != null && ringBuffer.LastRawSnapshot.Count > 0)
