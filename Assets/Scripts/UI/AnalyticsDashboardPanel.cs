@@ -29,6 +29,10 @@ namespace LeSoCo.UI
         [Header("UI Elements - Feedback")]
         public TextMeshProUGUI feedbackText;
 
+        [Header("UI Elements - Coaching Report")]
+        public Button exportPdfButton;
+        public TextMeshProUGUI pdfStatusText;
+
         private void Awake()
         {
             EnsureAnalyzer();
@@ -41,6 +45,26 @@ namespace LeSoCo.UI
             EnsureAnalyzer();
             HideSliders();
             EnsureCleanLayout();
+            WirePdfButton();
+        }
+
+        public void WirePdfButton()
+        {
+            if (exportPdfButton != null)
+            {
+                exportPdfButton.onClick.RemoveAllListeners();
+                exportPdfButton.onClick.AddListener(ExportSessionPdf);
+            }
+        }
+
+        public void ExportSessionPdf()
+        {
+            bool ok = Reporting.SessionPdfReportGenerator.ExportActiveSessionWithDialog(out string status);
+            if (pdfStatusText != null)
+            {
+                pdfStatusText.text = status;
+                pdfStatusText.color = ok ? ModernUITheme.AppleGreen : ModernUITheme.AppleAmber;
+            }
         }
 
         public void EnsureAnalyzer()

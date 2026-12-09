@@ -134,6 +134,7 @@ namespace LeSoCo.EditorScripts
             Assert(rec.polishButton != null && rec.compareButton != null && rec.resetButton != null, "Action buttons must be bound.");
             Assert(rec.titleInput != null && rec.athleteInput != null && rec.saveButton != null && rec.loadButton != null && rec.folderButton != null && rec.loadDropdown != null,
                 "Clip form and library controls must be bound.");
+            Assert(rec.exportPdfButton != null, "Capture tab Export PDF button must be bound.");
             Assert(rec.statusText != null && rec.currentlyLoadedText != null, "Status texts must be bound.");
 
             var replay = UnityEngine.Object.FindFirstObjectByType<ReplayControllerPanel>(FindObjectsInactive.Include);
@@ -155,6 +156,7 @@ namespace LeSoCo.EditorScripts
                 "Analytics texts must be bound.");
             Assert(analytics.coachShoulderBarFill != null && analytics.traineeShoulderBarFill != null && analytics.coachArmBarFill != null && analytics.traineeArmBarFill != null,
                 "Analytics SDF progress bars must be bound.");
+            Assert(analytics.exportPdfButton != null, "Metrics tab Export PDF button must be bound.");
 
             var ws = UnityEngine.Object.FindFirstObjectByType<WorkspaceMenuController>(FindObjectsInactive.Include);
             Assert(ws != null, "WorkspaceMenuController should exist.");

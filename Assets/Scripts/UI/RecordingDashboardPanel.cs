@@ -38,6 +38,7 @@ namespace LeSoCo.UI
         public Button saveTraineeButton; // Inspector/legacy fallback
         public Button saveCoachButton;
         public Button folderButton;
+        public Button exportPdfButton;
 
         [Header("Load UI")]
         public Dropdown loadDropdown;
@@ -161,6 +162,12 @@ namespace LeSoCo.UI
             {
                 folderButton.onClick.RemoveAllListeners();
                 folderButton.onClick.AddListener(OpenRecordingsFolder);
+            }
+
+            if (exportPdfButton != null)
+            {
+                exportPdfButton.onClick.RemoveAllListeners();
+                exportPdfButton.onClick.AddListener(OnExportPdfClicked);
             }
 
             if (searchWiderButton != null && searchWiderButton != actualLoadBtn)
@@ -1833,6 +1840,16 @@ namespace LeSoCo.UI
         public void OpenRecordingsFolder()
         {
             FileDialogHelper.OpenFolder(MotionSerializer.GetDefaultDirectory());
+        }
+
+        public void OnExportPdfClicked()
+        {
+            bool ok = Reporting.SessionPdfReportGenerator.ExportActiveSessionWithDialog(out string status);
+            if (statusText != null)
+            {
+                statusText.text = status;
+                statusText.color = ok ? ModernUITheme.AppleGreen : ModernUITheme.AppleAmber;
+            }
         }
 
         private KinematicRingBuffer GetRingBuffer()

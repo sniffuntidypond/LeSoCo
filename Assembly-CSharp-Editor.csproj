@@ -80,6 +80,7 @@
     <Compile Include="Assets\Scripts\Editor\AppleStudioUITests.cs" />
     <Compile Include="Assets\Reallusion\CCiC Unity Tools\Editor\BoneDriverEditor.cs" />
     <Compile Include="Assets\Reallusion\CCiC Unity Tools\Editor\LightProxyEditor.cs" />
+    <Compile Include="Assets\Scripts\Editor\SessionPdfReportTests.cs" />
     <Compile Include="Assets\Scripts\Editor\WorkspaceMenuBuilder.cs" />
     <Compile Include="Assets\Scripts\Editor\AnalyticsDashboardBuilder.cs" />
     <Compile Include="Assets\Scripts\Editor\RecordingDashboardBuilder.cs" />

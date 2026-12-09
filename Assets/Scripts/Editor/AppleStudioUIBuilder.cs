@@ -475,6 +475,9 @@ namespace LeSoCo.EditorScripts
             dashboard.saveTraineeButton = saveBtn;
             dashboard.loadTraineeButton = loadBtn;
 
+            Button exportPdfBtn = CreateFlexPillButton("Export_PDF_Button", "Export Coaching PDF", clipCard.transform, 38f, new Color(ModernUITheme.AppleCyan.r, ModernUITheme.AppleCyan.g, ModernUITheme.AppleCyan.b, 0.18f), ModernUITheme.AppleCyan, 12.5f);
+            dashboard.exportPdfButton = exportPdfBtn;
+
             CreateHairlineDivider("Library_Divider", clipCard.transform);
 
             CreateSectionCaption("Recent_Caption", "SAVED CLIPS", clipCard.transform);
@@ -579,6 +582,19 @@ namespace LeSoCo.EditorScripts
             var fbLE = fbText.gameObject.AddComponent<LayoutElement>();
             fbLE.minHeight = 56f;
             panel.feedbackText = fbText;
+
+            // 4. Coaching PDF Report Card
+            GameObject pdfCard = CreateInnerCard("Coaching_Report_Card", tabGO.transform, 14, 10);
+            CreateSectionCaption("Report_Caption", "COACHING REPORT", pdfCard.transform);
+
+            Button metricsPdfBtn = CreateFlexPillButton("Export_PDF_Button", "Export Coaching PDF", pdfCard.transform, 40f, ModernUITheme.AppleBlue, ModernUITheme.AppleTextPrimary, 13f);
+            panel.exportPdfButton = metricsPdfBtn;
+
+            TextMeshProUGUI pdfStatus = CreateText("PDF_Status_Text", "Generate a PDF summary of areas for improvement.", pdfCard.transform, 11.5f, ModernUITheme.AppleTextSecondary, FontStyles.Normal, TextAlignmentOptions.Left);
+            pdfStatus.enableWordWrapping = true;
+            var pdfStatusLE = pdfStatus.gameObject.AddComponent<LayoutElement>();
+            pdfStatusLE.minHeight = 24f;
+            panel.pdfStatusText = pdfStatus;
 
             panel.coachShoulderSlider = null;
             panel.traineeShoulderSlider = null;
