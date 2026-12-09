@@ -158,6 +158,7 @@ namespace LeSoCo.UI
                 alignButton.onClick.RemoveAllListeners();
                 alignButton.onClick.AddListener(OnResetSessionClicked);
             }
+            HideSmoothAndCompareButtons();
             var autoPanel = GameObject.Find("RecordingDashboard_AutoBuilt");
             if (autoPanel != null)
             {
@@ -210,10 +211,44 @@ namespace LeSoCo.UI
             UpdateCurrentlyLoadedText(null);
             ApplyModernDashboardStyling();
             SetupTooltips();
+            HideSmoothAndCompareButtons();
             MotionStagePlayingPopup.EnsureInstance();
 
             // Check if returning from the Video Editor and seamlessly restore session state
             CheckAndRestoreSessionFromVideoEditor();
+        }
+
+        private void HideSmoothAndCompareButtons()
+        {
+            if (polishButton != null)
+            {
+                polishButton.gameObject.SetActive(false);
+            }
+            if (compareButton != null)
+            {
+                compareButton.gameObject.SetActive(false);
+            }
+
+            Button newSessionBtn = resetButton != null ? resetButton : alignButton;
+            if (newSessionBtn != null)
+            {
+                Transform rowParent = newSessionBtn.transform.parent;
+                if (rowParent != null)
+                {
+                    // Also hide any Polish_Button / Compare_Button siblings if not directly assigned
+                    for (int i = 0; i < rowParent.childCount; i++)
+                    {
+                        Transform child = rowParent.GetChild(i);
+                        if (child.name == "Polish_Button" || child.name == "Compare_Button")
+                        {
+                            child.gameObject.SetActive(false);
+                        }
+                    }
+
+                    // Reposition New Session to the first slot (where Smooth was)
+                    newSessionBtn.transform.SetSiblingIndex(0);
+                }
+            }
         }
 
         /// <summary>
