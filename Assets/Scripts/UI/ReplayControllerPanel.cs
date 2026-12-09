@@ -394,6 +394,12 @@ namespace LeSoCo.UI
                 replayManager.ToggleRawDataView(isOn);
             }
 
+            var wsMenu = FindFirstObjectByType<WorkspaceMenuController>(FindObjectsInactive.Include);
+            if (wsMenu != null && wsMenu.rawImuToggle != null && wsMenu.rawImuToggle.isOn != isOn)
+            {
+                wsMenu.rawImuToggle.SetIsOnWithoutNotify(isOn);
+            }
+
             if (helpText != null)
             {
                 helpText.text = isOn 
