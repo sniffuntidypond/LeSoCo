@@ -1298,22 +1298,8 @@ namespace LeSoCo.EditorScripts
             le.minHeight = height;
             le.preferredHeight = height;
 
-            ModernUITheme.ApplyApplePill(ddGO, ModernUITheme.AppleInputBg, new Color(1f, 1f, 1f, 0.12f));
-
             Dropdown dd = ddGO.GetComponent<Dropdown>();
-            if (dd.captionText != null)
-            {
-                dd.captionText.color = ModernUITheme.AppleTextPrimary;
-                dd.captionText.fontSize = 13;
-            }
-            Transform templateT = ddGO.transform.Find("Template");
-            if (templateT != null)
-            {
-                var tImg = templateT.GetComponent<Image>();
-                if (tImg != null) tImg.color = ModernUITheme.AppleGlassElevated;
-                var itemLbl = templateT.Find("Viewport/Content/Item/Item Label")?.GetComponent<Text>();
-                if (itemLbl != null) itemLbl.color = ModernUITheme.AppleTextPrimary;
-            }
+            ModernUITheme.ApplyAppleDropdownStyling(dd);
             return dd;
         }
 

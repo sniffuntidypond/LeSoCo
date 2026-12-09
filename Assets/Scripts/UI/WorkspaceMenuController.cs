@@ -121,8 +121,7 @@ namespace LeSoCo.UI
             {
                 if (presetDropdown != null)
                 {
-                    ModernUITheme.ApplyAppleInnerCard(presetDropdown.gameObject, ModernUITheme.AppleInputBg, ModernUITheme.AppleGlassBorder);
-                    if (presetDropdown.captionText != null) presetDropdown.captionText.color = ModernUITheme.AppleTextPrimary;
+                    ModernUITheme.ApplyAppleDropdownStyling(presetDropdown, pillShape: false);
                 }
                 if (newPresetInput != null) ModernUITheme.ApplyAppleInputStyling(newPresetInput);
                 return;

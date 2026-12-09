@@ -1281,6 +1281,161 @@ namespace LeSoCo.UI
         }
 
         /// <summary>
+        /// Styles a Unity UI Dropdown with Apple Dark Pro frosted glass, an inner rounded arrow badge,
+        /// and a dark elevated glass dropdown menu (fixing the default white Item Background and Scrollbar).
+        /// </summary>
+        public static void ApplyAppleDropdownStyling(Dropdown dd, bool pillShape = true)
+        {
+            if (dd == null) return;
+
+            Color bgColor = new Color(1f, 1f, 1f, 0.10f);
+            Color borderColor = new Color(1f, 1f, 1f, 0.16f);
+            if (pillShape)
+            {
+                ApplyApplePill(dd.gameObject, bgColor, borderColor);
+            }
+            else
+            {
+                ApplyAppleInnerCard(dd.gameObject, bgColor, borderColor);
+            }
+
+            if (dd.captionText != null)
+            {
+                dd.captionText.color = AppleTextPrimary;
+                dd.captionText.fontSize = 13;
+                dd.captionText.alignment = TextAnchor.MiddleLeft;
+                RectTransform capRect = dd.captionText.rectTransform;
+                capRect.offsetMin = new Vector2(14f, 6f);
+                capRect.offsetMax = new Vector2(-38f, -6f);
+            }
+
+            // Rounded square arrow badge on the right (matching MotionSaveInfoDialog combo style)
+            Transform arrowT = dd.transform.Find("Arrow_Badge/Arrow") ?? dd.transform.Find("Arrow");
+            Transform existingBadge = dd.transform.Find("Arrow_Badge");
+            GameObject badgeGO;
+            if (existingBadge != null)
+            {
+                badgeGO = existingBadge.gameObject;
+            }
+            else
+            {
+                badgeGO = new GameObject("Arrow_Badge", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement));
+                badgeGO.transform.SetParent(dd.transform, false);
+            }
+
+            RectTransform badgeRect = badgeGO.GetComponent<RectTransform>();
+            badgeRect.anchorMin = new Vector2(1f, 0.5f);
+            badgeRect.anchorMax = new Vector2(1f, 0.5f);
+            badgeRect.pivot = new Vector2(1f, 0.5f);
+            badgeRect.anchoredPosition = new Vector2(-8f, 0f);
+            badgeRect.sizeDelta = new Vector2(24f, 24f);
+
+            var badgeLE = badgeGO.GetComponent<LayoutElement>() ?? badgeGO.AddComponent<LayoutElement>();
+            badgeLE.ignoreLayout = true;
+
+            ApplyAppleInnerCard(badgeGO, new Color(1f, 1f, 1f, 0.14f), new Color(1f, 1f, 1f, 0.10f));
+            Image badgeImg = badgeGO.GetComponent<Image>();
+            if (badgeImg != null) badgeImg.raycastTarget = false;
+
+            if (arrowT != null)
+            {
+                if (arrowT.parent != badgeGO.transform)
+                {
+                    arrowT.SetParent(badgeGO.transform, false);
+                }
+                RectTransform arrowRect = arrowT as RectTransform;
+                if (arrowRect != null)
+                {
+                    arrowRect.anchorMin = new Vector2(0.5f, 0.5f);
+                    arrowRect.anchorMax = new Vector2(0.5f, 0.5f);
+                    arrowRect.pivot = new Vector2(0.5f, 0.5f);
+                    arrowRect.anchoredPosition = Vector2.zero;
+                    arrowRect.sizeDelta = new Vector2(12f, 12f);
+                }
+                Image arrowImg = arrowT.GetComponent<Image>();
+                if (arrowImg != null)
+                {
+                    arrowImg.sprite = GetVectorDropdownArrowSprite();
+                    arrowImg.color = AppleTextPrimary;
+                    arrowImg.raycastTarget = false;
+                }
+            }
+
+            // Style Template popup list (dark elevated glass instead of default white)
+            Transform templateT = dd.template != null ? dd.template : dd.transform.Find("Template");
+            if (templateT != null)
+            {
+                RectTransform templateRect = templateT as RectTransform;
+                if (templateRect != null && Mathf.Abs(templateRect.anchoredPosition.y) < 1f)
+                {
+                    templateRect.anchoredPosition = new Vector2(templateRect.anchoredPosition.x, -4f);
+                }
+
+                ApplyAppleGlassCard(templateT.gameObject, new Color(0.118f, 0.118f, 0.130f, 0.97f), new Color(1f, 1f, 1f, 0.16f), addShadow: true);
+
+                RectTransform viewportRect = templateT.Find("Viewport") as RectTransform;
+                if (viewportRect != null)
+                {
+                    viewportRect.offsetMin = new Vector2(4f, 4f);
+                    viewportRect.offsetMax = new Vector2(-10f, -4f);
+                }
+
+                Transform itemT = templateT.Find("Viewport/Content/Item");
+                if (itemT != null)
+                {
+                    Toggle itemToggle = itemT.GetComponent<Toggle>();
+                    Image itemBg = itemT.Find("Item Background")?.GetComponent<Image>();
+                    if (itemBg != null)
+                    {
+                        itemBg.sprite = GetVectorInnerCardSprite();
+                        itemBg.type = Image.Type.Sliced;
+                        itemBg.pixelsPerUnitMultiplier = 1f;
+                        itemBg.color = Color.white;
+                    }
+                    if (itemToggle != null)
+                    {
+                        ColorBlock cb = itemToggle.colors;
+                        cb.normalColor = new Color(1f, 1f, 1f, 0.0f);
+                        cb.highlightedColor = new Color(1f, 1f, 1f, 0.12f);
+                        cb.pressedColor = new Color(1f, 1f, 1f, 0.18f);
+                        cb.selectedColor = new Color(AppleBlue.r, AppleBlue.g, AppleBlue.b, 0.25f);
+                        cb.disabledColor = new Color(1f, 1f, 1f, 0.02f);
+                        cb.colorMultiplier = 1f;
+                        cb.fadeDuration = 0.08f;
+                        itemToggle.colors = cb;
+                    }
+
+                    Image checkmark = itemT.Find("Item Checkmark")?.GetComponent<Image>();
+                    if (checkmark != null) checkmark.color = AppleBlue;
+
+                    Text itemLbl = itemT.Find("Item Label")?.GetComponent<Text>();
+                    if (itemLbl != null)
+                    {
+                        itemLbl.color = AppleTextPrimary;
+                        itemLbl.fontSize = 13;
+                    }
+                }
+
+                Transform sbT = templateT.Find("Scrollbar");
+                if (sbT != null)
+                {
+                    RectTransform sbRect = sbT as RectTransform;
+                    if (sbRect != null) sbRect.sizeDelta = new Vector2(8f, 0f);
+                    Image sbImg = sbT.GetComponent<Image>();
+                    if (sbImg != null) sbImg.color = new Color(1f, 1f, 1f, 0.06f);
+
+                    Image handleImg = sbT.Find("Sliding Area/Handle")?.GetComponent<Image>();
+                    if (handleImg != null)
+                    {
+                        handleImg.sprite = GetVectorCapsuleSprite();
+                        handleImg.type = Image.Type.Sliced;
+                        handleImg.color = new Color(1f, 1f, 1f, 0.28f);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
         /// Returns true if any input field (TMP_InputField or legacy InputField) currently has focus
         /// or is the selected UI element, meaning keyboard strokes should be directed to text input
         /// rather than triggering application hotkeys.
