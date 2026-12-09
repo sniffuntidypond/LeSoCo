@@ -126,7 +126,7 @@ namespace LeSoCo.EditorScripts
             statusHlg.padding = new RectOffset(14, 10, 4, 4);
             statusHlg.spacing = 9f;
             statusHlg.childAlignment = TextAnchor.MiddleLeft;
-            statusHlg.childControlWidth = false;
+            statusHlg.childControlWidth = true;
             statusHlg.childControlHeight = true;
             statusHlg.childForceExpandWidth = false;
             statusHlg.childForceExpandHeight = false;
@@ -158,10 +158,14 @@ namespace LeSoCo.EditorScripts
             TextMeshProUGUI clipText = CreateText("Status_Clip_Text", "No Clip Loaded", statusPillGO.transform, 12.5f, ModernUITheme.AppleTextPrimary, FontStyles.Normal, TextAlignmentOptions.Left);
             clipText.overflowMode = TextOverflowModes.Ellipsis;
             clipText.enableWordWrapping = false;
+            clipText.raycastTarget = true;
+            clipText.rectTransform.sizeDelta = new Vector2(178f, 24f);
             var clipLE = clipText.gameObject.AddComponent<LayoutElement>();
+            clipLE.minWidth = 40f;
             clipLE.preferredWidth = 178f;
             clipLE.flexibleWidth = 1f;
             clipLE.preferredHeight = 24f;
+            TooltipTrigger.SetTooltip(clipText.gameObject, "No Clip Loaded");
             nav.statusClipText = clipText;
 
             // Role Badge Pill (COACH / TRAINEE)
