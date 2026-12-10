@@ -3469,6 +3469,10 @@ public class AnnotationManager : MonoBehaviour
             }
 
             prefixTMP.text = $"{clipTitle}_Anno_{nextNumber:D2}_";
+            if (toolboxPanel != null)
+            {
+                toolboxPanel.RefreshPrefixScroll();
+            }
         }
     }
 
