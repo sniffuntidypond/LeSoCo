@@ -49,13 +49,27 @@ namespace LeSoCo.UI
         private TMP_InputField qcInput;
         private TMP_InputField traceabilityInput;
 
+        private GameObject intendedZoneRow;
         private GameObject actualZoneRow;
+        private GameObject failureCauseRow;
+        private GameObject advancedToggleRow;
+        private TextMeshProUGUI outcomeLabel;
         private GameObject advancedContainer;
         private TextMeshProUGUI advancedToggleText;
+        private RectTransform advancedArrowRect;
+        private Button simpleKickTabButton;
+        private Button penaltyTabButton;
+        private Image simpleKickTabBg;
+        private Image penaltyTabBg;
+        private TextMeshProUGUI simpleKickTabText;
+        private TextMeshProUGUI penaltyTabText;
+        private bool isPenaltyNamingMode;
         private bool isAdvancedExpanded;
         private bool hasCustomFileName;
 
         private TextMeshProUGUI trialNamePreviewText;
+        private RectTransform previewViewportRect;
+        private ScrollRect previewScrollRect;
         private ScrollRect formScrollRect;
         private TMP_FontAsset cachedFont;
 
@@ -81,6 +95,13 @@ namespace LeSoCo.UI
         private static string sessionLastWeather;
         private static string sessionLastOperators;
         private static int sessionTakeCounter = 1;
+        private static bool sessionLastPenaltyMode = false;
+
+        private static readonly string[] SimpleMotionOptions =
+            new[] { "Pass", "Long Pass", "Shot", "Cross", "Dribble", "Volley", "Free Kick", "First Touch" };
+
+        private static readonly string[] PenaltyOutcomeOptions =
+            new[] { "Goal", "Miss", "Saved", "Hit Post" };
 
         private Button okButton;
         private Button cancelButton;
@@ -237,7 +258,9 @@ namespace LeSoCo.UI
 
             TrialSaveMetadata defaults = BuildDefaultMetadata(activeClip, isCoach, initialTitle, initialAthlete);
             hasCustomFileName = false;
+            isPenaltyNamingMode = defaults.isPenaltyMode;
             SetAdvancedExpanded(false);
+            ApplyNamingModeVisuals();
             PopulateInputsFromMetadata(defaults);
             SetTutorialVisible(false);
             CloseAllComboDropdowns(immediate: true);
@@ -296,9 +319,15 @@ namespace LeSoCo.UI
             {
                 meta.intendedZone = !string.IsNullOrWhiteSpace(sessionLastTarget) ? sessionLastTarget : "Top Right";
             }
-            if (string.IsNullOrWhiteSpace(meta.outcomeResult))
+            if (activeClip == null || activeClip.metadata == null || activeClip.metadata.trialMetadata == null)
             {
-                meta.outcomeResult = "Goal";
+                meta.isPenaltyMode = sessionLastPenaltyMode;
+            }
+            if (string.IsNullOrWhiteSpace(meta.outcomeResult) ||
+                meta.outcomeResult == "UL" || meta.outcomeResult == "UR" ||
+                meta.outcomeResult == "LL" || meta.outcomeResult == "LR")
+            {
+                meta.outcomeResult = meta.isPenaltyMode ? "Goal" : "Pass";
             }
             if (string.IsNullOrWhiteSpace(meta.trialId) || meta.trialId == "T03")
             {
@@ -324,7 +353,7 @@ namespace LeSoCo.UI
             if (string.IsNullOrWhiteSpace(meta.metadataVersion)) meta.metadataVersion = "1.0";
             if (string.IsNullOrWhiteSpace(meta.rawBvhHash)) meta.rawBvhHash = GenerateTraceabilityCode(5);
 
-            meta.trialName = meta.BuildFormattedTrialName();
+            meta.trialName = meta.BuildFormattedTrialName(includeAdvanced: false, includeTarget: meta.isPenaltyMode);
             return meta;
         }
 
@@ -371,7 +400,7 @@ namespace LeSoCo.UI
             SetInputText(qcInput, meta.qcSlippage);
             SetInputText(traceabilityInput, meta.rawBvhHash);
 
-            string autoName = meta.BuildFormattedTrialName();
+            string autoName = meta.BuildFormattedTrialName(isAdvancedExpanded, isPenaltyNamingMode);
             SetInputText(fileNameInput, autoName);
             UpdateOutcomeVisibility();
             UpdateTrialNamePreview(autoName);
@@ -388,14 +417,14 @@ namespace LeSoCo.UI
         private void OnFileNameInputChanged(string value)
         {
             hasCustomFileName = !string.IsNullOrWhiteSpace(value);
-            UpdateTrialNamePreview(string.IsNullOrWhiteSpace(value) ? CollectMetadataFromInputs().BuildFormattedTrialName() : value.Trim());
+            UpdateTrialNamePreview(string.IsNullOrWhiteSpace(value) ? CollectMetadataFromInputs().BuildFormattedTrialName(isAdvancedExpanded, isPenaltyNamingMode) : value.Trim());
         }
 
         private void OnAutoFileNameClicked()
         {
             hasCustomFileName = false;
             TrialSaveMetadata current = CollectMetadataFromInputs();
-            string autoName = current.BuildFormattedTrialName();
+            string autoName = current.BuildFormattedTrialName(isAdvancedExpanded, isPenaltyNamingMode);
             SetInputText(fileNameInput, autoName);
             UpdateTrialNamePreview(autoName);
         }
@@ -406,7 +435,7 @@ namespace LeSoCo.UI
             TrialSaveMetadata current = CollectMetadataFromInputs();
             if (!hasCustomFileName)
             {
-                string autoName = current.BuildFormattedTrialName();
+                string autoName = current.BuildFormattedTrialName(isAdvancedExpanded, isPenaltyNamingMode);
                 SetInputText(fileNameInput, autoName);
                 UpdateTrialNamePreview(autoName);
             }
@@ -419,6 +448,11 @@ namespace LeSoCo.UI
         private void UpdateOutcomeVisibility()
         {
             if (actualZoneRow == null) return;
+            if (!isPenaltyNamingMode)
+            {
+                actualZoneRow.SetActive(false);
+                return;
+            }
             string outcome = outcomeInput != null ? outcomeInput.text.Trim() : "Goal";
             bool isGoal = string.IsNullOrEmpty(outcome) || string.Equals(outcome, "Goal", StringComparison.OrdinalIgnoreCase);
             bool hasActualValue = actualZoneInput != null && !string.IsNullOrWhiteSpace(actualZoneInput.text);
@@ -427,9 +461,28 @@ namespace LeSoCo.UI
 
         private void UpdateTrialNamePreview(string formattedName)
         {
-            if (trialNamePreviewText != null)
+            if (trialNamePreviewText == null) return;
+
+            trialNamePreviewText.text = $"<color=#38BDF8><b>{formattedName}.lsc</b></color>";
+            trialNamePreviewText.ForceMeshUpdate();
+
+            if (previewViewportRect != null)
             {
-                trialNamePreviewText.text = $"<color=#94A3B8>Saves as:</color>  <color=#38BDF8><b>{formattedName}.lsc</b></color>";
+                RectTransform textRect = trialNamePreviewText.rectTransform;
+                float viewportWidth = previewViewportRect.rect.width;
+                if (viewportWidth <= 0f) viewportWidth = 420f;
+
+                float preferredWidth = trialNamePreviewText.preferredWidth;
+                textRect.anchorMin = new Vector2(0f, 0f);
+                textRect.anchorMax = new Vector2(0f, 1f);
+                textRect.pivot = new Vector2(0f, 0.5f);
+                textRect.sizeDelta = new Vector2(Mathf.Max(viewportWidth, preferredWidth + 4f), 0f);
+
+                if (previewScrollRect != null)
+                {
+                    Canvas.ForceUpdateCanvases();
+                    previewScrollRect.horizontalNormalizedPosition = preferredWidth > viewportWidth ? 1f : 0f;
+                }
             }
         }
 
@@ -458,10 +511,11 @@ namespace LeSoCo.UI
                 annotatorAndConfidence = GetInputText(eventsInput, string.Empty),
                 sensorIdsLocations = GetInputText(captureInput, string.Empty),
                 qcSlippage = GetInputText(qcInput, string.Empty),
-                rawBvhHash = GetInputText(traceabilityInput, GenerateTraceabilityCode(5))
+                rawBvhHash = GetInputText(traceabilityInput, GenerateTraceabilityCode(5)),
+                isPenaltyMode = isPenaltyNamingMode
             };
 
-            string autoName = meta.BuildFormattedTrialName();
+            string autoName = meta.BuildFormattedTrialName(isAdvancedExpanded, isPenaltyNamingMode);
             if (hasCustomFileName && fileNameInput != null && !string.IsNullOrWhiteSpace(fileNameInput.text))
             {
                 string custom = fileNameInput.text.Trim();
@@ -551,6 +605,7 @@ namespace LeSoCo.UI
             sessionLastVenue = collected.venueSurface;
             sessionLastWeather = collected.weather;
             sessionLastOperators = collected.operatorIds;
+            sessionLastPenaltyMode = collected.isPenaltyMode;
 
             if (int.TryParse(collected.trialId, out int parsedTake) && parsedTake >= 1)
             {
@@ -643,25 +698,92 @@ namespace LeSoCo.UI
             instRect.offsetMin = new Vector2(28f, -76f);
             instRect.offsetMax = new Vector2(-28f, -54f);
 
-            // Live Filename Preview text line
+            // Live Filename Preview single-line clipped row (scrolls left as name grows)
+            GameObject previewRowGO = new GameObject("SavesAs_Row", typeof(RectTransform));
+            previewRowGO.transform.SetParent(dialogGO.transform, false);
+            RectTransform previewRect = previewRowGO.GetComponent<RectTransform>();
+            previewRect.anchorMin = new Vector2(0f, 1f);
+            previewRect.anchorMax = new Vector2(1f, 1f);
+            previewRect.pivot = new Vector2(0.5f, 1f);
+            previewRect.offsetMin = new Vector2(28f, -104f);
+            previewRect.offsetMax = new Vector2(-28f, -78f);
+
+            var savesAsPrefix = CreateTMP(
+                "SavesAs_Prefix",
+                "<color=#94A3B8>Saves as:</color>",
+                previewRowGO.transform,
+                font,
+                13.5f,
+                FontStyles.Normal,
+                ModernUITheme.TextSecondary,
+                TextAlignmentOptions.MidlineLeft);
+            RectTransform prefixRect = savesAsPrefix.GetComponent<RectTransform>();
+            prefixRect.anchorMin = new Vector2(0f, 0f);
+            prefixRect.anchorMax = new Vector2(0f, 1f);
+            prefixRect.pivot = new Vector2(0f, 0.5f);
+            prefixRect.offsetMin = Vector2.zero;
+            prefixRect.offsetMax = new Vector2(68f, 0f);
+
+            GameObject previewVpGO = new GameObject("Preview_Viewport", typeof(RectTransform), typeof(Image), typeof(ScrollRect), typeof(RectMask2D));
+            previewVpGO.transform.SetParent(previewRowGO.transform, false);
+            Image vpImg = previewVpGO.GetComponent<Image>();
+            vpImg.color = Color.clear;
+            vpImg.raycastTarget = true;
+
+            previewViewportRect = previewVpGO.GetComponent<RectTransform>();
+            previewViewportRect.anchorMin = new Vector2(0f, 0f);
+            previewViewportRect.anchorMax = new Vector2(1f, 1f);
+            previewViewportRect.offsetMin = new Vector2(72f, 0f);
+            previewViewportRect.offsetMax = Vector2.zero;
+
             trialNamePreviewText = CreateTMP(
                 "TrialName_Preview",
-                "<color=#94A3B8>Saves as:</color>  <color=#38BDF8><b>2026-12-09_Coach_Target-TopRight_Goal_01.lsc</b></color>",
-                dialogGO.transform,
+                "<color=#38BDF8><b>2026-12-09_Coach_Pass_01.lsc</b></color>",
+                previewVpGO.transform,
                 font,
                 13.5f,
                 FontStyles.Normal,
                 ModernUITheme.TextPrimary,
-                TextAlignmentOptions.TopLeft);
-            trialNamePreviewText.enableWordWrapping = true;
-            RectTransform previewRect = trialNamePreviewText.GetComponent<RectTransform>();
-            previewRect.anchorMin = new Vector2(0f, 1f);
-            previewRect.anchorMax = new Vector2(1f, 1f);
-            previewRect.pivot = new Vector2(0.5f, 1f);
-            previewRect.offsetMin = new Vector2(28f, -120f);
-            previewRect.offsetMax = new Vector2(-28f, -78f);
+                TextAlignmentOptions.MidlineLeft);
+            trialNamePreviewText.enableWordWrapping = false;
+            trialNamePreviewText.overflowMode = TextOverflowModes.Overflow;
+            RectTransform textRect = trialNamePreviewText.GetComponent<RectTransform>();
+            textRect.anchorMin = new Vector2(0f, 0f);
+            textRect.anchorMax = new Vector2(0f, 1f);
+            textRect.pivot = new Vector2(0f, 0.5f);
+            textRect.anchoredPosition = Vector2.zero;
 
-            // 5. Scrollable Form Container covering all 9 Field Groups
+            previewScrollRect = previewVpGO.GetComponent<ScrollRect>();
+            previewScrollRect.viewport = previewViewportRect;
+            previewScrollRect.content = textRect;
+            previewScrollRect.horizontal = true;
+            previewScrollRect.vertical = false;
+            previewScrollRect.movementType = ScrollRect.MovementType.Clamped;
+            previewScrollRect.scrollSensitivity = 24f;
+
+            // 4. Apple-style Segmented Pill Tabs: Simple Kick | Penalty
+            GameObject segTrackGO = new GameObject("Naming_Segmented_Track", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(HorizontalLayoutGroup));
+            segTrackGO.transform.SetParent(dialogGO.transform, false);
+            RectTransform segTrackRect = segTrackGO.GetComponent<RectTransform>();
+            segTrackRect.anchorMin = new Vector2(0f, 1f);
+            segTrackRect.anchorMax = new Vector2(1f, 1f);
+            segTrackRect.pivot = new Vector2(0.5f, 1f);
+            segTrackRect.offsetMin = new Vector2(28f, -148f);
+            segTrackRect.offsetMax = new Vector2(-28f, -112f);
+            ModernUITheme.ApplyApplePill(segTrackGO, ModernUITheme.ApplePillTrack, ModernUITheme.AppleDivider);
+
+            HorizontalLayoutGroup segHlg = segTrackGO.GetComponent<HorizontalLayoutGroup>();
+            segHlg.padding = new RectOffset(4, 4, 4, 4);
+            segHlg.spacing = 4f;
+            segHlg.childControlWidth = true;
+            segHlg.childControlHeight = true;
+            segHlg.childForceExpandWidth = true;
+            segHlg.childForceExpandHeight = true;
+
+            simpleKickTabButton = CreateSegmentedTabPill("SimpleKick_Tab_Btn", "Simple Kick", segTrackGO.transform, font, out simpleKickTabBg, out simpleKickTabText, () => SetNamingMode(false));
+            penaltyTabButton = CreateSegmentedTabPill("Penalty_Tab_Btn", "Penalty", segTrackGO.transform, font, out penaltyTabBg, out penaltyTabText, () => SetNamingMode(true));
+
+            // 5. Scrollable Form Container
             GameObject scrollGO = new GameObject("Form_ScrollView", typeof(RectTransform), typeof(Image), typeof(ScrollRect), typeof(RectMask2D));
             scrollGO.transform.SetParent(dialogGO.transform, false);
             Image scrollBgImg = scrollGO.GetComponent<Image>();
@@ -672,7 +794,7 @@ namespace LeSoCo.UI
             scrollRectTransform.anchorMin = new Vector2(0f, 0f);
             scrollRectTransform.anchorMax = new Vector2(1f, 1f);
             scrollRectTransform.offsetMin = new Vector2(28f, 76f);
-            scrollRectTransform.offsetMax = new Vector2(-20f, -130f);
+            scrollRectTransform.offsetMax = new Vector2(-20f, -158f);
 
             GameObject formContainerGO = new GameObject("Form_Container", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
             formContainerGO.transform.SetParent(scrollGO.transform, false);
@@ -691,7 +813,7 @@ namespace LeSoCo.UI
             sbRect.anchorMax = new Vector2(1f, 1f);
             sbRect.pivot = new Vector2(1f, 0.5f);
             sbRect.offsetMin = new Vector2(-18f, 80f);
-            sbRect.offsetMax = new Vector2(-10f, -122f);
+            sbRect.offsetMax = new Vector2(-10f, -154f);
 
             Image sbTrackImg = scrollbarGO.GetComponent<Image>();
             sbTrackImg.color = Color.clear;
@@ -757,13 +879,15 @@ namespace LeSoCo.UI
                 null, "No options", OnTrialNameComponentChanged,
                 fixedOptions: new[] { "Top Right", "Top Left", "Center", "Bottom Right", "Bottom Left", "Low Right", "Low Left" });
             intendedZoneInput = intendedZoneCombo.inputField;
+            intendedZoneRow = intendedZoneInput.transform.parent.gameObject;
 
             outcomeCombo = CreateHistoryComboRow(
                 formContainerGO.transform, dialogGO.transform, font,
-                "Outcome:", "Goal / Miss / Saved / Hit Post",
+                "Motion:", "Pass / Shot / Cross / Dribble...",
                 null, "No options", OnTrialNameComponentChanged,
-                fixedOptions: new[] { "Goal", "Miss", "Saved", "Hit Post" });
+                fixedOptions: SimpleMotionOptions);
             outcomeInput = outcomeCombo.inputField;
+            outcomeLabel = outcomeInput.transform.parent.Find("Field_Label")?.GetComponent<TextMeshProUGUI>();
 
             actualZoneCombo = CreateHistoryComboRow(
                 formContainerGO.transform, dialogGO.transform, font,
@@ -779,6 +903,7 @@ namespace LeSoCo.UI
                 "LeSoCo_SavedFailureCauses", "No saved causes yet", OnTrialNameComponentChanged,
                 fixedOptions: new[] { "Leaned back", "Plant foot too far", "Plant foot too close", "Early hip rotation", "Locked ankle / toe poke", "Rushed approach", "Off balance", "Good form" });
             failureCauseInput = failureCauseCombo.inputField;
+            failureCauseRow = failureCauseInput.transform.parent.gameObject;
 
             takeInput = CreateFormRow(formContainerGO.transform, font, "Take #:", "01", OnTrialNameComponentChanged);
 
@@ -1353,21 +1478,24 @@ namespace LeSoCo.UI
                 Image itemImg = itemGO.GetComponent<Image>();
                 itemImg.sprite = ModernUITheme.GetVectorCardSprite();
                 itemImg.type = Image.Type.Sliced;
-                itemImg.pixelsPerUnitMultiplier = 0.7f;
-                itemImg.color = new Color(1f, 1f, 1f, 0.04f);
+                itemImg.pixelsPerUnitMultiplier = 0.8f;
+                itemImg.color = Color.white;
 
-                var itemTmp = CreateTMP("Text", captured, itemGO.transform, cachedFont, 15f, FontStyles.Normal, ModernUITheme.TextPrimary, TextAlignmentOptions.MidlineLeft);
+                var itemTmp = CreateTMP("Text", captured, itemGO.transform, cachedFont, 13f, FontStyles.Normal, ModernUITheme.AppleTextPrimary, TextAlignmentOptions.MidlineLeft);
                 RectTransform r = itemTmp.GetComponent<RectTransform>();
                 r.anchorMin = Vector2.zero;
                 r.anchorMax = Vector2.one;
                 r.offsetMin = new Vector2(10f, 0f);
-                r.offsetMax = new Vector2(-10f, 0f);
+                r.offsetMax = new Vector2(-8f, 0f);
 
                 Button itemBtn = itemGO.GetComponent<Button>();
                 ColorBlock cb = itemBtn.colors;
-                cb.normalColor = new Color(1f, 1f, 1f, 0.04f);
-                cb.highlightedColor = new Color(0.15f, 0.52f, 0.96f, 0.35f);
-                cb.pressedColor = new Color(0.15f, 0.52f, 0.96f, 0.55f);
+                cb.normalColor = new Color(1f, 1f, 1f, 0.0f);
+                cb.highlightedColor = new Color(1f, 1f, 1f, 0.10f);
+                cb.pressedColor = new Color(1f, 1f, 1f, 0.16f);
+                cb.selectedColor = new Color(1f, 1f, 1f, 0.06f);
+                cb.colorMultiplier = 1f;
+                cb.fadeDuration = 0.08f;
                 itemBtn.colors = cb;
                 itemBtn.onClick.AddListener(() =>
                 {
@@ -1413,14 +1541,14 @@ namespace LeSoCo.UI
             dropBtnRect.anchorMin = new Vector2(1f, 0.5f);
             dropBtnRect.anchorMax = new Vector2(1f, 0.5f);
             dropBtnRect.pivot = new Vector2(1f, 0.5f);
-            dropBtnRect.anchoredPosition = new Vector2(-4f, 0f);
+            dropBtnRect.anchoredPosition = new Vector2(-5f, 0f);
             dropBtnRect.sizeDelta = new Vector2(24f, 24f);
 
             Image dropBtnImg = dropBtnGO.GetComponent<Image>();
             dropBtnImg.sprite = ModernUITheme.GetVectorCardSprite();
             dropBtnImg.type = Image.Type.Sliced;
             dropBtnImg.pixelsPerUnitMultiplier = 0.7f;
-            dropBtnImg.color = ModernUITheme.BtnSlateDark;
+            dropBtnImg.color = new Color(0f, 0f, 0f, 0.24f);
 
             GameObject arrowGO = new GameObject("Arrow", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             arrowGO.transform.SetParent(dropBtnGO.transform, false);
@@ -1431,7 +1559,7 @@ namespace LeSoCo.UI
             arrowRect.sizeDelta = new Vector2(12f, 12f);
             Image arrowImg = arrowGO.GetComponent<Image>();
             arrowImg.sprite = ModernUITheme.GetVectorDropdownArrowSprite();
-            arrowImg.color = ModernUITheme.TextPrimary;
+            arrowImg.color = ModernUITheme.AppleTextPrimary;
             arrowImg.raycastTarget = false;
 
             GameObject panelGO = new GameObject(labelText + "_Dropdown_Panel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
@@ -1448,12 +1576,20 @@ namespace LeSoCo.UI
             Image panelImg = panelGO.GetComponent<Image>();
             panelImg.sprite = ModernUITheme.GetVectorCardSprite();
             panelImg.type = Image.Type.Sliced;
-            panelImg.pixelsPerUnitMultiplier = 0.7f;
+            panelImg.pixelsPerUnitMultiplier = 0.5f;
             panelImg.color = new Color(0.13f, 0.15f, 0.19f, 0.98f);
 
+            Outline panelOutline = panelGO.AddComponent<Outline>();
+            panelOutline.effectColor = new Color(1f, 1f, 1f, 0.14f);
+            panelOutline.effectDistance = new Vector2(1f, -1f);
+
+            Shadow panelShadow = panelGO.AddComponent<Shadow>();
+            panelShadow.effectColor = ModernUITheme.DropShadow;
+            panelShadow.effectDistance = new Vector2(0f, -6f);
+
             VerticalLayoutGroup panelVlg = panelGO.GetComponent<VerticalLayoutGroup>();
-            panelVlg.padding = new RectOffset(6, 6, 6, 6);
-            panelVlg.spacing = 4f;
+            panelVlg.padding = new RectOffset(4, 4, 4, 4);
+            panelVlg.spacing = 2f;
             panelVlg.childControlWidth = true;
             panelVlg.childControlHeight = true;
             panelVlg.childForceExpandWidth = true;
@@ -1543,33 +1679,177 @@ namespace LeSoCo.UI
         private void CreateAdvancedToggleRow(Transform parent, TMP_FontAsset font)
         {
             GameObject rowGO = new GameObject("Advanced_Toggle_Row", typeof(RectTransform), typeof(LayoutElement), typeof(Image), typeof(Button));
+            advancedToggleRow = rowGO;
             rowGO.transform.SetParent(parent, false);
 
             LayoutElement rowLE = rowGO.GetComponent<LayoutElement>();
-            rowLE.minHeight = 30f;
-            rowLE.preferredHeight = 30f;
+            rowLE.minHeight = 34f;
+            rowLE.preferredHeight = 34f;
 
             Image bg = rowGO.GetComponent<Image>();
-            bg.color = new Color(1f, 1f, 1f, 0.04f);
+            bg.sprite = ModernUITheme.GetVectorCardSprite();
+            bg.type = Image.Type.Sliced;
+            bg.pixelsPerUnitMultiplier = 0.7f;
+            bg.color = new Color(1f, 1f, 1f, 0.05f);
 
             advancedToggleText = CreateTMP(
                 "Toggle_Label",
-                ">  Advanced / Research Metadata (Optional)",
+                "Advanced / Research Metadata (Optional)",
                 rowGO.transform,
                 font,
-                13f,
+                13.5f,
                 FontStyles.Bold,
                 ModernUITheme.TextAccentCyan,
                 TextAlignmentOptions.MidlineLeft);
             RectTransform textRect = advancedToggleText.GetComponent<RectTransform>();
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = new Vector2(12f, 0f);
-            textRect.offsetMax = new Vector2(-12f, 0f);
+            textRect.offsetMin = new Vector2(14f, 0f);
+            textRect.offsetMax = new Vector2(-38f, 0f);
+
+            // Rounded square chevron badge on the right (matching Picture 1)
+            GameObject badgeGO = new GameObject("Dropdown_Badge", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            badgeGO.transform.SetParent(rowGO.transform, false);
+            RectTransform badgeRect = badgeGO.GetComponent<RectTransform>();
+            badgeRect.anchorMin = new Vector2(1f, 0.5f);
+            badgeRect.anchorMax = new Vector2(1f, 0.5f);
+            badgeRect.pivot = new Vector2(1f, 0.5f);
+            badgeRect.anchoredPosition = new Vector2(-6f, 0f);
+            badgeRect.sizeDelta = new Vector2(24f, 24f);
+
+            Image badgeImg = badgeGO.GetComponent<Image>();
+            badgeImg.sprite = ModernUITheme.GetVectorCardSprite();
+            badgeImg.type = Image.Type.Sliced;
+            badgeImg.pixelsPerUnitMultiplier = 0.7f;
+            badgeImg.color = ModernUITheme.BtnSlateDark;
+            badgeImg.raycastTarget = false;
+
+            GameObject arrowGO = new GameObject("Arrow", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            arrowGO.transform.SetParent(badgeGO.transform, false);
+            advancedArrowRect = arrowGO.GetComponent<RectTransform>();
+            advancedArrowRect.anchorMin = new Vector2(0.5f, 0.5f);
+            advancedArrowRect.anchorMax = new Vector2(0.5f, 0.5f);
+            advancedArrowRect.pivot = new Vector2(0.5f, 0.5f);
+            advancedArrowRect.sizeDelta = new Vector2(12f, 12f);
+
+            Image arrowImg = arrowGO.GetComponent<Image>();
+            arrowImg.sprite = ModernUITheme.GetVectorDropdownArrowSprite();
+            arrowImg.color = ModernUITheme.TextPrimary;
+            arrowImg.raycastTarget = false;
 
             Button btn = rowGO.GetComponent<Button>();
             btn.transition = Selectable.Transition.ColorTint;
             btn.onClick.AddListener(() => SetAdvancedExpanded(!isAdvancedExpanded));
+        }
+
+        private static Button CreateSegmentedTabPill(
+            string name,
+            string label,
+            Transform parent,
+            TMP_FontAsset font,
+            out Image bgImg,
+            out TextMeshProUGUI labelTmp,
+            UnityEngine.Events.UnityAction onClick)
+        {
+            GameObject btnGO = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(LayoutElement));
+            btnGO.transform.SetParent(parent, false);
+            LayoutElement le = btnGO.GetComponent<LayoutElement>();
+            le.flexibleWidth = 1f;
+            le.minHeight = 28f;
+
+            bgImg = btnGO.GetComponent<Image>();
+            bgImg.sprite = ModernUITheme.GetVectorCapsuleSprite();
+            bgImg.type = Image.Type.Sliced;
+            bgImg.pixelsPerUnitMultiplier = 6f;
+            bgImg.color = Color.clear;
+
+            Button btn = btnGO.GetComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.onClick.AddListener(onClick);
+
+            labelTmp = CreateTMP("Label", label, btnGO.transform, font, 13.5f, FontStyles.Bold, ModernUITheme.TextSecondary, TextAlignmentOptions.Center);
+            StretchFull(labelTmp.GetComponent<RectTransform>());
+            labelTmp.raycastTarget = false;
+
+            return btn;
+        }
+
+        private void SetNamingMode(bool penaltyMode)
+        {
+            isPenaltyNamingMode = penaltyMode;
+            ApplyNamingModeVisuals();
+            UpdateOutcomeVisibility();
+            if (!hasCustomFileName && fileNameInput != null)
+            {
+                TrialSaveMetadata current = CollectMetadataFromInputs();
+                string autoName = current.BuildFormattedTrialName(isAdvancedExpanded, isPenaltyNamingMode);
+                SetInputText(fileNameInput, autoName);
+                UpdateTrialNamePreview(autoName);
+            }
+        }
+
+        private void ApplyNamingModeVisuals()
+        {
+            if (simpleKickTabBg != null)
+            {
+                simpleKickTabBg.color = !isPenaltyNamingMode ? ModernUITheme.AppleBlue : Color.clear;
+            }
+            if (simpleKickTabText != null)
+            {
+                simpleKickTabText.color = !isPenaltyNamingMode ? ModernUITheme.TextPrimary : ModernUITheme.TextSecondary;
+                simpleKickTabText.fontStyle = !isPenaltyNamingMode ? FontStyles.Bold : FontStyles.Normal;
+            }
+            if (penaltyTabBg != null)
+            {
+                penaltyTabBg.color = isPenaltyNamingMode ? ModernUITheme.AppleBlue : Color.clear;
+            }
+            if (penaltyTabText != null)
+            {
+                penaltyTabText.color = isPenaltyNamingMode ? ModernUITheme.TextPrimary : ModernUITheme.TextSecondary;
+                penaltyTabText.fontStyle = isPenaltyNamingMode ? FontStyles.Bold : FontStyles.Normal;
+            }
+            if (intendedZoneRow != null)
+            {
+                intendedZoneRow.SetActive(isPenaltyNamingMode);
+            }
+            if (failureCauseRow != null)
+            {
+                failureCauseRow.SetActive(isPenaltyNamingMode);
+            }
+            if (advancedToggleRow != null)
+            {
+                advancedToggleRow.SetActive(isPenaltyNamingMode);
+            }
+            if (!isPenaltyNamingMode && isAdvancedExpanded)
+            {
+                SetAdvancedExpanded(false);
+            }
+            if (outcomeLabel != null)
+            {
+                outcomeLabel.text = isPenaltyNamingMode ? "Outcome:" : "Motion:";
+            }
+            if (outcomeCombo != null)
+            {
+                outcomeCombo.fixedOptions = isPenaltyNamingMode ? PenaltyOutcomeOptions : SimpleMotionOptions;
+            }
+            if (outcomeInput != null)
+            {
+                string current = outcomeInput.text != null ? outcomeInput.text.Trim() : string.Empty;
+                if (isPenaltyNamingMode)
+                {
+                    if (string.IsNullOrEmpty(current) || Array.IndexOf(SimpleMotionOptions, current) >= 0)
+                    {
+                        SetInputText(outcomeInput, "Goal");
+                    }
+                }
+                else
+                {
+                    if (string.IsNullOrEmpty(current) || Array.IndexOf(PenaltyOutcomeOptions, current) >= 0)
+                    {
+                        SetInputText(outcomeInput, "Pass");
+                    }
+                }
+            }
         }
 
         private void SetAdvancedExpanded(bool expanded)
@@ -1579,11 +1859,16 @@ namespace LeSoCo.UI
             {
                 advancedContainer.SetActive(expanded);
             }
-            if (advancedToggleText != null)
+            if (advancedArrowRect != null)
             {
-                advancedToggleText.text = expanded
-                    ? "v  Advanced / Research Metadata (Optional)"
-                    : ">  Advanced / Research Metadata (Optional)";
+                advancedArrowRect.localEulerAngles = new Vector3(0f, 0f, expanded ? 180f : 0f);
+            }
+            if (!hasCustomFileName && fileNameInput != null)
+            {
+                TrialSaveMetadata current = CollectMetadataFromInputs();
+                string autoName = current.BuildFormattedTrialName(isAdvancedExpanded, isPenaltyNamingMode);
+                SetInputText(fileNameInput, autoName);
+                UpdateTrialNamePreview(autoName);
             }
         }
 
@@ -1652,9 +1937,9 @@ namespace LeSoCo.UI
             ringRect.offsetMin = new Vector2(leftOffset - 1.5f, 0.5f);
             ringRect.offsetMax = new Vector2(rightOffset + 1.5f, -0.5f);
             Image ringImg = ringGO.GetComponent<Image>();
-            ringImg.sprite = ModernUITheme.GetVectorInnerCardSprite();
+            ringImg.sprite = ModernUITheme.GetVectorCardSprite();
             ringImg.type = Image.Type.Sliced;
-            ringImg.pixelsPerUnitMultiplier = 1f;
+            ringImg.pixelsPerUnitMultiplier = 0.5f;
             Color defaultRingColor = new Color(1f, 1f, 1f, 0.14f);
             ringImg.color = defaultRingColor;
             ringImg.raycastTarget = false;
@@ -1668,9 +1953,9 @@ namespace LeSoCo.UI
             inputRect.offsetMax = new Vector2(rightOffset, -2f);
 
             Image inputBgImg = inputGO.GetComponent<Image>();
-            inputBgImg.sprite = ModernUITheme.GetVectorInnerCardSprite();
+            inputBgImg.sprite = ModernUITheme.GetVectorCardSprite();
             inputBgImg.type = Image.Type.Sliced;
-            inputBgImg.pixelsPerUnitMultiplier = 1f;
+            inputBgImg.pixelsPerUnitMultiplier = 0.5f;
             inputBgImg.color = ModernUITheme.AppleInputBg;
 
             // Dedicated Text Area viewport so TMP_InputField keeps text flush-left even when focused/selected
