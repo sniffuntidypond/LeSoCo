@@ -1760,7 +1760,7 @@ namespace LeSoCo.UI
             bgImg = btnGO.GetComponent<Image>();
             bgImg.sprite = ModernUITheme.GetVectorCapsuleSprite();
             bgImg.type = Image.Type.Sliced;
-            bgImg.pixelsPerUnitMultiplier = 6f;
+            bgImg.pixelsPerUnitMultiplier = 2f;
             bgImg.color = Color.clear;
 
             Button btn = btnGO.GetComponent<Button>();
