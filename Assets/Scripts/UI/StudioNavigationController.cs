@@ -67,6 +67,7 @@ namespace LeSoCo.UI
 
         public StudioTab ActiveTab { get; private set; } = StudioTab.Capture;
         public bool IsSideSheetOpen { get; private set; } = true;
+        public bool IsAnnotationSheetOpen { get; private set; } = true;
         public bool IsJogPopoverOpen { get; private set; } = false;
 
         private RecordingDashboardPanel cachedDashboard;
@@ -75,7 +76,15 @@ namespace LeSoCo.UI
         private RectTransform cachedCanvasRect;
         private float currentSheetX;
         private float currentSheetAlpha = 1f;
+        private float currentAnnoX;
+        private float currentAnnoAlpha = 1f;
         private string lastStatusClipTooltip;
+        private bool isAnnotationSheetSeparated;
+        private RectTransform annotationSheetRect;
+        private CanvasGroup annotationSheetCanvasGroup;
+        private RectTransform annotationBodyContentRect;
+        private Button annotationCollapseButton;
+        private Button annotationExpandButton;
 
         private static readonly string[] TabTitles = new string[]
         {
@@ -99,6 +108,7 @@ namespace LeSoCo.UI
         private void Start()
         {
             WireButtons();
+            BuildSeparateAnnotationSheetBelowCapture();
             ApplyTabVisuals();
             ApplySideSheetImmediate(IsSideSheetOpen);
             SetJogPopoverOpen(IsJogPopoverOpen);
@@ -240,6 +250,7 @@ namespace LeSoCo.UI
 
         public void OnTabButtonClicked(StudioTab tab)
         {
+            if (tab == StudioTab.Annotate) tab = StudioTab.Capture;
             if (IsSideSheetOpen && ActiveTab == tab)
             {
                 SetSideSheetOpen(false);
@@ -252,6 +263,7 @@ namespace LeSoCo.UI
 
         public void SelectTab(StudioTab tab, bool openSheet = true, bool immediate = false)
         {
+            if (tab == StudioTab.Annotate) tab = StudioTab.Capture;
             ActiveTab = tab;
             if (openSheet)
             {
@@ -483,6 +495,171 @@ namespace LeSoCo.UI
             SetJogPopoverOpen(jogOpen);
         }
 
+        private void BuildSeparateAnnotationSheetBelowCapture()
+        {
+            if (tabButtons != null && tabButtons.Length > (int)StudioTab.Annotate && tabButtons[(int)StudioTab.Annotate] != null)
+            {
+                tabButtons[(int)StudioTab.Annotate].gameObject.SetActive(false);
+            }
+
+            if (ActiveTab == StudioTab.Annotate)
+            {
+                ActiveTab = StudioTab.Capture;
+            }
+
+            if (sideSheetRect == null || sideSheetRect.parent == null) return;
+            if (tabContainers == null || tabContainers.Length <= (int)StudioTab.Annotate) return;
+            GameObject annotateTab = tabContainers[(int)StudioTab.Annotate];
+            if (annotateTab == null) return;
+
+            if (annotationSheetRect == null)
+            {
+                GameObject annoSheetGO = new GameObject("Annotation_Side_Sheet", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
+                annoSheetGO.transform.SetParent(sideSheetRect.parent, false);
+                annoSheetGO.transform.SetSiblingIndex(sideSheetRect.GetSiblingIndex() + 1);
+
+                annotationSheetRect = annoSheetGO.GetComponent<RectTransform>();
+                annotationSheetRect.anchorMin = new Vector2(1f, 1f);
+                annotationSheetRect.anchorMax = new Vector2(1f, 1f);
+                annotationSheetRect.pivot = new Vector2(1f, 1f);
+                annotationSheetRect.sizeDelta = new Vector2(sideSheetRect.sizeDelta.x, 260f);
+
+                ModernUITheme.ApplyAppleGlassCard(annoSheetGO, ModernUITheme.AppleGlassBg, ModernUITheme.AppleGlassBorder, addShadow: true);
+                annotationSheetCanvasGroup = annoSheetGO.GetComponent<CanvasGroup>();
+
+                // Header (52px)
+                GameObject headerGO = new GameObject("Sheet_Header", typeof(RectTransform));
+                headerGO.transform.SetParent(annoSheetGO.transform, false);
+                RectTransform headerRect = headerGO.GetComponent<RectTransform>();
+                headerRect.anchorMin = new Vector2(0f, 1f);
+                headerRect.anchorMax = new Vector2(1f, 1f);
+                headerRect.pivot = new Vector2(0.5f, 1f);
+                headerRect.anchoredPosition = Vector2.zero;
+                headerRect.sizeDelta = new Vector2(0f, 52f);
+
+                GameObject titleGO = new GameObject("Sheet_Title", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+                titleGO.transform.SetParent(headerGO.transform, false);
+                RectTransform titleRect = titleGO.GetComponent<RectTransform>();
+                titleRect.anchorMin = Vector2.zero;
+                titleRect.anchorMax = Vector2.one;
+                titleRect.offsetMin = new Vector2(18f, 0f);
+                titleRect.offsetMax = new Vector2(-18f, 0f);
+                TextMeshProUGUI titleTMP = titleGO.GetComponent<TextMeshProUGUI>();
+                titleTMP.text = "3D Annotations";
+                titleTMP.fontSize = 16.5f;
+                titleTMP.fontStyle = FontStyles.Bold;
+                titleTMP.color = ModernUITheme.AppleTextPrimary;
+                titleTMP.alignment = TextAlignmentOptions.Left;
+                if (sheetTitleText != null && sheetTitleText.font != null)
+                {
+                    titleTMP.font = sheetTitleText.font;
+                }
+                titleRect.offsetMax = new Vector2(-56f, 0f);
+
+                TMP_FontAsset sharedFont = sheetTitleText != null ? sheetTitleText.font : null;
+                annotationCollapseButton = CreateCircleGlyphButton(
+                    "Btn_AnnotationCollapse",
+                    headerGO.transform,
+                    30f,
+                    "\u203A",
+                    ModernUITheme.AppleControlBg,
+                    ModernUITheme.AppleDivider,
+                    ModernUITheme.AppleTextSecondary,
+                    sharedFont);
+                RectTransform colRect = annotationCollapseButton.GetComponent<RectTransform>();
+                colRect.anchorMin = new Vector2(1f, 0.5f);
+                colRect.anchorMax = new Vector2(1f, 0.5f);
+                colRect.pivot = new Vector2(1f, 0.5f);
+                colRect.anchoredPosition = new Vector2(-14f, 0f);
+                annotationCollapseButton.onClick.AddListener(() => SetAnnotationSheetOpen(false));
+                TooltipTrigger.SetTooltip(annotationCollapseButton, "<b>Hide 3D Annotations</b>\nCollapse the 3D Annotations panel for a wider view.");
+
+                annotationExpandButton = CreateCircleGlyphButton(
+                    "Btn_AnnotationExpand",
+                    sideSheetRect.parent,
+                    36f,
+                    "\u2039",
+                    ModernUITheme.AppleGlassBg,
+                    ModernUITheme.AppleGlassBorder,
+                    ModernUITheme.AppleTextPrimary,
+                    sharedFont);
+                RectTransform expRect = annotationExpandButton.GetComponent<RectTransform>();
+                expRect.anchorMin = new Vector2(1f, 1f);
+                expRect.anchorMax = new Vector2(1f, 1f);
+                expRect.pivot = new Vector2(1f, 1f);
+                expRect.anchoredPosition = new Vector2(-20f, -90f);
+                annotationExpandButton.onClick.AddListener(() => SetAnnotationSheetOpen(true));
+                TooltipTrigger.SetTooltip(annotationExpandButton, "<b>Show 3D Annotations</b>\nRe-open the 3D Annotations panel.");
+
+                currentAnnoX = IsAnnotationSheetOpen ? -sheetOpenX : -sheetClosedX;
+                currentAnnoAlpha = IsAnnotationSheetOpen ? 1f : 0f;
+                UpdateAnnotationExpandButtonVisibility();
+
+                // Header bottom hairline
+                GameObject hairlineGO = new GameObject("Header_Divider", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                hairlineGO.transform.SetParent(headerGO.transform, false);
+                RectTransform hlRect = hairlineGO.GetComponent<RectTransform>();
+                hlRect.anchorMin = new Vector2(0f, 0f);
+                hlRect.anchorMax = new Vector2(1f, 0f);
+                hlRect.pivot = new Vector2(0.5f, 0f);
+                hlRect.offsetMin = new Vector2(16f, 0f);
+                hlRect.offsetMax = new Vector2(-16f, 1f);
+                hairlineGO.GetComponent<Image>().color = ModernUITheme.AppleDivider;
+
+                // Scrollable body
+                GameObject scrollGO = new GameObject("Sheet_Scroll", typeof(RectTransform), typeof(ScrollRect));
+                scrollGO.transform.SetParent(annoSheetGO.transform, false);
+                RectTransform scrollRectTransform = scrollGO.GetComponent<RectTransform>();
+                scrollRectTransform.anchorMin = Vector2.zero;
+                scrollRectTransform.anchorMax = Vector2.one;
+                scrollRectTransform.offsetMin = new Vector2(0f, 8f);
+                scrollRectTransform.offsetMax = new Vector2(0f, -54f);
+
+                GameObject viewportGO = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D), typeof(Image));
+                viewportGO.transform.SetParent(scrollGO.transform, false);
+                RectTransform vpRect = viewportGO.GetComponent<RectTransform>();
+                vpRect.anchorMin = Vector2.zero;
+                vpRect.anchorMax = Vector2.one;
+                vpRect.offsetMin = Vector2.zero;
+                vpRect.offsetMax = Vector2.zero;
+                viewportGO.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
+
+                GameObject bodyContentGO = new GameObject("Body_Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+                bodyContentGO.transform.SetParent(viewportGO.transform, false);
+                annotationBodyContentRect = bodyContentGO.GetComponent<RectTransform>();
+                annotationBodyContentRect.anchorMin = new Vector2(0f, 1f);
+                annotationBodyContentRect.anchorMax = new Vector2(1f, 1f);
+                annotationBodyContentRect.pivot = new Vector2(0.5f, 1f);
+                annotationBodyContentRect.anchoredPosition = Vector2.zero;
+                annotationBodyContentRect.sizeDelta = Vector2.zero;
+
+                VerticalLayoutGroup bodyVlg = bodyContentGO.GetComponent<VerticalLayoutGroup>();
+                bodyVlg.padding = new RectOffset(14, 14, 12, 16);
+                bodyVlg.spacing = 12f;
+                bodyVlg.childControlWidth = true;
+                bodyVlg.childControlHeight = true;
+                bodyVlg.childForceExpandWidth = true;
+                bodyVlg.childForceExpandHeight = false;
+
+                ContentSizeFitter bodyCsf = bodyContentGO.GetComponent<ContentSizeFitter>();
+                bodyCsf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+                bodyCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+                ScrollRect scrollRect = scrollGO.GetComponent<ScrollRect>();
+                scrollRect.viewport = vpRect;
+                scrollRect.content = annotationBodyContentRect;
+                scrollRect.horizontal = false;
+                scrollRect.vertical = true;
+                scrollRect.movementType = ScrollRect.MovementType.Clamped;
+                scrollRect.scrollSensitivity = 32f;
+
+                annotateTab.transform.SetParent(annotationBodyContentRect, false);
+            }
+
+            annotateTab.SetActive(true);
+            isAnnotationSheetSeparated = true;
+        }
+
         private void ApplyTabVisuals()
         {
             int activeIdx = (int)ActiveTab;
@@ -491,12 +668,21 @@ namespace LeSoCo.UI
             {
                 for (int i = 0; i < tabContainers.Length; i++)
                 {
-                    if (tabContainers[i] != null)
+                    if (tabContainers[i] == null) continue;
+                    if (isAnnotationSheetSeparated && i == (int)StudioTab.Annotate)
                     {
-                        tabContainers[i].SetActive(i == activeIdx);
+                        tabContainers[i].SetActive(true);
+                        continue;
                     }
+                    tabContainers[i].SetActive(i == activeIdx);
                 }
             }
+
+            if (annotationSheetRect != null)
+            {
+                annotationSheetRect.gameObject.SetActive(ActiveTab == StudioTab.Capture);
+            }
+            UpdateAnnotationExpandButtonVisibility();
 
             if (tabBackgrounds != null)
             {
@@ -533,6 +719,65 @@ namespace LeSoCo.UI
             {
                 drawerExpandButton.gameObject.SetActive(!IsSideSheetOpen);
             }
+        }
+
+        private void UpdateAnnotationExpandButtonVisibility()
+        {
+            if (annotationExpandButton != null)
+            {
+                bool show = annotationSheetRect != null && annotationSheetRect.gameObject.activeSelf && !IsAnnotationSheetOpen;
+                annotationExpandButton.gameObject.SetActive(show);
+            }
+        }
+
+        public void SetAnnotationSheetOpen(bool open, bool immediate = false)
+        {
+            IsAnnotationSheetOpen = open;
+            if (immediate)
+            {
+                currentAnnoX = open ? -sheetOpenX : -sheetClosedX;
+                currentAnnoAlpha = open ? 1f : 0f;
+                SyncAnnotationSheetTransform(IsAnnotationSheetOpen && currentAnnoAlpha > 0.5f);
+            }
+            UpdateAnnotationExpandButtonVisibility();
+        }
+
+        private Button CreateCircleGlyphButton(
+            string name,
+            Transform parent,
+            float size,
+            string glyph,
+            Color bgColor,
+            Color borderColor,
+            Color textColor,
+            TMP_FontAsset font)
+        {
+            GameObject btnGO = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            btnGO.transform.SetParent(parent, false);
+
+            RectTransform rect = btnGO.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(size, size);
+
+            ModernUITheme.ApplyAppleCircle(btnGO, bgColor, borderColor);
+
+            GameObject lblGO = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            lblGO.transform.SetParent(btnGO.transform, false);
+            RectTransform lblRect = lblGO.GetComponent<RectTransform>();
+            lblRect.anchorMin = Vector2.zero;
+            lblRect.anchorMax = Vector2.one;
+            lblRect.offsetMin = Vector2.zero;
+            lblRect.offsetMax = Vector2.zero;
+
+            TextMeshProUGUI tmp = lblGO.GetComponent<TextMeshProUGUI>();
+            tmp.text = glyph;
+            tmp.fontSize = 18f;
+            tmp.color = textColor;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.raycastTarget = false;
+            if (font != null) tmp.font = font;
+
+            return btnGO.GetComponent<Button>();
         }
 
         private Button CreateRuntimeDrawerExpandButton(Transform canvasTransform)
@@ -582,6 +827,9 @@ namespace LeSoCo.UI
                 pos.y = -82f;
                 sideSheetRect.anchoredPosition = pos;
                 UpdateSideSheetHeight(forceRebuild: true);
+
+                var mainScroll = sideSheetRect.Find("Sheet_Scroll")?.GetComponent<ScrollRect>();
+                if (mainScroll != null) mainScroll.verticalNormalizedPosition = 1f;
             }
 
             if (sideSheetCanvasGroup != null)
@@ -591,7 +839,35 @@ namespace LeSoCo.UI
                 sideSheetCanvasGroup.blocksRaycasts = open;
             }
 
+            SyncAnnotationSheetTransform(IsAnnotationSheetOpen && currentAnnoAlpha > 0.5f);
+
             UpdateDrawerExpandButtonVisibility();
+        }
+
+        private void SyncAnnotationSheetTransform(bool interactive)
+        {
+            if (annotationSheetRect == null || sideSheetRect == null) return;
+
+            if (annotationSheetRect.anchorMin != new Vector2(1f, 1f) ||
+                annotationSheetRect.anchorMax != new Vector2(1f, 1f) ||
+                annotationSheetRect.pivot != new Vector2(1f, 1f))
+            {
+                annotationSheetRect.anchorMin = new Vector2(1f, 1f);
+                annotationSheetRect.anchorMax = new Vector2(1f, 1f);
+                annotationSheetRect.pivot = new Vector2(1f, 1f);
+            }
+
+            Vector2 annoPos = annotationSheetRect.anchoredPosition;
+            annoPos.x = currentAnnoX;
+            annoPos.y = sideSheetRect.anchoredPosition.y;
+            annotationSheetRect.anchoredPosition = annoPos;
+
+            if (annotationSheetCanvasGroup != null)
+            {
+                annotationSheetCanvasGroup.alpha = currentAnnoAlpha;
+                annotationSheetCanvasGroup.interactable = interactive;
+                annotationSheetCanvasGroup.blocksRaycasts = interactive;
+            }
         }
 
         private void EnsureTopLeftSideSheetAnchor()
@@ -633,19 +909,55 @@ namespace LeSoCo.UI
                 ? cachedCanvasRect.rect.height
                 : 1080f;
             float maxAllowedHeight = Mathf.Max(200f, canvasHeight - 210f);
-            float targetHeight = Mathf.Clamp(desiredHeight, 120f, maxAllowedHeight);
 
+            float targetHeight = Mathf.Clamp(desiredHeight, 120f, maxAllowedHeight);
             Vector2 size = sideSheetRect.sizeDelta;
             if (Mathf.Abs(size.y - targetHeight) > 0.5f)
             {
                 size.y = targetHeight;
                 sideSheetRect.sizeDelta = size;
             }
+
+            bool showSeparateAnno = annotationSheetRect != null && annotationSheetRect.gameObject.activeSelf && annotationBodyContentRect != null;
+            if (showSeparateAnno)
+            {
+                float maxAnnoHeight = maxAllowedHeight;
+                if (bottomDockRect != null && sideSheetRect.parent != null)
+                {
+                    Vector3[] sheetCorners = new Vector3[4];
+                    Vector3[] dockCorners = new Vector3[4];
+                    sideSheetRect.GetWorldCorners(sheetCorners);
+                    bottomDockRect.GetWorldCorners(dockCorners);
+                    float sheetTopY = sideSheetRect.parent.InverseTransformPoint(sheetCorners[1]).y;
+                    float dockBottomY = sideSheetRect.parent.InverseTransformPoint(dockCorners[0]).y;
+                    float spanToDockBottom = sheetTopY - dockBottomY;
+                    if (spanToDockBottom > 240f)
+                    {
+                        maxAnnoHeight = spanToDockBottom;
+                    }
+                }
+
+                if (forceRebuild)
+                {
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(annotationBodyContentRect);
+                }
+                float annoBodyHeight = LayoutUtility.GetPreferredHeight(annotationBodyContentRect);
+                float annoDesiredHeight = 54f + 8f + annoBodyHeight;
+                float annoTargetHeight = Mathf.Clamp(annoDesiredHeight, 220f, maxAnnoHeight);
+                Vector2 annoSize = annotationSheetRect.sizeDelta;
+                if (Mathf.Abs(annoSize.y - annoTargetHeight) > 0.5f || Mathf.Abs(annoSize.x - sideSheetRect.sizeDelta.x) > 0.5f)
+                {
+                    annotationSheetRect.sizeDelta = new Vector2(sideSheetRect.sizeDelta.x, annoTargetHeight);
+                }
+
+                SyncAnnotationSheetTransform(IsAnnotationSheetOpen && currentAnnoAlpha > 0.5f);
+            }
         }
 
         private void Update()
         {
             UpdateSideSheetAnimation();
+            UpdateAnnotationSheetAnimation();
             UpdateSideSheetHeight();
             UpdateStatusPill();
         }
@@ -670,13 +982,34 @@ namespace LeSoCo.UI
                 pos.x = currentSheetX;
                 sideSheetRect.anchoredPosition = pos;
 
+                bool interactive = IsSideSheetOpen && currentSheetAlpha > 0.5f;
                 if (sideSheetCanvasGroup != null)
                 {
                     sideSheetCanvasGroup.alpha = currentSheetAlpha;
-                    bool interactive = IsSideSheetOpen && currentSheetAlpha > 0.5f;
                     sideSheetCanvasGroup.interactable = interactive;
                     sideSheetCanvasGroup.blocksRaycasts = interactive;
                 }
+            }
+        }
+
+        private void UpdateAnnotationSheetAnimation()
+        {
+            if (annotationSheetRect == null) return;
+
+            float targetX = IsAnnotationSheetOpen ? -sheetOpenX : -sheetClosedX;
+            float targetAlpha = IsAnnotationSheetOpen ? 1f : 0f;
+
+            if (!Mathf.Approximately(currentAnnoX, targetX) || !Mathf.Approximately(currentAnnoAlpha, targetAlpha))
+            {
+                float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                currentAnnoX = Mathf.Lerp(currentAnnoX, targetX, dt * animationSpeed);
+                currentAnnoAlpha = Mathf.Lerp(currentAnnoAlpha, targetAlpha, dt * animationSpeed);
+
+                if (Mathf.Abs(currentAnnoX - targetX) < 0.5f) currentAnnoX = targetX;
+                if (Mathf.Abs(currentAnnoAlpha - targetAlpha) < 0.01f) currentAnnoAlpha = targetAlpha;
+
+                bool interactive = IsAnnotationSheetOpen && currentAnnoAlpha > 0.5f;
+                SyncAnnotationSheetTransform(interactive);
             }
         }
 
