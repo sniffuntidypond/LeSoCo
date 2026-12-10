@@ -14,7 +14,8 @@ namespace LeSoCo.Serialization
     public class TrialSaveMetadata
     {
         // Resolved filename (without .lsc extension)
-        public string trialName = "2026-12-09_Coach_Target-TopRight_Goal_01";
+        public string trialName = "2026-12-09_Coach_Goal_01";
+        public bool isPenaltyMode = false;
 
         // Identity
         public string participantPseudonym = "Coach";
@@ -77,13 +78,57 @@ namespace LeSoCo.Serialization
 
         public string BuildFormattedTrialName()
         {
+            return BuildFormattedTrialName(includeAdvanced: false, includeTarget: isPenaltyMode);
+        }
+
+        public string BuildFormattedTrialName(bool includeAdvanced)
+        {
+            return BuildFormattedTrialName(includeAdvanced, includeTarget: isPenaltyMode);
+        }
+
+        public string BuildFormattedTrialName(bool includeAdvanced, bool includeTarget)
+        {
             string dateToken = SanitizeToken(sessionId, System.DateTime.Now.ToString("yyyy-MM-dd"));
             string personToken = SanitizeToken(participantPseudonym, "Athlete");
             string targetToken = SanitizeReadableSegment(intendedZone, "TopRight");
             string outcomeToken = BuildOutcomeSegment();
             string takeToken = SanitizeToken(trialId, "01");
 
-            return $"{dateToken}_{personToken}_Target-{targetToken}_{outcomeToken}_{takeToken}";
+            string baseName = includeTarget
+                ? $"{dateToken}_{personToken}_Target-{targetToken}_{outcomeToken}_{takeToken}"
+                : $"{dateToken}_{personToken}_{outcomeToken}_{takeToken}";
+            if (!includeAdvanced)
+            {
+                return baseName;
+            }
+
+            var tokens = new System.Collections.Generic.List<string> { baseName };
+            AddReadableIfPresent(tokens, expertiseCriterion);
+            AddReadableIfPresent(tokens, consentVersion);
+            AddReadableIfPresent(tokens, venueSurface);
+            AddReadableIfPresent(tokens, operatorIds);
+            AddReadableIfPresent(tokens, weather);
+            AddReadableIfPresent(tokens, ballId);
+            AddReadableIfPresent(tokens, natVarBlock);
+            AddReadableIfPresent(tokens, kickingFoot);
+            AddReadableIfPresent(tokens, approachSide);
+            AddReadableIfPresent(tokens, startMarkerCoordinates);
+            AddReadableIfPresent(tokens, annotatorAndConfidence);
+            AddReadableIfPresent(tokens, sensorIdsLocations);
+            AddReadableIfPresent(tokens, qcSlippage);
+            AddReadableIfPresent(tokens, rawBvhHash);
+
+            return string.Join("_", tokens);
+        }
+
+        private static void AddReadableIfPresent(System.Collections.Generic.List<string> tokens, string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return;
+            string clean = SanitizeReadableSegment(value, string.Empty);
+            if (!string.IsNullOrEmpty(clean))
+            {
+                tokens.Add(clean);
+            }
         }
 
         private string BuildOutcomeSegment()
