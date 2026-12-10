@@ -434,27 +434,8 @@ namespace LeSoCo.EditorScripts
             dashboard.traineeModeButton = traineeBtn;
             dashboard.coachModeButton = coachBtn;
 
-            // 1.5 Recording Frame Rate Segmented Control (60 FPS | 120 FPS)
-            GameObject fpsCard = new GameObject("FPS_Segmented_Track", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
-            fpsCard.transform.SetParent(tabGO.transform, false);
-            fpsCard.GetComponent<LayoutElement>().preferredHeight = 36f;
-            fpsCard.GetComponent<LayoutElement>().minHeight = 36f;
-            ModernUITheme.ApplyApplePill(fpsCard, ModernUITheme.ApplePillTrack, ModernUITheme.AppleDivider);
-
-            HorizontalLayoutGroup fpsHlg = fpsCard.GetComponent<HorizontalLayoutGroup>();
-            fpsHlg.padding = new RectOffset(4, 4, 4, 4);
-            fpsHlg.spacing = 4f;
-            fpsHlg.childControlWidth = true;
-            fpsHlg.childControlHeight = true;
-            fpsHlg.childForceExpandWidth = true;
-            fpsHlg.childForceExpandHeight = true;
-
-            Button fps60Btn = CreateFlexPillButton("FPS_60_Button", "60 FPS", fpsCard.transform, 28f, ModernUITheme.BtnTraineeActive, ModernUITheme.AppleTextPrimary, 12.5f);
-            Button fps120Btn = CreateFlexPillButton("FPS_120_Button", "120 FPS", fpsCard.transform, 28f, ModernUITheme.ApplePillInactive, ModernUITheme.AppleTextSecondary, 12.5f);
-            TooltipTrigger.SetTooltip(fps60Btn.gameObject, "<b>60 FPS Recording</b>\nStandard 60 frames per second capture session.");
-            TooltipTrigger.SetTooltip(fps120Btn.gameObject, "<b>120 FPS Recording</b>\nHigh-speed 120 FPS capture for smoother JVC speed tuning and Motion Editor slow-motion playback.");
-            dashboard.fps60Button = fps60Btn;
-            dashboard.fps120Button = fps120Btn;
+            dashboard.fps60Button = null;
+            dashboard.fps120Button = null;
 
             // 2. Transport Hero Card (Full-capsule Apple pills: Record | Stop | Play)
             GameObject transportCard = CreateInnerCard("Transport_Card", tabGO.transform, 14, 10);
@@ -501,17 +482,14 @@ namespace LeSoCo.EditorScripts
             GameObject saveLoadRow = CreateFlexRow("SaveLoad_Row", clipCard.transform, 40f, 8f);
             Button saveBtn = CreateFlexPillButton("Save_Button", "Save Clip", saveLoadRow.transform, 40f, ModernUITheme.AppleBlue, ModernUITheme.AppleTextPrimary, 13f);
             Button loadBtn = CreateFlexPillButton("Load_Button", "Open...", saveLoadRow.transform, 40f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextPrimary, 13f);
-            Button folderBtn = CreateFlexPillButton("Folder_Button", "Folder", saveLoadRow.transform, 40f, ModernUITheme.AppleControlBg, ModernUITheme.AppleTextSecondary, 12.5f);
-            folderBtn.GetComponent<LayoutElement>().flexibleWidth = 0.72f;
 
             dashboard.saveButton = saveBtn;
             dashboard.loadButton = loadBtn;
-            dashboard.folderButton = folderBtn;
+            dashboard.folderButton = null;
             dashboard.saveTraineeButton = saveBtn;
             dashboard.loadTraineeButton = loadBtn;
 
-            Button exportPdfBtn = CreateFlexPillButton("Export_PDF_Button", "Export Coaching PDF", clipCard.transform, 38f, new Color(ModernUITheme.AppleCyan.r, ModernUITheme.AppleCyan.g, ModernUITheme.AppleCyan.b, 0.18f), ModernUITheme.AppleCyan, 12.5f);
-            dashboard.exportPdfButton = exportPdfBtn;
+            dashboard.exportPdfButton = null;
 
             CreateHairlineDivider("Library_Divider", clipCard.transform);
 
