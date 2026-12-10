@@ -250,7 +250,7 @@ namespace LeSoCo.UI
 
         public void OnTabButtonClicked(StudioTab tab)
         {
-            if (tab == StudioTab.Annotate) tab = StudioTab.Capture;
+            if (tab == StudioTab.Annotate || tab == StudioTab.More) tab = StudioTab.Capture;
             if (IsSideSheetOpen && ActiveTab == tab)
             {
                 SetSideSheetOpen(false);
@@ -263,7 +263,7 @@ namespace LeSoCo.UI
 
         public void SelectTab(StudioTab tab, bool openSheet = true, bool immediate = false)
         {
-            if (tab == StudioTab.Annotate) tab = StudioTab.Capture;
+            if (tab == StudioTab.Annotate || tab == StudioTab.More) tab = StudioTab.Capture;
             ActiveTab = tab;
             if (openSheet)
             {
@@ -501,8 +501,16 @@ namespace LeSoCo.UI
             {
                 tabButtons[(int)StudioTab.Annotate].gameObject.SetActive(false);
             }
+            if (tabButtons != null && tabButtons.Length > (int)StudioTab.More && tabButtons[(int)StudioTab.More] != null)
+            {
+                tabButtons[(int)StudioTab.More].gameObject.SetActive(false);
+            }
+            if (tabContainers != null && tabContainers.Length > (int)StudioTab.More && tabContainers[(int)StudioTab.More] != null)
+            {
+                tabContainers[(int)StudioTab.More].SetActive(false);
+            }
 
-            if (ActiveTab == StudioTab.Annotate)
+            if (ActiveTab == StudioTab.Annotate || ActiveTab == StudioTab.More)
             {
                 ActiveTab = StudioTab.Capture;
             }
