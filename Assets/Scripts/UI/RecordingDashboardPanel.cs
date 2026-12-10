@@ -95,7 +95,7 @@ namespace LeSoCo.UI
             }
             UpdateModeButtonVisuals();
 
-            selectedRecordingFPS = PlayerPrefs.GetFloat(PREF_KEY_RECORDING_FPS, 60f) >= 90f ? 120f : 60f;
+            selectedRecordingFPS = 60f;
             if (fps60Button != null)
             {
                 fps60Button.onClick.RemoveAllListeners();
@@ -227,6 +227,41 @@ namespace LeSoCo.UI
             if (compareButton != null)
             {
                 compareButton.gameObject.SetActive(false);
+            }
+            if (folderButton != null)
+            {
+                folderButton.gameObject.SetActive(false);
+            }
+            if (exportPdfButton != null)
+            {
+                exportPdfButton.gameObject.SetActive(false);
+            }
+            if (fps60Button != null && fps60Button.transform.parent != null)
+            {
+                fps60Button.transform.parent.gameObject.SetActive(false);
+            }
+            else if (fps120Button != null && fps120Button.transform.parent != null)
+            {
+                fps120Button.transform.parent.gameObject.SetActive(false);
+            }
+
+            Button saveBtnRef = saveButton != null ? saveButton : saveTraineeButton;
+            if (saveBtnRef != null && saveBtnRef.transform.parent != null)
+            {
+                Transform folderT = saveBtnRef.transform.parent.Find("Folder_Button");
+                if (folderT != null)
+                {
+                    folderT.gameObject.SetActive(false);
+                }
+                Transform clipCardT = saveBtnRef.transform.parent.parent;
+                if (clipCardT != null)
+                {
+                    Transform exportPdfT = clipCardT.Find("Export_PDF_Button");
+                    if (exportPdfT != null)
+                    {
+                        exportPdfT.gameObject.SetActive(false);
+                    }
+                }
             }
 
             Button newSessionBtn = resetButton != null ? resetButton : alignButton;
