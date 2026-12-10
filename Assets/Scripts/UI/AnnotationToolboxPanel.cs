@@ -38,6 +38,9 @@ namespace LeSoCo.UI
         public TMP_InputField titleInput;
         public TMP_InputField commentInput;
         public TextMeshProUGUI prefixText;
+        private RectTransform prefixViewportRect;
+        private ScrollRect prefixScrollRect;
+        private LayoutElement prefixViewportLE;
         public TextMeshProUGUI sectionHeaderLabel;
         public TextMeshProUGUI saveButtonText;
         public TextMeshProUGUI snapshotButtonText;
@@ -88,6 +91,7 @@ namespace LeSoCo.UI
             }
 
             // Ensure contextual Edit Mode controls exist even on pre-built scene UI
+            EnsurePrefixScrollable();
             EnsureEditControlsBuilt();
 
             // Ensure AnnotationManager is present in the scene
@@ -97,6 +101,81 @@ namespace LeSoCo.UI
             }
 
             ApplyModernToolboxStyling();
+        }
+
+        public void EnsurePrefixScrollable()
+        {
+            if (prefixText == null || prefixScrollRect != null) return;
+
+            Transform rowParent = prefixText.transform.parent;
+            if (rowParent == null) return;
+
+            int siblingIndex = prefixText.transform.GetSiblingIndex();
+
+            GameObject vpGO = new GameObject("Prefix_Scroll_Viewport", typeof(RectTransform), typeof(Image), typeof(ScrollRect), typeof(RectMask2D), typeof(LayoutElement));
+            vpGO.transform.SetParent(rowParent, false);
+            vpGO.transform.SetSiblingIndex(siblingIndex);
+
+            Image vpImg = vpGO.GetComponent<Image>();
+            vpImg.color = Color.clear;
+            vpImg.raycastTarget = true;
+
+            prefixViewportLE = vpGO.GetComponent<LayoutElement>();
+            prefixViewportLE.minWidth = 120f;
+            prefixViewportLE.preferredWidth = 135f;
+            prefixViewportLE.flexibleWidth = 0f;
+            prefixViewportLE.preferredHeight = 38f;
+
+            prefixViewportRect = vpGO.GetComponent<RectTransform>();
+
+            prefixText.transform.SetParent(vpGO.transform, false);
+            var oldLE = prefixText.GetComponent<LayoutElement>();
+            if (oldLE != null) Destroy(oldLE);
+
+            prefixText.enableWordWrapping = false;
+            prefixText.overflowMode = TextOverflowModes.Overflow;
+            prefixText.alignment = TextAlignmentOptions.MidlineLeft;
+
+            RectTransform textRect = prefixText.rectTransform;
+            textRect.anchorMin = new Vector2(0f, 0f);
+            textRect.anchorMax = new Vector2(0f, 1f);
+            textRect.pivot = new Vector2(0f, 0.5f);
+            textRect.anchoredPosition = Vector2.zero;
+            textRect.sizeDelta = new Vector2(135f, 0f);
+
+            prefixScrollRect = vpGO.GetComponent<ScrollRect>();
+            prefixScrollRect.viewport = prefixViewportRect;
+            prefixScrollRect.content = textRect;
+            prefixScrollRect.horizontal = true;
+            prefixScrollRect.vertical = false;
+            prefixScrollRect.movementType = ScrollRect.MovementType.Clamped;
+            prefixScrollRect.scrollSensitivity = 24f;
+
+            RefreshPrefixScroll();
+        }
+
+        public void RefreshPrefixScroll()
+        {
+            if (prefixText == null) return;
+            EnsurePrefixScrollable();
+            if (prefixViewportRect == null) return;
+
+            prefixText.ForceMeshUpdate();
+            float vpWidth = prefixViewportRect.rect.width;
+            if (vpWidth <= 0f) vpWidth = prefixViewportLE != null ? prefixViewportLE.preferredWidth : 135f;
+
+            float preferredWidth = prefixText.preferredWidth;
+            RectTransform textRect = prefixText.rectTransform;
+            textRect.anchorMin = new Vector2(0f, 0f);
+            textRect.anchorMax = new Vector2(0f, 1f);
+            textRect.pivot = new Vector2(0f, 0.5f);
+            textRect.sizeDelta = new Vector2(Mathf.Max(vpWidth, preferredWidth + 4f), 0f);
+
+            if (prefixScrollRect != null)
+            {
+                Canvas.ForceUpdateCanvases();
+                prefixScrollRect.horizontalNormalizedPosition = preferredWidth > vpWidth ? 1f : 0f;
+            }
         }
 
         public void EnsureEditControlsBuilt()
@@ -270,21 +349,30 @@ namespace LeSoCo.UI
 
             if (prefixText != null)
             {
-                var prefixLE = prefixText.GetComponent<LayoutElement>();
+                EnsurePrefixScrollable();
                 if (isEditing)
                 {
                     prefixText.text = $"Note #{tagID}:";
                     prefixText.color = ModernUITheme.AppleCyan;
                     prefixText.fontStyle = FontStyles.Bold;
-                    if (prefixLE != null) prefixLE.preferredWidth = 62f;
+                    if (prefixViewportLE != null)
+                    {
+                        prefixViewportLE.minWidth = 68f;
+                        prefixViewportLE.preferredWidth = 68f;
+                    }
                 }
                 else
                 {
                     prefixText.text = "Title";
                     prefixText.color = ModernUITheme.AppleTextSecondary;
                     prefixText.fontStyle = FontStyles.Normal;
-                    if (prefixLE != null) prefixLE.preferredWidth = 45f;
+                    if (prefixViewportLE != null)
+                    {
+                        prefixViewportLE.minWidth = 120f;
+                        prefixViewportLE.preferredWidth = 135f;
+                    }
                 }
+                RefreshPrefixScroll();
             }
 
             if (snapshotButton != null)
